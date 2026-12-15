@@ -169,3 +169,15 @@ a.button {text-decoration:none}
 @media(prefers-reduced-motion:no-preference){
   .page-links a,.button,.metric-choices button {transition:color .16s,background-color .16s,border-color .16s}
 }
+
+/* Phones: short tab labels on one line each, and a shorter top of the Overview so its
+   numbers and field come into view sooner. The full input list stays in the inspector. */
+.nav-short {display:none}
+@media(max-width:600px){
+  .nav-long {display:none}
+  .nav-short {display:inline}
+  .page-links a {padding:6px 4px;min-height:40px}
+  .overview .intro {flex-wrap:nowrap;align-items:center;gap:12px}
+  .overview .intro .button {width:auto;flex:none;padding:0 12px;min-height:40px;font-size:15px}
+  .overview-lede, .setting-inputs {display:none}
+}

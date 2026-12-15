@@ -152,3 +152,8 @@ export function listInWords(items) {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
+
+// A model's name for menus, short enough for a phone screen ("Decision tree · 3 features").
+// Sentences and results keep the full name from model_catalog.py.
+export const shortModelName = (model) =>
+  `${model.name.startsWith("Random forest") ? "Random forest" : "Decision tree"} · ${model.inputs.length} features`;

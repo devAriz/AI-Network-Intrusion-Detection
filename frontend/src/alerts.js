@@ -93,3 +93,43 @@ export function rowList(rows, limit = 12) {
 
 // "1 alert" / "3 alerts"
 export const plural = (n, one, many, format = String) => `${format(n)} ${n === 1 ? one : many}`;
+
+// Filters on the traffic itself, using only the three measurements every model reads. They
+// describe values, not causes: a record with nothing received is not "a scan", for example.
+export const TRAFFIC_FILTERS = [
+  { id: "silent", label: "No bytes either way", test: (v) => v.bytes_sent === 0 && v.bytes_received === 0 },
+  { id: "no_reply", label: "Nothing received", test: (v) => v.bytes_received === 0 },
+  { id: "instant", label: "Zero duration", test: (v) => v.duration_seconds === 0 },
+  { id: "large", label: "10,000+ bytes", test: (v) => v.bytes_sent >= 10000 || v.bytes_received >= 10000 },
+];
+const MEASURED = ["duration_seconds", "bytes_sent", "bytes_received"];
+
+// The three measurements of one row, as numbers, read from the columns the model read.
+export function trafficValues(result, row, columns) {
+  const values = {};
+  for (const name of MEASURED) {
+    const column = columns.inputs.find((input) => input.name === name);
+    values[name] = column ? Number(inputText(result.rows[row - 1], column.index)) : NaN;
+  }
+  return values;
+}
+
+// Rows that pass every chosen filter (all of them, not any), in the order given.
+export function filterTraffic(result, rows, filterIds, columns) {
+  const chosen = TRAFFIC_FILTERS.filter((f) => filterIds.includes(f.id));
+  if (chosen.length === 0) return rows;
+  return rows.filter((row) => {
+    const values = trafficValues(result, row, columns);
+    return chosen.every((f) => f.test(values));
+  });
+}
+
+// How many alerts each filter would keep on its own, for the counts on the filter buttons.
+export function filterCounts(result, rows, columns) {
+  const counts = Object.fromEntries(TRAFFIC_FILTERS.map((f) => [f.id, 0]));
+  for (const row of rows) {
+    const values = trafficValues(result, row, columns);
+    for (const f of TRAFFIC_FILTERS) if (f.test(values)) counts[f.id] += 1;
+  }
+  return counts;
+}

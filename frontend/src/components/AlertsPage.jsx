@@ -1,13 +1,13 @@
 import { useMemo, useRef } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 import { COLUMN_LABELS, formatCell, formatCount, getFile, getModel, HELDOUT_SET } from "../overview.js";
 import { SERVER_DOWN } from "../api.js";
 import { useExamples } from "../useAnalyzeState.js";
 import { sentence } from "../explainError.js";
 import saveTextFile, { baseName, filteredCsv } from "../download.js";
 import {
-  ALERT_PAGE_SIZE, visibleRows, describeColumns, groupAlerts, hasAlertDetails, inputText, orderAlerts,
-  ORDERS, plural, rowList,
+  ALERT_PAGE_SIZE, visibleRows, describeColumns, filterCounts, filterTraffic, groupAlerts, hasAlertDetails,
+  inputText, orderAlerts, ORDERS, plural, rowList, TRAFFIC_FILTERS, trafficValues,
 } from "../alerts.js";
 import { ShapeIcon } from "./Breakdown.jsx";
 
@@ -72,6 +72,124 @@ function GroupCard({ result, group, columns }) {
   );
 }
 
+const otherName = (name, index) =>
+  Object.hasOwn(COLUMN_LABELS, name) ? COLUMN_LABELS[name] : name || `Column ${index + 1}`;
+
+// One line per alert, with the values the model read. Selecting a row shows its details.
+function AlertTable({ result, rows, columns, selectedRow, onSelect, sizeOf }) {
+  return (
+    <div className="table-wrap" tabIndex={0} role="region" aria-label="Alerts table">
+      <table className="table alert-table">
+        <caption className="visually-hidden">Matching alerts. Select a row to see its details.</caption>
+        <thead>
+          <tr>
+            <th scope="col" className="num">Row</th>
+            {columns.idIndex >= 0 && <th scope="col">ID</th>}
+            {columns.inputs.map(({ name }) => (
+              <th key={name} scope="col" className={NUMERIC.has(name) ? "num" : undefined} title={name}>{COLUMN_LABELS[name] ?? name}</th>
+            ))}
+            {sizeOf && <th scope="col" className="num" title="How many alerts have exactly these inputs">Same inputs</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => {
+            const cells = result.rows[row - 1];
+            const selected = row === selectedRow;
+            return (
+              <tr key={row} className={selected ? "is-selected" : undefined} onClick={() => onSelect(row)}>
+                <td className="num">
+                  <button type="button" className="row-button" id={`alert-row-${row}`} aria-pressed={selected}
+                    aria-controls="alert-details" aria-label={`Show details of row ${row}`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      onSelect(row);
+                    }}>{row}</button>
+                </td>
+                {columns.idIndex >= 0 && <td>{cells[columns.idIndex]}</td>}
+                {columns.inputs.map(({ name, index }) => (
+                  <td key={name} className={NUMERIC.has(name) ? "num" : undefined}>{formatCell(inputText(cells, index))}</td>
+                ))}
+                {sizeOf && <td className="num">{sizeOf(row) > 1 ? formatCount(sizeOf(row)) : "–"}</td>}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+const NUMERIC = new Set(["duration_seconds", "bytes_sent", "bytes_received", "wrong_fragment", "urgent", "land"]);
+
+// Everything about the selected alert: what the model read, the rest of the row, the other
+// alerts with the same inputs, and which traffic filters it matches.
+function AlertDetails({ result, row, columns, twins }) {
+  const cells = result.rows[row - 1];
+  const id = columns.idIndex >= 0 ? cells[columns.idIndex] : null;
+  const values = trafficValues(result, row, columns);
+  const tags = TRAFFIC_FILTERS.filter((f) => f.test(values));
+  const others = twins ? twins.filter((r) => r !== row) : [];
+  return (
+    <section className="inspector" id="alert-details" tabIndex={-1} aria-labelledby="alert-details-title">
+      <h4 id="alert-details-title" className="section-title">Alert details</h4>
+      <div aria-live="polite">
+        <p className="inspector-head">
+          <span className="inspector-row">Row {row}</span>
+          <span className="inspector-of">of {formatCount(result.rows.length)}</span>
+          {id && <span className="inspector-id">{id}</span>}
+        </p>
+        <p className="inspector-class is-suspicious"><ShapeIcon label="Suspicious" /> Flagged <strong>Suspicious</strong></p>
+      </div>
+      <p className="values-heading">Read by this model</p>
+      <InputValues cells={cells} inputs={columns.inputs} />
+      {columns.others.length > 0 && (
+        <>
+          <p className="values-heading">Also in the file</p>
+          <dl className="values is-muted">
+            {columns.others.map(({ name, index }) => (
+              <div key={`${name}-${index}`}>
+                <dt>{otherName(name, index)}</dt>
+                <dd>{cells[index] === "" ? "(empty)" : cells[index]}</dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+      {tags.length > 0 && (
+        <p className="detail-tags">Traffic: {tags.map((f) => <span key={f.id} className="tag">{f.label}</span>)}</p>
+      )}
+      {twins && (
+        <p className="detail-twins">
+          {others.length === 0 ? "No other alert has exactly these inputs."
+            : `${capitalize(plural(others.length, "other alert has", "other alerts have", formatCount))} exactly these inputs: ${rowList(others)}.`}
+        </p>
+      )}
+      <button type="button" className="text-button back-to-row"
+        onClick={() => document.getElementById(`alert-row-${row}`)?.focus()}>Back to row {row}</button>
+    </section>
+  );
+}
+
+// Traffic filters as toggle buttons, each with the number of alerts it keeps on its own.
+function TrafficFilters({ counts, active, onToggle, onClear, disabled }) {
+  return (
+    <div className="traffic-filters" role="group" aria-label="Traffic filters">
+      <span className="filters-label">Filter by traffic</span>
+      {TRAFFIC_FILTERS.map((f) => (
+        <button key={f.id} type="button" className={active.includes(f.id) ? "chip is-on" : "chip"}
+          aria-pressed={active.includes(f.id)} disabled={disabled || (counts[f.id] === 0 && !active.includes(f.id))}
+          onClick={() => onToggle(f.id)}>
+          {f.label} <span className="chip-count">{formatCount(counts[f.id])}</span>
+        </button>
+      ))}
+      {active.length > 0 && (
+        <button type="button" className="text-button clear-filters" onClick={onClear} disabled={disabled}>
+          <X size={15} aria-hidden="true" />Clear filters
+        </button>
+      )}
+    </div>
+  );
+}
+
 // What the model's test results say about its alerts. They describe the model, not the
 // file, so they sit in their own note.
 function TrustNote({ model }) {
@@ -111,23 +229,37 @@ function AlertList({ analyze, alerts }) {
   const stale = !analyze.current; // a newer file or model is on its way
   // Grouping and the download need serve_dashboard.py's current version.
   const details = hasAlertDetails(result);
-  const grouped = alerts.grouped && details;
+  const layout = !details && alerts.layout === "groups" ? "cards" : alerts.layout;
+  const grouped = layout === "groups";
+  const table = layout === "table";
   const columns = useMemo(() => describeColumns(result), [result]);
   const rows = useMemo(() => visibleRows(result, true), [result]);
   const groups = useMemo(() => groupAlerts(result, rows), [result, rows]);
   const searching = Boolean(alerts.search.trim());
-  const matches = useMemo(() => searching ? visibleRows(result, true, alerts.search) : rows,
-    [result, searching, alerts.search, rows]);
+  const filtering = alerts.filters.length > 0;
+  const narrowed = searching || filtering;
+  const counts = useMemo(() => filterCounts(result, rows, columns), [result, rows, columns]);
+  const matches = useMemo(() => {
+    const found = searching ? visibleRows(result, true, alerts.search) : rows;
+    return filterTraffic(result, found, alerts.filters, columns);
+  }, [result, searching, alerts.search, rows, alerts.filters, columns]);
   const items = useMemo(() => {
-    if (grouped) return searching ? groupAlerts(result, matches) : groups;
+    if (grouped) return narrowed ? groupAlerts(result, matches) : groups;
     return orderAlerts(result, matches, alerts.order, columns);
-  }, [grouped, searching, result, matches, groups, alerts.order, columns]);
+  }, [grouped, narrowed, result, matches, groups, alerts.order, columns]);
+  // For the table: which alerts share each alert's inputs (the server's pattern numbers).
+  const twinsOf = useMemo(() => {
+    if (!details) return null;
+    const byPattern = new Map(groups.map((g) => [result.patterns[g.rows[0] - 1], g.rows]));
+    return (row) => byPattern.get(result.patterns[row - 1]);
+  }, [details, groups, result]);
   const pages = Math.max(1, Math.ceil(items.length / ALERT_PAGE_SIZE));
   const page = Math.min(alerts.page, pages - 1);
   const first = page * ALERT_PAGE_SIZE;
   const shown = items.slice(first, first + ALERT_PAGE_SIZE);
   const total = result.predictions.length;
   const order = ORDERS.find((o) => o.id === alerts.order) ?? ORDERS[0];
+  const selectedRow = table && shown.length ? (shown.includes(alerts.selectedRow) ? alerts.selectedRow : shown[0]) : null;
   const inputCount = plural(columns.inputs.length, "column", "columns");
 
   function turnPage(next) {
@@ -195,16 +327,19 @@ function AlertList({ analyze, alerts }) {
                 placeholder="Search alerts" aria-label="Search alerts" disabled={stale} />
             </label>
             <div className="explorer-actions">
-              {details && (
-                <div className="segmented" role="group" aria-label="How to list the alerts">
-                  <button type="button" aria-pressed={!grouped} onClick={() => alerts.actions.setGrouped(false)}>
-                    Each alert
-                  </button>
-                  <button type="button" aria-pressed={grouped} onClick={() => alerts.actions.setGrouped(true)}>
+              <div className="segmented" role="group" aria-label="How to list the alerts">
+                <button type="button" aria-pressed={layout === "cards"} onClick={() => alerts.actions.setLayout("cards")}>
+                  Each alert
+                </button>
+                {details && (
+                  <button type="button" aria-pressed={grouped} onClick={() => alerts.actions.setLayout("groups")}>
                     Group by inputs
                   </button>
-                </div>
-              )}
+                )}
+                <button type="button" aria-pressed={table} onClick={() => alerts.actions.setLayout("table")}>
+                  Table
+                </button>
+              </div>
               {!grouped && (
                 <div className="select-wrap order-select">
                   <label className="visually-hidden" htmlFor="alerts-order">Order</label>
@@ -216,14 +351,16 @@ function AlertList({ analyze, alerts }) {
               )}
             </div>
           </div>
+          <TrafficFilters counts={counts} active={alerts.filters} onToggle={alerts.actions.toggleFilter}
+            onClear={alerts.actions.clearFilters} disabled={stale} />
           <div className="matching-records">
             <p className="explorer-count" role="status">
-              {grouped && searching && `${formatCount(matches.length)} of ${formatCount(rows.length)} alerts match. `}
+              {grouped && narrowed && `${formatCount(matches.length)} of ${formatCount(rows.length)} alerts match. `}
               {grouped
                 ? `${plural(items.length, "pattern", "patterns", formatCount)}, largest group first`
-                : `${searching ? formatCount(matches.length) + " of " : ""}${plural(rows.length, "alert", "alerts", formatCount)}, ${order.id === "file" ? "in file order" : order.label.toLowerCase()}`}
+                : `${narrowed ? formatCount(matches.length) + " of " : ""}${plural(rows.length, "alert", "alerts", formatCount)}, ${order.id === "file" ? "in file order" : order.label.toLowerCase()}`}
             </p>
-            {searching && matches.length > 0 && (
+            {narrowed && matches.length > 0 && (
               <button type="button" className="text-button export-matches" disabled={stale}
                 onClick={() => saveTextFile(filteredCsv(result, matches), `${baseName(result.fileName)}_alerts_filtered.csv`)}>
                 <Download size={15} aria-hidden="true" />Download matching alerts
@@ -238,15 +375,33 @@ function AlertList({ analyze, alerts }) {
             </p>
           )}
           {items.length === 0 && (
-            <p className="empty-line">No alerts match.{" "}
-              <button type="button" className="text-button" onClick={() => alerts.actions.setSearch("")}>Clear search</button>
+            <p className="empty-line">No alerts match{filtering ? " these filters" : ""}.{" "}
+              <button type="button" className="text-button" onClick={alerts.actions.clearFilters}>
+                Clear {filtering && searching ? "search and filters" : filtering ? "filters" : "search"}
+              </button>
             </p>
           )}
-          <ol className="alert-list" ref={listRef} tabIndex={-1} aria-label={grouped ? "Alert groups" : "Matching alerts"}>
-            {shown.map((item) => (grouped
-              ? <GroupCard key={item.rows[0]} result={result} group={item} columns={columns} />
-              : <AlertCard key={item} result={result} row={item} columns={columns} />))}
-          </ol>
+          {table ? (
+            shown.length > 0 && (
+              <div className="results-body" ref={listRef} tabIndex={-1}>
+                <AlertTable result={result} rows={shown} columns={columns} selectedRow={selectedRow}
+                  onSelect={(row) => {
+                    alerts.actions.selectRow(row);
+                    // On a narrow screen the details are below the table, so go there.
+                    if (window.matchMedia("(max-width: 900px)").matches) {
+                      requestAnimationFrame(() => document.getElementById("alert-details")?.focus());
+                    }
+                  }} sizeOf={twinsOf && ((row) => twinsOf(row).length)} />
+                <AlertDetails result={result} row={selectedRow} columns={columns} twins={twinsOf && twinsOf(selectedRow)} />
+              </div>
+            )
+          ) : (
+            <ol className="alert-list" ref={listRef} tabIndex={-1} aria-label={grouped ? "Alert groups" : "Matching alerts"}>
+              {shown.map((item) => (grouped
+                ? <GroupCard key={item.rows[0]} result={result} group={item} columns={columns} />
+                : <AlertCard key={item} result={result} row={item} columns={columns} />))}
+            </ol>
+          )}
           <Pager page={page} pages={pages} first={first} count={shown.length} total={items.length}
             onPage={turnPage} />
         </>
@@ -254,8 +409,9 @@ function AlertList({ analyze, alerts }) {
 
       <TrustNote model={getModel(result.model.id)} />
       <p className="table-key">
-        Suspicious is the model&apos;s flag, not a confirmed attack. Each card shows the values the model
-        read; other columns from your file are listed below them.
+        Suspicious is the model&apos;s flag, not a confirmed attack. Cards and the table show the values
+        the model read; other columns from your file are listed with them. Traffic filters describe the
+        values only; they don&apos;t say why a record was flagged.
       </p>
     </section>
   );

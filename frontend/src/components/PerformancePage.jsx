@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ArrowRight, ChevronDown, Download } from "lucide-react";
-import { ATTACK_STATS, BENCHMARK, HELDOUT_SET, MODELS, formatCount as count } from "../overview.js";
+import { ATTACK_STATS, BENCHMARK, HELDOUT_SET, MODELS, formatCount as count, shortModelName } from "../overview.js";
 import saveTextFile from "../download.js";
+import { importanceRows } from "../importance.js";
 
 const percentage = (n) => (100 * n).toFixed(1) + "%";
 const score = (n) => n.toFixed(3);
@@ -11,8 +12,7 @@ const baseline = {
 };
 const rows = [...MODELS, baseline];
 const metrics = { recall: "Recall", precision: "Precision", f1: "F1", accuracy: "Accuracy" };
-const shortName = (m) => m.id === "baseline" ? "Majority baseline"
-  : m.name.split(",")[0] + " · " + m.inputs.length + " features";
+const shortName = (m) => m.id === "baseline" ? "Majority baseline" : shortModelName(m);
 
 function downloadScores() {
   const fields = [...Object.keys(metrics), "true_negatives", "false_positives", "false_negatives", "true_positives"];
@@ -61,6 +61,48 @@ function Explain({ model }) {
       {details ? <p className="detail-note">Most misses by type came from <b>{missed[0].name}</b> ({count(missed[0].n)}).
         {alarms && <> The service with the most false alarms was <b>{alarms.service}</b> ({count(alarms.false_alarms)}).</>}</p>
         : <p className="detail-note">The baseline always predicts {r.settings.predict}, the most common label in training. It flags every normal connection too.</p>}
+    </section>
+  );
+}
+
+// What the inspected model relied on during training (feature importance, saved by
+// train_compare.py). Global for the model; never the reason for one flag.
+function Importance({ model }) {
+  if (model.id === "baseline") {
+    return (
+      <section className="panel readout importance-panel" aria-labelledby="importance-title">
+        <h3 className="section-title" id="importance-title">What the model relied on</h3>
+        <p>The baseline reads no inputs at all. It gives every record the label that was most common in training ({model.heldout.settings.predict}), so it catches every attack and also flags every normal record.</p>
+      </section>
+    );
+  }
+  const { rows, rest } = importanceRows(BENCHMARK.details[model.id].top_inputs);
+  const nine = model.inputs.length === 9;
+  return (
+    <section className="panel readout importance-panel" aria-labelledby="importance-title">
+      <h3 className="section-title" id="importance-title">What the model relied on</h3>
+      <p>Feature importance: the share of the model&apos;s splitting work done by each input during training. All shares add up to 100%.{nine && " The 9-input models split each text column into yes/no columns, such as Service = http."}</p>
+      <table className="importance-table">
+        <caption className="visually-hidden">Feature importance for {shortName(model)}</caption>
+        <thead><tr><th scope="col">Input</th><th scope="col" className="num">Share</th><th scope="col"><span className="visually-hidden">Bar</span></th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.input}>
+              <th scope="row" title={r.input}>{r.label}</th>
+              <td className="num">{percentage(r.share)}</td>
+              <td aria-hidden="true"><div className="importance-track"><span style={{ width: percentage(r.share) }} /></div></td>
+            </tr>
+          ))}
+          {rest > 0.0005 && (
+            <tr className="is-rest">
+              <th scope="row">All other inputs</th>
+              <td className="num">about {percentage(rest)}</td>
+              <td aria-hidden="true"><div className="importance-track"><span style={{ width: percentage(rest) }} /></div></td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+      <p className="detail-note">This describes the model as a whole. It doesn&apos;t explain why one record was flagged, and a large share doesn&apos;t mean an input causes attacks.</p>
     </section>
   );
 }
@@ -117,6 +159,7 @@ export default function PerformancePage({ selected, onSelect }) {
         </div>
       </div>
       <div className="duo" aria-live="polite"><Matrix model={model} /><Explain model={model} /></div>
+      <Importance model={model} />
       <section className="panel split-note">
         <h3 className="section-title">Why the results differ</h3>
         <p>Records with the same duration and byte counts stayed together. This prevents identical three-value inputs appearing on both sides. Large groups also made the label balance uneven.</p>

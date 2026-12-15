@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { canRead, DATASETS, getDatasetInfo, MODELS } from "../overview.js";
+import { canRead, DATASETS, DEFAULT_MODEL_ID, getDatasetInfo, MODELS, shortModelName } from "../overview.js";
 
 function Select({ id, value, onChange, options }) {
   return (
@@ -40,11 +40,12 @@ export default function Settings({ file, model, onDataset, onModel, onShowScores
           onChange={onModel}
           options={MODELS.map((m) => [
             m.id,
-            canRead(file.id, m.id) ? m.name : `${m.name} (needs ${m.inputs.length} columns)`,
+            canRead(file.id, m.id) ? shortModelName(m) : `${shortModelName(m)} (not for this file)`,
           ])}
         />
         <p className="setting-note">
-          Reads {model.inputs.length} inputs: {model.inputs.join(", ")}.{" "}
+          {model.id === DEFAULT_MODEL_ID && "The original Stage 3 model, used by default. "}
+          Reads {model.inputs.length} inputs<span className="setting-inputs">: {model.inputs.join(", ")}</span>.{" "}
           <button type="button" className="text-button" onClick={onShowScores}>
             Test scores
           </button>

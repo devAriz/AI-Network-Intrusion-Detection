@@ -1,5 +1,5 @@
 import { ChevronDown } from "lucide-react";
-import { ATTACK_STATS, formatCount, getModel, HELDOUT_SET, listInWords, MODELS } from "../overview.js";
+import { ATTACK_STATS, formatCount, getModel, HELDOUT_SET, listInWords, MODELS, shortModelName } from "../overview.js";
 import {
   ATTACK_INFO, CATEGORY_INFO, categoriesFor, FEW_RECORDS, findType, neverCaught, TOTAL_ATTACKS,
 } from "../attacks.js";
@@ -251,7 +251,7 @@ export default function AttacksPage({ state, overview, analyze, comparison }) {
         <label className="setting-label" htmlFor="attack-model">Model</label>
         <div className="select-wrap">
           <select id="attack-model" value={model.id} onChange={(event) => state.actions.setModelId(event.target.value)}>
-            {MODELS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
+            {MODELS.map((m) => <option key={m.id} value={m.id}>{shortModelName(m)}</option>)}
           </select>
           <ChevronDown size={18} aria-hidden="true" />
         </div>

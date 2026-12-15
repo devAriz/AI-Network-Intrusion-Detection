@@ -1,0 +1,101 @@
+// The parts of the system for the About page's architecture diagram, in the order data
+// flows through them. Each part names its real files, what it does and what it never does.
+
+export const LANES = [
+  {
+    id: "live",
+    title: "When you analyze a file",
+    note: "Runs on this computer each time you upload a CSV or pick an example.",
+    returns: "Labels go back to Analyze CSV, Alerts and Attack Statistics.",
+    parts: [
+      {
+        id: "csv",
+        name: "Your CSV file",
+        short: "Connections",
+        does: "One row per recorded connection, with the columns the chosen model needs. The page reads the file into the browser's memory.",
+        files: ["data/example_unlabeled.csv", "data/demo_heldout_sample.csv"],
+        never: "Never captured from a live network: the system only reads files you give it.",
+      },
+      {
+        id: "page",
+        name: "Dashboard page",
+        short: "React",
+        does: "Shows the six views. On Analyze CSV it sends the file's bytes and the chosen model to the local server, then shows the answer it gets back.",
+        files: ["frontend/src/App.jsx", "frontend/src/components/AnalyzePage.jsx", "frontend/src/api.js"],
+        never: "Never runs a model itself, so the page can't disagree with the command line.",
+      },
+      {
+        id: "server",
+        name: "Local server",
+        short: "serve_dashboard.py",
+        does: "Listens only on 127.0.0.1:8765. Refuses other hosts and origins and files over 20 MB or 100,000 lines, and runs at most two analyses at a time.",
+        files: ["serve_dashboard.py: analyze(), get_model()", "model_catalog.py"],
+        never: "Never writes an upload to disk and never contacts another computer.",
+      },
+      {
+        id: "predict",
+        name: "Prediction code",
+        short: "predict_csv.py",
+        does: "The same code as the command-line program: decode_upload() checks the file is UTF-8 text, read_rows() checks every value, predict() labels each row and write_predictions() builds the output CSV.",
+        files: ["predict_csv.py: read_rows(), predict(), write_predictions()"],
+        never: "Never guesses a missing or invalid value: the whole file is refused with the row and column named.",
+      },
+      {
+        id: "model",
+        name: "Trusted model",
+        short: ".joblib file",
+        does: "One of the four saved models listed in model_catalog.py. load_model() and validate_model() check its inputs, categories and labels before first use.",
+        files: ["artifacts/stage3/model.joblib", "artifacts/stage6/rf_3features.joblib", "artifacts/stage6/dt_extended.joblib", "artifacts/stage6/rf_extended.joblib"],
+        never: "Never loaded from an upload: only these project files can be chosen.",
+      },
+    ],
+  },
+  {
+    id: "offline",
+    title: "Prepared once, before the demo",
+    note: "Run from PowerShell; the results are saved in the project folder.",
+    returns: "The saved results feed Overview, Model Performance, About and the labelled part of Attack Statistics.",
+    parts: [
+      {
+        id: "dataset",
+        name: "Public dataset",
+        short: "NSL-KDD",
+        does: "KDDTrain+.txt: 125,973 labelled connection records (67,343 normal, 58,630 attacks) from a 1998 simulated network.",
+        files: ["data/raw/KDDTrain+.txt"],
+        never: "Never changed: preparation reads it and writes new files.",
+      },
+      {
+        id: "prepare",
+        name: "Preparation",
+        short: "prepare_*.py",
+        does: "Keeps the documented fields, renames them (src_bytes becomes bytes_sent) and turns each label into Normal or Suspicious. check_csv.py checks the result.",
+        files: ["prepare_data.py", "prepare_extended.py", "check_csv.py"],
+        never: "Never drops a record silently: any excluded row is counted by reason. None were excluded.",
+      },
+      {
+        id: "train",
+        name: "Training and testing",
+        short: "train_*.py",
+        does: "A grouped split keeps identical inputs on one side, then 100,778 records train the models and 25,195 test them. Five validation rounds inside training choose the settings.",
+        files: ["train_model.py", "train_compare.py", "verify_stage3.py", "verify_stage6.py"],
+        never: "Never tunes on the test records: they are scored once, after selection.",
+      },
+      {
+        id: "results",
+        name: "Saved results",
+        short: "artifacts/",
+        does: "The four model files, every score, the confusion matrices, feature importances and each test record's predictions.",
+        files: ["artifacts/stage6/evaluation.json", "artifacts/stage6/heldout_predictions.csv"],
+        never: "Never edited by hand: the verify scripts recount them.",
+      },
+      {
+        id: "export",
+        name: "Overview data",
+        short: "overview.json",
+        does: "export_overview_data.py runs the prediction code on the three example files and copies the saved scores into one file for the page. verify_overview_data.py checks every number again.",
+        files: ["export_overview_data.py", "verify_overview_data.py", "frontend/src/data/overview.json"],
+        never: "Never typed in: the page shows only numbers these scripts produced.",
+      },
+    ],
+  },
+];

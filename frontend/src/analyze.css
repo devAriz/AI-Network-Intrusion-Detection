@@ -141,3 +141,150 @@
     flex-wrap: wrap;
   }
 }
+
+/* ------------------------------------------------- alerts: filters and table */
+
+.traffic-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.filters-label {
+  margin-right: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--paper-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.chip:hover:not(:disabled) {
+  border-color: var(--action);
+}
+
+.chip.is-on {
+  border-color: var(--action);
+  background: var(--action);
+  color: var(--ink-0);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chip-count {
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-size: 13px;
+  text-align: center;
+}
+
+.chip.is-on .chip-count {
+  background: rgba(10, 17, 27, 0.18);
+  color: var(--ink-0);
+}
+
+.alert-table td,
+.alert-table th {
+  white-space: nowrap;
+}
+
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--paper-2);
+}
+
+.tag {
+  padding: 2px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--ink-2);
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.detail-twins {
+  margin-top: 10px;
+  font-size: 14px;
+  color: var(--paper-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}
+
+.clear-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.template-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--paper-2);
+}
+
+.template-line span {
+  flex: 1 1 240px;
+}
+
+.download-preview {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--paper-2);
+}
+
+.download-preview summary {
+  width: fit-content;
+  font-weight: 700;
+  color: var(--paper);
+  cursor: pointer;
+}
+
+.download-preview p {
+  margin-top: 8px;
+}
+
+.download-preview pre {
+  margin-top: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--ink-0);
+  font: 14px/1.5 var(--mono);
+  color: var(--paper);
+}
