@@ -1,0 +1,253 @@
+/* About the Model: problem and objectives, the architecture diagram, future work and the
+   data source. Uses the dashboard's colour tokens (dashboard.css). */
+
+.about-goals {
+  margin-top: 18px;
+}
+
+.about-goals .section-title,
+.future .section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.about-goals .section-title svg,
+.future .section-title svg {
+  color: var(--action);
+}
+
+.objectives {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  color: var(--paper-2);
+}
+
+.objectives li + li {
+  margin-top: 6px;
+}
+
+/* ------------------------------------------------------- architecture diagram */
+
+.architecture {
+  margin-top: 18px;
+}
+
+.lane {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  background: var(--ink-0);
+}
+
+.lane-title {
+  margin: 0 !important;
+  font-size: 15px;
+}
+
+.lane-title strong {
+  color: var(--paper);
+}
+
+.lane-parts {
+  display: flex;
+  align-items: stretch;
+  margin-top: 12px;
+}
+
+.part-slot {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  min-width: 0;
+}
+
+.flow-arrow {
+  flex: none;
+  margin: 0 2px;
+  color: var(--paper-3);
+}
+
+.lane.is-live .flow-arrow {
+  color: var(--action);
+}
+
+.part {
+  display: grid;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  min-height: 92px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--ink-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease, background-color 160ms ease, transform 160ms ease;
+}
+
+.part:hover {
+  border-color: var(--action);
+}
+
+.part.is-on {
+  border-color: var(--action);
+  background: var(--subtle);
+  box-shadow: 0 0 0 1px var(--action) inset;
+}
+
+.part:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.part-step {
+  font: 13px var(--mono);
+  color: var(--paper-3);
+}
+
+.part strong {
+  font-size: 15px;
+  line-height: 1.25;
+  color: var(--paper);
+}
+
+.part-short {
+  overflow: hidden;
+  font: 13px var(--mono);
+  color: var(--action);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lane-return {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px !important;
+  font-size: 14px;
+}
+
+.lane-return svg {
+  flex: none;
+  color: var(--paper-3);
+}
+
+.part-detail {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--action);
+  border-radius: 0 10px 10px 0;
+  background: var(--ink-0);
+  animation: detail-in 220ms ease-out;
+}
+
+.part-detail h4 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.part-detail h4 span {
+  font-weight: 400;
+  color: var(--paper-3);
+}
+
+.part-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.part-files span {
+  font-weight: 700;
+  color: var(--paper);
+}
+
+.part-files code {
+  padding: 2px 6px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--ink-2);
+  font-size: 13px;
+  color: var(--action);
+  overflow-wrap: anywhere;
+}
+
+.part-never {
+  font-weight: 700;
+  color: var(--paper) !important;
+}
+
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* On narrow screens each lane runs top to bottom. */
+@media (max-width: 900px) {
+  .lane-parts {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .part-slot {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .flow-arrow {
+    align-self: center;
+    margin: 2px 0;
+    transform: rotate(90deg);
+  }
+
+  .part {
+    min-height: 0;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 10px;
+  }
+}
+
+/* ------------------------------------------------------------ future, source */
+
+.future {
+  margin-top: 18px;
+}
+
+.future-list,
+.source-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px 24px;
+  margin-top: 12px;
+}
+
+.future-list dt,
+.source-list dt {
+  font-weight: 700;
+  color: var(--paper);
+}
+
+.future-list dd,
+.source-list dd {
+  margin: 4px 0 0;
+  color: var(--paper-2);
+}
+
+.source-list code {
+  color: var(--action);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .part,
+  .part-detail {
+    transition: none;
+    animation: none;
+  }
+}

@@ -50,13 +50,15 @@ Build one stage at a time. Do not start a later stage early.
    Suspicious rows of the Analyze CSV results (same file and model): cards, grouping by
    identical model inputs, ordering, paging, a held-out "how far to trust an alert" note, and
    a download of only the flagged rows (`alerts_csv` from the API, the CLI's format).
-10. **Attack Statistics milestone (current, awaiting the user's review):** the React Attack
+10. **Attack Statistics milestone (awaiting the user's review):** the React Attack
    Statistics page (`frontend/src/components/AttacksPage.jsx`, `attacks.js`,
    `useAttackState.js`) shows, per model, caught and missed attacks by known attack type and
    by KDD Cup 99 category on the labelled held-out set. Its numbers are `attack_stats` in
    `overview.json`, copied by `export_overview_data.py` from evaluation.json and recounted by
    `verify_overview_data.py` from `artifacts/stage6/heldout_predictions.csv`. Model
-   Performance and About the Model still point to Streamlit.
+   Performance and About the Model are now React views too (December 2026, Claude Opus 5.5
+   session: 3-D Overview, Alerts table and filters, feature importance, architecture diagram;
+   see PROJECT_PROGRESS.md).
 11. **Later stages:** The main session plans the next stage from the reviewed handoff.
 
 ## Roles

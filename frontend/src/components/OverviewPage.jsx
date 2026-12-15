@@ -32,7 +32,7 @@ export default function OverviewPage({ state }) {
       <div className="intro">
         <div>
           <h2 className="page-title">Traffic overview</h2>
-          <p className="lede">Explore example connections and compare how the models label them.</p>
+          <p className="lede overview-lede">Explore example connections and compare how the models label them.</p>
         </div>
         <a className="button button-primary" href="#/analyze">Analyze your CSV <ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>

@@ -37,8 +37,17 @@ works as before.
 analyzed file, as cards you can order, group by identical values, and download. See
 "Alerts page (React)" below.
 
-**Attack Statistics in React (awaiting review):** which kinds of attack each model catches
-and misses on the labelled held-out test set. See "Attack Statistics page (React)" below.
+**Attack Statistics in React:** first, what a model flagged in the data you are looking at
+(value ranges, and all four models compared on the same file); then which kinds of attack
+each model catches and misses on the labelled held-out test set. See "Attack Statistics page
+(React)" below.
+
+**The finished React dashboard (December 2026):** all six views are now built in React. The
+Overview's Prediction field is an interactive 3-D view (bytes sent, bytes received and
+duration) with the flat chart as an alternative; Alerts adds a table with a details panel and
+traffic filters; Analyze CSV offers a template and a preview of the download; Model
+Performance shows feature importance; About the Model explains the problem, objectives and
+architecture. See "The finished dashboard" below and the `documentation` folder.
 
 ## Files
 
@@ -721,9 +730,8 @@ This is the redesigned **Overview** page, built as a separate web app in the `fr
 - **npm** comes with Node.js. It downloads JavaScript packages, much like `pip` does for
   Python.
 
-Only the Overview is built so far. The **Views in Streamlit** menu at the top lists the
-other five views. Each opens a short page that points to the Streamlit app, which is still
-the working demo.
+*Update, December 2026:* all six views are now built in React; see "The finished dashboard"
+below. The test records in this section describe the page as it was at this milestone.
 
 The page **does not run a model**. `export_overview_data.py` runs the same code as
 `predict_csv.py`:
@@ -777,7 +785,8 @@ is something to look at straight away.
   - The demos say **Made-up demo data**.
   - The 400-record sample says **Real recorded data** from the held-out test set, with its
     true labels hidden.
-- **Prediction field:** the large picture on the left.
+- **Prediction field:** the large picture on the left. It now opens in **3-D** (see "The
+  finished dashboard"); the **Flat** button shows the original chart described here.
   - **What a mark is.** Each mark is one record, placed by the bytes it sent (left to
     right) and received (bottom to top).
   - **The scale.** Each step on a scale is ten times more bytes. Zero has its own lane,
@@ -1258,6 +1267,34 @@ the models, not a file you upload, so it needs no server and works with `npm run
 > also has no neptune or smurf floods, because the split kept records with identical
 > duration and byte counts together. So these numbers measure one thing honestly: how well
 > a model recognises attacks whose exact pattern it never saw in training."
+
+## The finished dashboard
+
+From the project folder, start it with one command (it builds the page if needed and opens
+http://127.0.0.1:8765):
+
+```powershell
+.\.venv312\Scripts\python.exe serve_dashboard.py
+```
+
+(Use `.\.venv\Scripts\python.exe` if your virtual environment is called `.venv`.)
+
+| View | What it adds now |
+|------|------------------|
+| Overview | The Prediction field in **3-D**: left to right bytes sent, bottom to top bytes received, front to back duration (each grid step is ten times the last; zero sits in a shaded band). Drag or use the buttons to turn it, + and − to zoom towards the selected record, 0 or **Reset view** to go back. Arrow keys still move between records, and Shift + arrows turn the view. **Flat** shows the 2-D chart. If 3-D can't be drawn, the flat chart appears. |
+| Analyze CSV | **Download a template** with the chosen model's columns and one demo row (Python accepts it as it is). **Preview the downloaded file** shows its first lines exactly. |
+| Alerts | A **Table** layout next to cards and groups; select a row to see all its values, which traffic filters it matches and which other alerts have the same inputs. **Traffic filters** (no bytes either way, nothing received, zero duration, 10,000+ bytes) describe values only, never causes. |
+| Attack Statistics | Starts with **Predictions in your data**: counts, value ranges, and all four models compared on the same file. The labelled test-data section follows. |
+| Model Performance | **What the model relied on**: feature importance saved at training time, with readable names. It describes the model, not one prediction. |
+| About the Model | The problem, objectives, an interactive **architecture diagram** (select a part to see its files and what it never does), future work and the data source. |
+
+Phones get short tab labels and a shorter top of the Overview. Animations are short and are
+skipped when Windows asks for reduced motion.
+
+**Tests** (from the `frontend` folder, with the server running): `npm test` runs the Node unit
+tests and `npm run test:browser` runs the Playwright browser tests, which compare every
+download and error with the command-line program. Results are recorded in
+`documentation\FINAL_TEST_REPORT.md` and `PROJECT_PROGRESS.md`.
 
 ## Local build and review
 

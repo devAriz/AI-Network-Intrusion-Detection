@@ -1,11 +1,13 @@
 import { useRef, useState } from "react";
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, FileText, Search, Upload, X } from "lucide-react";
-import { COLUMN_HELP, COLUMN_LABELS, formatCell, formatCount, getModel, MODELS } from "../overview.js";
+import {
+  COLUMN_HELP, COLUMN_LABELS, DEFAULT_MODEL_ID, formatCell, formatCount, getFile, getModel, MODELS, shortModelName,
+} from "../overview.js";
 import { RESULT_PAGE_SIZE, useExamples } from "../useAnalyzeState.js";
 import { describeColumns, inputText } from "../alerts.js";
 import explainError, { sentence } from "../explainError.js";
 import { SERVER_DOWN } from "../api.js";
-import saveTextFile, { baseName, filteredCsv } from "../download.js";
+import saveTextFile, { baseName, filteredCsv, firstLines, templateCsv, templateName } from "../download.js";
 import { ShapeIcon } from "./Breakdown.jsx";
 import "../analyze.css";
 
@@ -19,17 +21,25 @@ function ModelStep({ model, onModel }) {
         <label className="visually-hidden" htmlFor="analyze-model">Model</label>
         <select id="analyze-model" value={model.id} onChange={(event) => onModel(event.target.value)}>
           {MODELS.map((m) => (
-            <option key={m.id} value={m.id}>{m.name}</option>
+            <option key={m.id} value={m.id}>{shortModelName(m)}</option>
           ))}
         </select>
         <ChevronDown size={18} aria-hidden="true" />
       </div>
       <p className="needs-title">
+        {model.id === DEFAULT_MODEL_ID && "The original Stage 3 model, used by default. "}
         Include these {model.inputs.length} columns in any order. Extra columns are kept.
       </p>
       <p className="needs-names">
         {model.inputs.map((column) => <code key={column}>{column}</code>)}
       </p>
+      <div className="template-line">
+        <button type="button" className="button button-quiet"
+          onClick={() => saveTextFile(templateCsv(model, getFile(model.demo_dataset).records[0]), templateName(model))}>
+          <Download size={16} aria-hidden="true" /> Download a template
+        </button>
+        <span>These {model.inputs.length} columns plus an ID, with one example row from the classroom demo. Replace it with your own records.</span>
+      </div>
       <details className="needs-details">
         <summary>Column meanings and allowed values</summary>
         <dl className="needs">
@@ -423,6 +433,14 @@ function Results({ state }) {
           selectedRow={selectedRow} onSelect={actions.selectRow} columns={columns} search={search} />
         {selectedRow && <ResultInspector result={result} row={selectedRow} columns={columns} />}
       </div>
+      <details className="download-preview">
+        <summary>Preview the downloaded file</summary>
+        <p>
+          The download is your file with one column added at the end, <code>prediction</code>. Every
+          row and column stays as it was. Its first lines:
+        </p>
+        <pre>{firstLines(result.csv, 4).join("\n")}{total > 3 ? "\n…" : ""}</pre>
+      </details>
       <p className="table-key">
         Dimmed columns are in your file but not read by this model. Suspicious is the model&apos;s
         flag, not a confirmed attack.

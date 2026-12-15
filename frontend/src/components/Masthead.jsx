@@ -17,11 +17,12 @@ export default function Masthead({ current, flags }) {
       </div>
       <nav aria-label="Pages">
         <ul className="page-links">
-          {VIEWS.map(({id, title, icon: Icon}) => (
+          {VIEWS.map(({id, title, short, icon: Icon}) => (
             <li key={id}>
               <a href={`#/${id}`} aria-current={id === current ? "page" : undefined}>
                 <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
-                {title}
+                <span className="nav-long">{title}</span>
+                <span className="nav-short">{short}</span>
                 {id === "alerts" && flags != null && <span className="flag-count">{flags.toLocaleString("en-US")}</span>}
               </a>
             </li>

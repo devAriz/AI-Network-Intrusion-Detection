@@ -2,10 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
-  describeColumns, groupAlerts, inputText, locateRow, orderAlerts, visibleRows,
+  describeColumns, filterCounts, filterTraffic, groupAlerts, inputText, locateRow, orderAlerts, TRAFFIC_FILTERS,
+  trafficValues, visibleRows,
 } from "../src/alerts.js";
 import { fetchExample, listExamples, predict } from "../src/api.js";
-import { baseName, filteredCsv } from "../src/download.js";
+import { baseName, filteredCsv, firstLines, templateCsv, templateName } from "../src/download.js";
+import { getFile, MODELS } from "../src/overview.js";
 
 const data = JSON.parse(readFileSync(new URL("../src/data/overview.json", import.meta.url), "utf8"));
 const demo = data.datasets.demo_3;
@@ -126,4 +128,53 @@ test("a failed example list can recover without a page reload", async (t) => {
   assert.deepEqual(await listExamples(), list);
   assert.deepEqual(await listExamples(), list);
   assert.equal(fetch.mock.callCount(), 2);
+});
+
+test("traffic filters keep alerts that match every chosen filter, by the values Python read", () => {
+  const columns = describeColumns(tree);
+  const alerts = visibleRows(tree, true); // rows 2, 4, 6 and 7
+  assert.deepEqual(trafficValues(tree, 4, columns), { duration_seconds: 4, bytes_sent: 0, bytes_received: 15 });
+  assert.deepEqual(filterTraffic(tree, alerts, [], columns), [2, 4, 6, 7]);
+  assert.deepEqual(filterTraffic(tree, alerts, ["silent"], columns), [2, 6]);
+  assert.deepEqual(filterTraffic(tree, alerts, ["no_reply"], columns), [2, 6, 7]);
+  assert.deepEqual(filterTraffic(tree, alerts, ["instant"], columns), [2, 6, 7]);
+  assert.deepEqual(filterTraffic(tree, alerts, ["no_reply", "silent"], columns), [2, 6]);
+  assert.deepEqual(filterTraffic(tree, alerts, ["large"], columns), []);
+  assert.deepEqual(filterCounts(tree, alerts, columns), { silent: 2, no_reply: 3, instant: 3, large: 0 });
+  // Filters keep the order they are given (e.g. most bytes sent first).
+  assert.deepEqual(filterTraffic(tree, [7, 6, 2], ["instant"], columns), [7, 6, 2]);
+  assert.equal(TRAFFIC_FILTERS.length, 4);
+});
+
+test("traffic filters read padded cells and the server's column positions", () => {
+  const result = {
+    header: ["id", "bytes_received", "duration_seconds", "bytes_sent", "bytes_received"],
+    inputs: ["duration_seconds", "bytes_sent", "bytes_received"], input_columns: [2, 3, 4],
+    rows: [["a", "999", " 0 ", "12000", " 0"]], predictions: ["Suspicious"],
+  };
+  const columns = describeColumns(result);
+  assert.deepEqual(trafficValues(result, 1, columns), { duration_seconds: 0, bytes_sent: 12000, bytes_received: 0 });
+  assert.deepEqual(filterTraffic(result, [1], ["no_reply", "instant", "large"], columns), [1]);
+});
+
+test("each model's template has its required columns in order and one demo row", () => {
+  for (const model of MODELS) {
+    const example = getFile(model.demo_dataset).records[0];
+    const [header, row, end] = templateCsv(model, example).split("\r\n");
+    assert.deepEqual(header.split(","), ["connection_id", ...model.inputs]);
+    assert.equal(row.split(",")[0], "c01");
+    assert.equal(row.split(",").length, model.inputs.length + 1);
+    assert.equal(end, "");
+    assert.equal(templateName(model), `nids_template_${model.inputs.length}_columns.csv`);
+  }
+  const [tree] = MODELS;
+  assert.equal(templateCsv(tree, getFile("demo_3").records[0]),
+    "connection_id,duration_seconds,bytes_sent,bytes_received\r\nc01,0.5,320,1200\r\n");
+});
+
+test("a download preview keeps quoted line breaks inside one line", () => {
+  const csv = 'id,note,prediction\r\na,"two\r\nlines",Normal\r\nb,x,Suspicious\r\n';
+  assert.deepEqual(firstLines(csv, 2), ["id,note,prediction", 'a,"two\r\nlines",Normal']);
+  assert.deepEqual(firstLines(csv, 9), ["id,note,prediction", 'a,"two\r\nlines",Normal', "b,x,Suspicious"]);
+  assert.deepEqual(firstLines("a,b\nc,d", 5), ["a,b", "c,d"]);
 });

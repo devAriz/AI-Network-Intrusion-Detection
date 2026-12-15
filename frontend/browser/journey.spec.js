@@ -193,3 +193,21 @@ test("a slow answer for an older model never replaces the newer model's results"
   await expect(page.locator(".results:not(.is-stale) .results-source")).toContainText(MODELS[0].name);
   await expect(page.locator(".results .result-counts .is-suspicious .count-value")).toContainText("4");
 });
+
+test("each model's template is accepted by Python as it is, and the preview shows the download", async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.goto("/#/analyze");
+  for (const model of MODELS) {
+    await page.locator("#analyze-model").selectOption(model.id);
+    const template = await downloadBytes(page, page.getByRole("button", { name: "Download a template" }));
+    const expected = await cli(template, model.id);
+    expect(expected.ok, `the CLI accepts the ${model.id} template`).toBe(true);
+    await page.locator('input[type="file"]').setInputFiles({ name: "template.csv", mimeType: "text/csv", buffer: template });
+    await waitForResults(page, model.name, "template.csv");
+    expect(await downloadBytes(page, page.getByRole("button", { name: "Download CSV with predictions" }))).toEqual(expected.csv);
+    await page.locator(".download-preview summary").click();
+    await expect(page.locator(".download-preview pre")).toHaveText(expected.csv.toString("utf8").trimEnd().split("\r\n").join("\n"));
+    await page.locator(".download-preview summary").click();
+  }
+  expect(errors).toEqual([]);
+});

@@ -1,66 +1,101 @@
-# Overview (React + Vite)
+# Dashboard (React + Vite)
 
-The React dashboard for the intrusion detection project: the Overview, the Analyze CSV page,
-the Alerts page and the Attack Statistics page. The project's main README.md explains them.
-See "Overview prototype (React)", which includes a 30-second classroom walkthrough, "Analyze
-CSV page and the local API", "Alerts page (React)" and "Attack Statistics page (React)".
+The web dashboard for the intrusion detection project. It has six views: **Overview**,
+**Analyze CSV**, **Alerts**, **Attack Statistics**, **Model Performance** and **About the
+Model**. The page never runs a model itself. Labels for your files come from the local Python
+server (`serve_dashboard.py`, one folder up), which uses the same code as the command-line
+program `predict_csv.py`. Every other number comes from `src/data/overview.json`.
 
 ## Run it (Windows PowerShell, from the project folder)
 
 ```powershell
-.\.venv\Scripts\python.exe serve_dashboard.py
+.\.venv312\Scripts\python.exe serve_dashboard.py
 ```
 
-That one command runs the dashboard and the prediction API it needs. It builds the page
-first if needed, which uses Node.js and npm. It then opens http://127.0.0.1:8765. Stop it
-with Ctrl+C.
+That one command runs the dashboard and the prediction API it needs. It builds the page first
+if needed (this uses Node.js and npm), then opens http://127.0.0.1:8765. Stop it with Ctrl+C.
+If your virtual environment is called `.venv`, use `.\.venv\Scripts\python.exe` instead.
 
 For development with instant reloads, run `npm run dev` in this folder
 (http://127.0.0.1:5173). Keep `serve_dashboard.py` running in a second terminal, because
-Analyze CSV and Alerts need it; the Overview and Attack Statistics work without it.
+Analyze CSV, Alerts and the file statistics need it.
+
+## Tests (from this folder)
+
+```powershell
+npm test                 # Node unit tests of the page's own logic (tests\*.test.js)
+npm run test:browser     # Playwright: real browser, real server, downloads compared with the CLI
+node browser\capture.mjs latest   # screenshots of every view at six screen sizes
+```
+
+The browser tests and screenshots need `serve_dashboard.py` running on port 8765 and use
+Microsoft Edge. They write only into `..\.verification\`.
 
 ## Where the numbers come from
 
-The Overview and Attack Statistics pages do not run a model. `src/data/overview.json` is written by
-`export_overview_data.py`, one folder up, and checked by `verify_overview_data.py`. Don't
-edit it by hand; run the export again instead.
+- **Your files** (Analyze CSV, Alerts, the first part of Attack Statistics): the local server
+  runs `predict_csv.read_rows` and `predict` on the uploaded bytes in memory and sends back the
+  exact CSV the command line would write.
+- **Everything else**: `src/data/overview.json`, written by `export_overview_data.py` and checked
+  by `verify_overview_data.py`, one folder up. Don't edit it by hand; run the export again.
 
 ## Files
 
 | File | What it does |
 |------|--------------|
-| `src/App.jsx` | Picks the view from the address (`#/overview`, ...) and holds the Overview's state. |
-| `src/useOverviewState.js` | Dataset, model, selected record, filter and table page, plus what a model switch changed. |
-| `src/overview.js` | Reads `overview.json`: files, records, predictions, compatibility and labels. |
-| `src/fieldLayout.js` | Places each record in the Prediction field by bytes sent and received (log scale, zero lanes). |
-| `src/views.js` | The six views. Overview, Analyze CSV, Alerts and Attack Statistics are built; the other two point to Streamlit. |
-| `src/components/Masthead.jsx` | Title, the page tabs and the "Views in Streamlit" menu. |
+| `src/App.jsx` | Picks the view from the address (`#/overview`, ...) and holds each view's state. |
+| `src/views.js` | The six views, their icons and their short labels for phone screens. |
+| `src/components/Masthead.jsx` | Title, "Offline analysis" and the page tabs (with the alert count). |
+| `src/overview.js` | Reads `overview.json`: files, records, predictions, compatibility, labels and short model names. |
+| **Overview** | |
+| `src/useOverviewState.js` | Dataset, model, selected record, filter, table page, 3-D or flat view, and what a model switch changed. |
+| `src/components/OverviewPage.jsx` | Puts the Overview together; switches between the 3-D and flat field. |
 | `src/components/Settings.jsx` | The Dataset and Model menus. |
-| `src/components/PredictionField.jsx` | The field: marks, selection, keyboard and touch, the crowded-spot picker. |
+| `src/fieldLayout3d.js` | The 3-D field's maths: log-scale axes with a zero band, rotation, perspective and zoom. |
+| `src/components/PredictionCube.jsx` + `src/cube.css` | The 3-D field: drag, buttons and keys to turn and zoom, hover details, ID labels that don't overlap. |
+| `src/fieldLayout.js` | Places each record in the flat field by bytes sent and received. |
+| `src/components/PredictionField.jsx` | The flat field: marks, selection, keyboard and touch. |
+| `src/components/MarkPicker.jsx` | The list that opens where several records share one spot (both fields). |
+| `src/components/FallbackBoundary.jsx` | Shows the flat field if the 3-D field can't be drawn. |
+| `src/useWidth.js` | Keeps a chart as wide as its box. |
 | `src/components/Breakdown.jsx` | The "4 of 7 records" summary (also the legend) and the model-switch note. |
 | `src/components/Inspector.jsx` | The selected record's row, prediction and values. |
 | `src/components/RecordExplorer.jsx` | The record table, "Show suspicious only" and pages. |
 | `src/components/Incompatible.jsx` | The explanation when a model can't read the chosen file. |
 | `src/components/TestScores.jsx` | Held-out test scores for the chosen model. |
-| `src/components/AnalyzePage.jsx` | The Analyze CSV page: model and column guide, upload and examples, results, errors. |
-| `src/useAnalyzeState.js` | The Analyze page's file, model and results. It drops answers that arrive after a newer choice. |
-| `src/api.js` | Talks to the local Python server (`serve_dashboard.py`, one folder up). |
+| **Analyze CSV** | |
+| `src/components/AnalyzePage.jsx` + `src/analyze.css` | Model and column guide, template download, upload and examples, results, preview of the download, errors. |
+| `src/useAnalyzeState.js` | The file, model and results. It drops answers that arrive after a newer choice. |
+| `src/api.js` | Talks to the local Python server. |
 | `src/explainError.js` | Adds a plain-English "where to look" line to `predict_csv.py`'s error messages. |
-| `src/download.js` | Saves a CSV the server already sent (the predictions file, or the alerts file). |
-| `src/components/AlertsPage.jsx` | The Alerts page: start buttons, alert cards or groups, order, pages, download, trust note. |
-| `src/alerts.js` | Which rows are alerts, their order, and groups of identical model inputs. |
-| `src/useAlertsState.js` | The Alerts page's view (each alert or grouped), order and page. |
-| `src/components/AttacksPage.jsx` | The Attack Statistics page: model menu, counts, the table by kind and type, the selected-type panel, notes. |
-| `src/attacks.js` | Attack categories and plain-language descriptions, and per-model totals from `attack_stats` in `overview.json`. |
-| `src/useAttackState.js` | The Attack Statistics page's model and selected attack type. |
-| `src/components/NotBuiltYet.jsx` | The page shown for the two views that are still only in Streamlit. |
-| `src/styles.css` | All styles. The colours and sizes are defined once at the top. |
+| `src/download.js` | Saves CSVs the server already sent, filtered rows, the template, and download previews. |
+| **Alerts** | |
+| `src/components/AlertsPage.jsx` | Cards, groups or a table with a details panel; traffic filters, search, order, pages, downloads, trust note. |
+| `src/alerts.js` | Which rows are alerts, their order, groups of identical inputs and the traffic filters. |
+| `src/useAlertsState.js` | The layout, order, filters, search, page and selected alert. |
+| **Attack Statistics** | |
+| `src/components/AttacksPage.jsx` | The page: your data first, then known attack types in the labelled test data. |
+| `src/components/TrafficStats.jsx` + `src/stats.css` | "Predictions in your data": counts, value ranges and the four-model comparison. |
+| `src/stats.js` | Which data to describe, the value ranges and model agreement. |
+| `src/useFileComparison.js` | Asks the server for the other three models' labels for the same file, on request. |
+| `src/attacks.js` + `src/useAttackState.js` | Attack categories, descriptions, per-model totals, and the page's choices. |
+| **Model Performance and About** | |
+| `src/components/PerformancePage.jsx` | Comparison table, confusion matrix, score explanations, feature importance, split notes. |
+| `src/importance.js` | Feature importance rows with readable input names (`service_http` becomes "Service = http"). |
+| `src/components/AboutPage.jsx` + `src/about.css` | Problem, objectives, process, future work, model details and the data source. |
+| `src/components/ArchitectureDiagram.jsx` + `src/architecture.js` | The interactive diagram of how the system's parts connect. |
+| `src/components/CopyCommand.jsx` | A command with a copy button (kept for guides; not used by a view yet). |
+| **Styles** | |
+| `src/styles.css`, `src/dashboard.css` | Base styles, then the dashboard theme and layout that override them. |
 
-## Design tokens
+## Design tokens (dashboard.css)
 
 | Role | Value |
 |------|-------|
-| Ink: page, surface, raised | `#0b1119`, `#111a27`, `#192435` |
-| Off-white text: main, secondary, muted | `#f2f4ef`, `#c2c9d4`, `#9aa4b6` |
-| Normal / Suspicious (data colours only) | `#5b8fd0` (blue ring) / `#c98500` (amber diamond) |
-| Typefaces | STIX Two Text (title, headings); Atkinson Hyperlegible Next (everything else). Both are bundled through npm. |
+| Ink: page, surface, raised, lines | `#0a111b`, `#101d2a`, `#192938`, `#2b3f51` |
+| Text: main, secondary, muted | `#f2f6fc`, `#c3d0dd`, `#a3b5c6` |
+| Normal / Suspicious (data colours only) | `#78b7ff` (blue ring) / `#f4b44f` (amber diamond) |
+| Actions and highlights | `#79e4cf` (mint) on `#15313a` |
+| Typeface | Atkinson Hyperlegible Next, bundled through npm. |
+
+Animations are short and skipped when the computer asks for reduced motion.
