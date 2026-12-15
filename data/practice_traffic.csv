@@ -1,0 +1,8 @@
+duration_seconds,bytes_sent,bytes_received,label
+0.5,320,1200,Normal
+1.2,850,4300,Normal
+0.1,60,0,Suspicious
+3.4,2100,15800,Normal
+0.0,40,0,Suspicious
+12.7,980000,1500,Suspicious
+2.0,1500,6400,Normal

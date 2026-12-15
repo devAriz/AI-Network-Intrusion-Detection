@@ -1,0 +1,3 @@
+duration_seconds,bytes_sent,label
+0.5,320,Normal
+0.1,60,Suspicious

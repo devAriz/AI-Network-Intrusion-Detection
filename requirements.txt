@@ -1,0 +1,8 @@
+# Stage 3 dependencies (Stages 1 and 2 use only the standard library).
+# scikit-learn also installs numpy, scipy, joblib and threadpoolctl.
+scikit-learn==1.9.1
+# Stage 5 dashboard. Streamlit also installs pandas, altair and its own helpers.
+streamlit==1.67.0
+# Stage 6 uses these two directly (they were already installed with Streamlit).
+pandas==3.1.1
+altair==6.3.0

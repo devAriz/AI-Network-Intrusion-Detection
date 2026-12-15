@@ -1,0 +1,55 @@
+import { ChevronDown } from "lucide-react";
+import { canRead, DATASETS, getDatasetInfo, MODELS } from "../overview.js";
+
+function Select({ id, value, onChange, options }) {
+  return (
+    <div className="select-wrap">
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map(([optionValue, text]) => (
+          <option key={optionValue} value={optionValue}>{text}</option>
+        ))}
+      </select>
+      <ChevronDown size={18} aria-hidden="true" />
+    </div>
+  );
+}
+
+// What the visitor is looking at: one file and one model, readable at a glance.
+export default function Settings({ file, model, onDataset, onModel, onShowScores }) {
+  const info = getDatasetInfo(file.id);
+  return (
+    <section className="settings" aria-label="Dataset and model">
+      <div className="setting">
+        <label className="setting-label" htmlFor="dataset-select">Dataset</label>
+        <Select
+          id="dataset-select"
+          value={file.id}
+          onChange={onDataset}
+          options={DATASETS.map((dataset) => [dataset.id, dataset.name])}
+        />
+        <p className="setting-note">
+          <span className={`origin is-${file.kind}`}>{info.origin}.</span>{" "}
+          <strong>{file.fileName}</strong>: {info.description}
+        </p>
+      </div>
+      <div className="setting">
+        <label className="setting-label" htmlFor="model-select">Model</label>
+        <Select
+          id="model-select"
+          value={model.id}
+          onChange={onModel}
+          options={MODELS.map((m) => [
+            m.id,
+            canRead(file.id, m.id) ? m.name : `${m.name} (needs ${m.inputs.length} columns)`,
+          ])}
+        />
+        <p className="setting-note">
+          Reads {model.inputs.length} inputs: {model.inputs.join(", ")}.{" "}
+          <button type="button" className="text-button" onClick={onShowScores}>
+            Test scores
+          </button>
+        </p>
+      </div>
+    </section>
+  );
+}

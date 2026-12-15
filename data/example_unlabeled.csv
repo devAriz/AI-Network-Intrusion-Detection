@@ -1,0 +1,8 @@
+connection_id,bytes_received,duration_seconds,bytes_sent,note
+c01,1200,0.5,320,web page
+c02,0,0,0,no data either way
+c03,0,0,491,small upload
+c04,15,4,0,short reply
+c05,147,2.5,105,fractional duration
+c06,0,0,0,no data either way
+c07,0,0,1032,larger upload

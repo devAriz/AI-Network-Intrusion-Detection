@@ -1,0 +1,143 @@
+/* File and result controls shared by Analyze CSV and Alerts. */
+.file-step-head,
+.file-recovery,
+.result-actions,
+.matching-records {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.file-step-head,
+.matching-records {
+  justify-content: space-between;
+}
+
+.file-recovery,
+.matching-records {
+  margin-top: 12px;
+}
+
+.analyze .needs-names {
+  display: flex;
+  font-size: 14px;
+}
+
+.analyze .needs-details {
+  margin-top: 12px;
+}
+
+/* In the right-hand file pane, open the list toward the middle of the page. */
+.analyze .examples-panel {
+  right: 0;
+  left: auto;
+  width: min(380px, calc(100vw - 64px));
+  max-height: min(55vh, 420px);
+  overflow-y: auto;
+}
+
+.analyze .clear-file,
+.matching-records .export-matches {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  font-size: 15px;
+}
+
+.record-search {
+  display: flex;
+  flex: 1 1 230px;
+  align-items: center;
+  gap: 9px;
+  max-width: 380px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  color: var(--paper-2);
+  background: var(--ink-0);
+}
+
+.record-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+}
+
+.record-search input::placeholder {
+  color: var(--paper-3);
+}
+
+.record-search:focus-within {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
+
+.record-search input:focus {
+  outline: none;
+}
+
+.results-table,
+.results-body .inspector,
+.alert-card,
+.file-step {
+  min-width: 0;
+}
+
+.analyze,
+.alerts {
+  overflow-wrap: anywhere;
+}
+
+.results .inspector-head,
+.results .alert-head {
+  flex-wrap: wrap;
+}
+
+.results-body .table-wrap,
+.results-body .inspector,
+.alert-list {
+  scroll-margin-top: 20px;
+}
+
+.back-to-row {
+  margin-top: 12px;
+}
+
+@media (min-width: 901px) {
+  .results-body .inspector {
+    position: sticky;
+    top: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .analyze .step,
+  .analyze .results,
+  .alerts .results {
+    padding: 14px;
+  }
+
+  .record-search,
+  .result-actions,
+  .result-actions .button {
+    width: 100%;
+    max-width: none;
+  }
+
+  .result-actions .button {
+    justify-content: center;
+    padding: 6px 10px;
+  }
+
+  .results .pager,
+  .alerts .segmented {
+    flex-wrap: wrap;
+  }
+}

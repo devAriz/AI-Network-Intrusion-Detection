@@ -1,0 +1,1567 @@
+{
+  "seed": 42,
+  "input_file": "data/prepared/nsl_kdd_train_extended.csv",
+  "input_sha256": "0E281BD2E12AFBEA6651541B533B9966A66BD06865039AA78C56742F091E42F4",
+  "dataset": "NSL-KDD KDDTrain+.txt (Canadian Institute for Cybersecurity); see README Stage 2",
+  "positive_class": "Suspicious",
+  "basic_features": [
+    "duration_seconds",
+    "bytes_sent",
+    "bytes_received"
+  ],
+  "extended_features": [
+    "duration_seconds",
+    "bytes_sent",
+    "bytes_received",
+    "protocol_type",
+    "service",
+    "flag",
+    "land",
+    "wrong_fragment",
+    "urgent"
+  ],
+  "category_values": {
+    "protocol_type": [
+      "icmp",
+      "tcp",
+      "udp"
+    ],
+    "service": [
+      "IRC",
+      "X11",
+      "Z39_50",
+      "aol",
+      "auth",
+      "bgp",
+      "courier",
+      "csnet_ns",
+      "ctf",
+      "daytime",
+      "discard",
+      "domain",
+      "domain_u",
+      "echo",
+      "eco_i",
+      "ecr_i",
+      "efs",
+      "exec",
+      "finger",
+      "ftp",
+      "ftp_data",
+      "gopher",
+      "harvest",
+      "hostnames",
+      "http",
+      "http_2784",
+      "http_443",
+      "http_8001",
+      "imap4",
+      "iso_tsap",
+      "klogin",
+      "kshell",
+      "ldap",
+      "link",
+      "login",
+      "mtp",
+      "name",
+      "netbios_dgm",
+      "netbios_ns",
+      "netbios_ssn",
+      "netstat",
+      "nnsp",
+      "nntp",
+      "ntp_u",
+      "other",
+      "pm_dump",
+      "pop_2",
+      "pop_3",
+      "printer",
+      "private",
+      "red_i",
+      "remote_job",
+      "rje",
+      "shell",
+      "smtp",
+      "sql_net",
+      "ssh",
+      "sunrpc",
+      "supdup",
+      "systat",
+      "telnet",
+      "tftp_u",
+      "tim_i",
+      "time",
+      "urh_i",
+      "urp_i",
+      "uucp",
+      "uucp_path",
+      "vmnet",
+      "whois"
+    ],
+    "flag": [
+      "OTH",
+      "REJ",
+      "RSTO",
+      "RSTOS0",
+      "RSTR",
+      "S0",
+      "S1",
+      "S2",
+      "S3",
+      "SF",
+      "SH"
+    ]
+  },
+  "split": {
+    "rule": "Stage 3 grouped split (seed 42) for held-out; grouped 5-fold cross-validation (triples kept whole, seed 42) inside the training rows.",
+    "heldout_same_as_stage3": true,
+    "fold_sizes": [
+      11471,
+      11471,
+      11471,
+      54895,
+      11470
+    ],
+    "counts": {
+      "training": {
+        "Suspicious": 57098,
+        "Normal": 43680,
+        "total": 100778
+      },
+      "heldout": {
+        "Normal": 23663,
+        "Suspicious": 1532,
+        "total": 25195
+      }
+    }
+  },
+  "selection_rule": "Within each family, the settings with the highest mean 5-fold validation F1 (tie: higher recall, then the earlier/simpler setting). The selected model is the family with the highest validation F1. Held-out data was not used for any choice.",
+  "selected_family": "rf_ext",
+  "validation_results": [
+    {
+      "family": "baseline",
+      "settings": {
+        "predict": "fold majority"
+      },
+      "precision": 0.17712557583328475,
+      "recall": 0.8,
+      "f1": 0.2768337877745808,
+      "accuracy": 0.20611182230381941,
+      "fold_f1": [
+        0.517575600930473,
+        0.45622771011372043,
+        0.33825872808923657,
+        0.0,
+        0.07210689973947391
+      ]
+    },
+    {
+      "family": "dt_3",
+      "settings": {
+        "max_depth": 6,
+        "min_samples_leaf": 20
+      },
+      "precision": 0.8517828130043622,
+      "recall": 0.4931303165037363,
+      "f1": 0.5210515606116619,
+      "accuracy": 0.8425762089208048,
+      "fold_f1": [
+        0.10844775424714918,
+        0.5245193346295096,
+        0.2060925159834524,
+        0.9661981981981982,
+        0.8
+      ]
+    },
+    {
+      "family": "rf_3",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "min_samples_leaf": 1
+      },
+      "precision": 0.9130099655609019,
+      "recall": 0.6659165805455167,
+      "f1": 0.6996560017682607,
+      "accuracy": 0.9051457490225069,
+      "fold_f1": [
+        0.9615971515768056,
+        0.5228251507321274,
+        0.20976902688375615,
+        0.9662798719149944,
+        0.8378088077336198
+      ]
+    },
+    {
+      "family": "rf_3",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "min_samples_leaf": 10
+      },
+      "precision": 0.9026369101842107,
+      "recall": 0.6713036158592607,
+      "f1": 0.701422843803209,
+      "accuracy": 0.9046008476823302,
+      "fold_f1": [
+        0.9593908629441624,
+        0.5220572412309018,
+        0.20775310500564548,
+        0.9662180945810981,
+        0.8516949152542374
+      ]
+    },
+    {
+      "family": "rf_3",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 1
+      },
+      "precision": 0.9062085510087258,
+      "recall": 0.6683826593689948,
+      "f1": 0.7007115822972134,
+      "accuracy": 0.9047767625004506,
+      "fold_f1": [
+        0.9624174707973592,
+        0.5176520629519353,
+        0.21315192743764172,
+        0.9669888108141523,
+        0.8433476394849786
+      ]
+    },
+    {
+      "family": "rf_3",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 10
+      },
+      "precision": 0.9041824782333009,
+      "recall": 0.6721142167926435,
+      "f1": 0.7026956732600053,
+      "accuracy": 0.9050156554407989,
+      "fold_f1": [
+        0.9617486338797814,
+        0.5223752151462995,
+        0.20842738901429647,
+        0.9662081462872205,
+        0.8547189819724285
+      ]
+    },
+    {
+      "family": "rf_3",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "precision": 0.9067822521045826,
+      "recall": 0.6683194014696601,
+      "f1": 0.7006625057586259,
+      "accuracy": 0.9047731191813868,
+      "fold_f1": [
+        0.9624174707973592,
+        0.5173367368644969,
+        0.21323251417769376,
+        0.966978167468601,
+        0.8433476394849786
+      ]
+    },
+    {
+      "family": "rf_3",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": null,
+        "min_samples_leaf": 10
+      },
+      "precision": 0.9040433467105788,
+      "recall": 0.6720285636877185,
+      "f1": 0.7025363755781256,
+      "accuracy": 0.9049807848976903,
+      "fold_f1": [
+        0.9616264294790343,
+        0.5223752151462995,
+        0.20775310500564548,
+        0.9662081462872205,
+        0.8547189819724285
+      ]
+    },
+    {
+      "family": "dt_ext",
+      "settings": {
+        "max_depth": 6,
+        "min_samples_leaf": 20
+      },
+      "precision": 0.9796109493516407,
+      "recall": 0.8243528576471141,
+      "f1": 0.8662636955884689,
+      "accuracy": 0.9402682437119305,
+      "fold_f1": [
+        0.9916573278545635,
+        0.4711430496294633,
+        0.9767841788478074,
+        0.9554131668935295,
+        0.9363207547169812
+      ]
+    },
+    {
+      "family": "rf_ext",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "min_samples_leaf": 1
+      },
+      "precision": 0.9872748873821433,
+      "recall": 0.807393724289488,
+      "f1": 0.8772117957881113,
+      "accuracy": 0.8947834150674503,
+      "fold_f1": [
+        0.9872244488977955,
+        0.8458404074702887,
+        0.9660722053066549,
+        0.6776051470794819,
+        0.9093167701863353
+      ]
+    },
+    {
+      "family": "rf_ext",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 8,
+        "min_samples_leaf": 10
+      },
+      "precision": 0.9857771395621115,
+      "recall": 0.8554447587255629,
+      "f1": 0.9132624056613194,
+      "accuracy": 0.9431151560116147,
+      "fold_f1": [
+        0.990178796272979,
+        0.8430905377808032,
+        0.9608743169398908,
+        0.887168377312924,
+        0.885
+      ]
+    },
+    {
+      "family": "rf_ext",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 1
+      },
+      "precision": 0.9959929485889498,
+      "recall": 0.8801042175782017,
+      "f1": 0.920999855989592,
+      "accuracy": 0.9106492330506046,
+      "fold_f1": [
+        0.9932752179327522,
+        0.9939358083123797,
+        0.9865684575389948,
+        0.6635551255051512,
+        0.9676646706586826
+      ]
+    },
+    {
+      "family": "rf_ext",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 10
+      },
+      "precision": 0.9943309604346595,
+      "recall": 0.8618082622116674,
+      "f1": 0.9207187761762489,
+      "accuracy": 0.9495947957684964,
+      "fold_f1": [
+        0.9914400805639477,
+        0.8450033990482664,
+        0.9615384615384615,
+        0.9081760422946715,
+        0.8974358974358975
+      ]
+    },
+    {
+      "family": "rf_ext",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": null,
+        "min_samples_leaf": 1
+      },
+      "precision": 0.9924253170255527,
+      "recall": 0.8493370641398613,
+      "f1": 0.906161356518016,
+      "accuracy": 0.9086737854764936,
+      "fold_f1": [
+        0.9939016801493465,
+        0.8476953907815632,
+        0.9874513197749891,
+        0.7280113751777372,
+        0.973747016706444
+      ]
+    },
+    {
+      "family": "rf_ext",
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": null,
+        "min_samples_leaf": 10
+      },
+      "precision": 0.9975538494185155,
+      "recall": 0.7988412066847175,
+      "f1": 0.8748494294753828,
+      "accuracy": 0.9313144289349404,
+      "fold_f1": [
+        0.9902961562696913,
+        0.6394394394394395,
+        0.9718557607739666,
+        0.8968387974297639,
+        0.8758169934640524
+      ]
+    }
+  ],
+  "chosen_on_validation": {
+    "dt_3": {
+      "settings": {
+        "max_depth": 6,
+        "min_samples_leaf": 20
+      },
+      "f1": 0.5210515606116619,
+      "recall": 0.4931303165037363,
+      "precision": 0.8517828130043622
+    },
+    "rf_3": {
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 10
+      },
+      "f1": 0.7026956732600053,
+      "recall": 0.6721142167926435,
+      "precision": 0.9041824782333009
+    },
+    "dt_ext": {
+      "settings": {
+        "max_depth": 6,
+        "min_samples_leaf": 20
+      },
+      "f1": 0.8662636955884689,
+      "recall": 0.8243528576471141,
+      "precision": 0.9796109493516407
+    },
+    "rf_ext": {
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 1
+      },
+      "f1": 0.920999855989592,
+      "recall": 0.8801042175782017,
+      "precision": 0.9959929485889498
+    }
+  },
+  "heldout_results": {
+    "baseline": {
+      "name": "Baseline (always 'Suspicious')",
+      "settings": {
+        "predict": "Suspicious"
+      },
+      "confusion_matrix": [
+        [
+          0,
+          23663
+        ],
+        [
+          0,
+          1532
+        ]
+      ],
+      "true_positives": 1532,
+      "false_negatives": 0,
+      "false_positives": 23663,
+      "true_negatives": 0,
+      "accuracy": 0.06080571541972614,
+      "precision": 0.06080571541972614,
+      "recall": 1.0,
+      "f1": 0.11464062558461481
+    },
+    "dt_3": {
+      "name": "Decision tree (3 features)",
+      "model_path": "artifacts/stage3/model.joblib",
+      "features": [
+        "duration_seconds",
+        "bytes_sent",
+        "bytes_received"
+      ],
+      "settings": {
+        "max_depth": 6,
+        "min_samples_leaf": 20
+      },
+      "confusion_matrix": [
+        [
+          23526,
+          137
+        ],
+        [
+          862,
+          670
+        ]
+      ],
+      "true_positives": 670,
+      "false_negatives": 862,
+      "false_positives": 137,
+      "true_negatives": 23526,
+      "accuracy": 0.9603492756499306,
+      "precision": 0.8302354399008675,
+      "recall": 0.43733681462140994,
+      "f1": 0.572894399315947,
+      "missed_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "missed": 501,
+          "of": 634
+        },
+        {
+          "attack_type": "nmap",
+          "missed": 245,
+          "of": 245
+        },
+        {
+          "attack_type": "guess_passwd",
+          "missed": 50,
+          "of": 50
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "missed": 14,
+          "of": 14
+        },
+        {
+          "attack_type": "ipsweep",
+          "missed": 14,
+          "of": 25
+        },
+        {
+          "attack_type": "satan",
+          "missed": 13,
+          "of": 60
+        },
+        {
+          "attack_type": "loadmodule",
+          "missed": 5,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "missed": 4,
+          "of": 4
+        },
+        {
+          "attack_type": "pod",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "warezmaster",
+          "missed": 2,
+          "of": 6
+        },
+        {
+          "attack_type": "back",
+          "missed": 2,
+          "of": 26
+        },
+        {
+          "attack_type": "multihop",
+          "missed": 2,
+          "of": 2
+        },
+        {
+          "attack_type": "imap",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "portsweep",
+          "missed": 1,
+          "of": 451
+        },
+        {
+          "attack_type": "perl",
+          "missed": 1,
+          "of": 1
+        }
+      ],
+      "caught_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "caught": 133,
+          "of": 634
+        },
+        {
+          "attack_type": "portsweep",
+          "caught": 450,
+          "of": 451
+        },
+        {
+          "attack_type": "nmap",
+          "caught": 0,
+          "of": 245
+        },
+        {
+          "attack_type": "satan",
+          "caught": 47,
+          "of": 60
+        },
+        {
+          "attack_type": "guess_passwd",
+          "caught": 0,
+          "of": 50
+        },
+        {
+          "attack_type": "back",
+          "caught": 24,
+          "of": 26
+        },
+        {
+          "attack_type": "ipsweep",
+          "caught": 11,
+          "of": 25
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "caught": 0,
+          "of": 14
+        },
+        {
+          "attack_type": "warezmaster",
+          "caught": 4,
+          "of": 6
+        },
+        {
+          "attack_type": "loadmodule",
+          "caught": 0,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "caught": 0,
+          "of": 4
+        },
+        {
+          "attack_type": "pod",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "multihop",
+          "caught": 0,
+          "of": 2
+        },
+        {
+          "attack_type": "rootkit",
+          "caught": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "imap",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "perl",
+          "caught": 0,
+          "of": 1
+        }
+      ],
+      "false_alarms_by_service": [
+        {
+          "service": "ftp_data",
+          "false_alarms": 78
+        },
+        {
+          "service": "http",
+          "false_alarms": 15
+        },
+        {
+          "service": "other",
+          "false_alarms": 14
+        },
+        {
+          "service": "finger",
+          "false_alarms": 9
+        },
+        {
+          "service": "telnet",
+          "false_alarms": 6
+        },
+        {
+          "service": "IRC",
+          "false_alarms": 5
+        },
+        {
+          "service": "smtp",
+          "false_alarms": 5
+        },
+        {
+          "service": "time",
+          "false_alarms": 4
+        },
+        {
+          "service": "imap4",
+          "false_alarms": 1
+        }
+      ],
+      "top_inputs": [
+        {
+          "input": "bytes_sent",
+          "importance": 0.9467
+        },
+        {
+          "input": "bytes_received",
+          "importance": 0.0497
+        },
+        {
+          "input": "duration_seconds",
+          "importance": 0.0036
+        }
+      ]
+    },
+    "rf_3": {
+      "name": "Random forest (3 features)",
+      "model_path": "artifacts/stage6/rf_3features.joblib",
+      "features": [
+        "duration_seconds",
+        "bytes_sent",
+        "bytes_received"
+      ],
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 10
+      },
+      "confusion_matrix": [
+        [
+          23567,
+          96
+        ],
+        [
+          862,
+          670
+        ]
+      ],
+      "true_positives": 670,
+      "false_negatives": 862,
+      "false_positives": 96,
+      "true_negatives": 23567,
+      "accuracy": 0.9619765826552887,
+      "precision": 0.8746736292428199,
+      "recall": 0.43733681462140994,
+      "f1": 0.5831157528285467,
+      "missed_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "missed": 501,
+          "of": 634
+        },
+        {
+          "attack_type": "nmap",
+          "missed": 245,
+          "of": 245
+        },
+        {
+          "attack_type": "guess_passwd",
+          "missed": 50,
+          "of": 50
+        },
+        {
+          "attack_type": "satan",
+          "missed": 18,
+          "of": 60
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "missed": 14,
+          "of": 14
+        },
+        {
+          "attack_type": "ipsweep",
+          "missed": 7,
+          "of": 25
+        },
+        {
+          "attack_type": "loadmodule",
+          "missed": 5,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "missed": 4,
+          "of": 4
+        },
+        {
+          "attack_type": "back",
+          "missed": 4,
+          "of": 26
+        },
+        {
+          "attack_type": "pod",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "warezmaster",
+          "missed": 2,
+          "of": 6
+        },
+        {
+          "attack_type": "multihop",
+          "missed": 2,
+          "of": 2
+        },
+        {
+          "attack_type": "imap",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "portsweep",
+          "missed": 1,
+          "of": 451
+        },
+        {
+          "attack_type": "perl",
+          "missed": 1,
+          "of": 1
+        }
+      ],
+      "caught_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "caught": 133,
+          "of": 634
+        },
+        {
+          "attack_type": "portsweep",
+          "caught": 450,
+          "of": 451
+        },
+        {
+          "attack_type": "nmap",
+          "caught": 0,
+          "of": 245
+        },
+        {
+          "attack_type": "satan",
+          "caught": 42,
+          "of": 60
+        },
+        {
+          "attack_type": "guess_passwd",
+          "caught": 0,
+          "of": 50
+        },
+        {
+          "attack_type": "back",
+          "caught": 22,
+          "of": 26
+        },
+        {
+          "attack_type": "ipsweep",
+          "caught": 18,
+          "of": 25
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "caught": 0,
+          "of": 14
+        },
+        {
+          "attack_type": "warezmaster",
+          "caught": 4,
+          "of": 6
+        },
+        {
+          "attack_type": "loadmodule",
+          "caught": 0,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "caught": 0,
+          "of": 4
+        },
+        {
+          "attack_type": "pod",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "multihop",
+          "caught": 0,
+          "of": 2
+        },
+        {
+          "attack_type": "rootkit",
+          "caught": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "imap",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "perl",
+          "caught": 0,
+          "of": 1
+        }
+      ],
+      "false_alarms_by_service": [
+        {
+          "service": "ftp_data",
+          "false_alarms": 53
+        },
+        {
+          "service": "finger",
+          "false_alarms": 23
+        },
+        {
+          "service": "http",
+          "false_alarms": 12
+        },
+        {
+          "service": "telnet",
+          "false_alarms": 4
+        },
+        {
+          "service": "other",
+          "false_alarms": 2
+        },
+        {
+          "service": "time",
+          "false_alarms": 1
+        },
+        {
+          "service": "X11",
+          "false_alarms": 1
+        }
+      ],
+      "top_inputs": [
+        {
+          "input": "bytes_sent",
+          "importance": 0.5692
+        },
+        {
+          "input": "bytes_received",
+          "importance": 0.4098
+        },
+        {
+          "input": "duration_seconds",
+          "importance": 0.0209
+        }
+      ]
+    },
+    "dt_ext": {
+      "name": "Decision tree (9 basic features)",
+      "model_path": "artifacts/stage6/dt_extended.joblib",
+      "features": [
+        "duration_seconds",
+        "bytes_sent",
+        "bytes_received",
+        "protocol_type",
+        "service",
+        "flag",
+        "land",
+        "wrong_fragment",
+        "urgent"
+      ],
+      "settings": {
+        "max_depth": 6,
+        "min_samples_leaf": 20
+      },
+      "confusion_matrix": [
+        [
+          23120,
+          543
+        ],
+        [
+          865,
+          667
+        ]
+      ],
+      "true_positives": 667,
+      "false_negatives": 865,
+      "false_positives": 543,
+      "true_negatives": 23120,
+      "accuracy": 0.9441158960111133,
+      "precision": 0.5512396694214876,
+      "recall": 0.43537859007832896,
+      "f1": 0.4865061998541211,
+      "missed_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "missed": 493,
+          "of": 634
+        },
+        {
+          "attack_type": "nmap",
+          "missed": 245,
+          "of": 245
+        },
+        {
+          "attack_type": "guess_passwd",
+          "missed": 50,
+          "of": 50
+        },
+        {
+          "attack_type": "satan",
+          "missed": 24,
+          "of": 60
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "missed": 14,
+          "of": 14
+        },
+        {
+          "attack_type": "ipsweep",
+          "missed": 14,
+          "of": 25
+        },
+        {
+          "attack_type": "loadmodule",
+          "missed": 5,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "missed": 4,
+          "of": 4
+        },
+        {
+          "attack_type": "pod",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "portsweep",
+          "missed": 3,
+          "of": 451
+        },
+        {
+          "attack_type": "warezmaster",
+          "missed": 2,
+          "of": 6
+        },
+        {
+          "attack_type": "multihop",
+          "missed": 2,
+          "of": 2
+        },
+        {
+          "attack_type": "imap",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "perl",
+          "missed": 1,
+          "of": 1
+        }
+      ],
+      "caught_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "caught": 141,
+          "of": 634
+        },
+        {
+          "attack_type": "portsweep",
+          "caught": 448,
+          "of": 451
+        },
+        {
+          "attack_type": "nmap",
+          "caught": 0,
+          "of": 245
+        },
+        {
+          "attack_type": "satan",
+          "caught": 36,
+          "of": 60
+        },
+        {
+          "attack_type": "guess_passwd",
+          "caught": 0,
+          "of": 50
+        },
+        {
+          "attack_type": "back",
+          "caught": 26,
+          "of": 26
+        },
+        {
+          "attack_type": "ipsweep",
+          "caught": 11,
+          "of": 25
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "caught": 0,
+          "of": 14
+        },
+        {
+          "attack_type": "warezmaster",
+          "caught": 4,
+          "of": 6
+        },
+        {
+          "attack_type": "loadmodule",
+          "caught": 0,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "caught": 0,
+          "of": 4
+        },
+        {
+          "attack_type": "pod",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "multihop",
+          "caught": 0,
+          "of": 2
+        },
+        {
+          "attack_type": "rootkit",
+          "caught": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "imap",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "perl",
+          "caught": 0,
+          "of": 1
+        }
+      ],
+      "false_alarms_by_service": [
+        {
+          "service": "ftp_data",
+          "false_alarms": 310
+        },
+        {
+          "service": "ecr_i",
+          "false_alarms": 189
+        },
+        {
+          "service": "finger",
+          "false_alarms": 29
+        },
+        {
+          "service": "telnet",
+          "false_alarms": 5
+        },
+        {
+          "service": "time",
+          "false_alarms": 4
+        },
+        {
+          "service": "http",
+          "false_alarms": 3
+        },
+        {
+          "service": "X11",
+          "false_alarms": 1
+        },
+        {
+          "service": "other",
+          "false_alarms": 1
+        },
+        {
+          "service": "ftp",
+          "false_alarms": 1
+        }
+      ],
+      "top_inputs": [
+        {
+          "input": "bytes_sent",
+          "importance": 0.7596
+        },
+        {
+          "input": "service_ecr_i",
+          "importance": 0.1051
+        },
+        {
+          "input": "service_http",
+          "importance": 0.0817
+        },
+        {
+          "input": "flag_S0",
+          "importance": 0.0219
+        },
+        {
+          "input": "bytes_received",
+          "importance": 0.0194
+        },
+        {
+          "input": "duration_seconds",
+          "importance": 0.0067
+        },
+        {
+          "input": "service_ftp",
+          "importance": 0.0019
+        },
+        {
+          "input": "service_smtp",
+          "importance": 0.0013
+        }
+      ]
+    },
+    "rf_ext": {
+      "name": "Random forest (9 basic features)",
+      "model_path": "artifacts/stage6/rf_extended.joblib",
+      "features": [
+        "duration_seconds",
+        "bytes_sent",
+        "bytes_received",
+        "protocol_type",
+        "service",
+        "flag",
+        "land",
+        "wrong_fragment",
+        "urgent"
+      ],
+      "settings": {
+        "n_estimators": 100,
+        "max_depth": 16,
+        "min_samples_leaf": 1
+      },
+      "confusion_matrix": [
+        [
+          22985,
+          678
+        ],
+        [
+          807,
+          725
+        ]
+      ],
+      "true_positives": 725,
+      "false_negatives": 807,
+      "false_positives": 678,
+      "true_negatives": 22985,
+      "accuracy": 0.941059734074221,
+      "precision": 0.5167498218104063,
+      "recall": 0.47323759791122716,
+      "f1": 0.49403747870528114,
+      "missed_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "missed": 494,
+          "of": 634
+        },
+        {
+          "attack_type": "nmap",
+          "missed": 206,
+          "of": 245
+        },
+        {
+          "attack_type": "guess_passwd",
+          "missed": 50,
+          "of": 50
+        },
+        {
+          "attack_type": "satan",
+          "missed": 14,
+          "of": 60
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "missed": 12,
+          "of": 14
+        },
+        {
+          "attack_type": "ipsweep",
+          "missed": 8,
+          "of": 25
+        },
+        {
+          "attack_type": "loadmodule",
+          "missed": 5,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "missed": 4,
+          "of": 4
+        },
+        {
+          "attack_type": "pod",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "missed": 3,
+          "of": 3
+        },
+        {
+          "attack_type": "warezmaster",
+          "missed": 2,
+          "of": 6
+        },
+        {
+          "attack_type": "multihop",
+          "missed": 2,
+          "of": 2
+        },
+        {
+          "attack_type": "imap",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "missed": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "portsweep",
+          "missed": 1,
+          "of": 451
+        },
+        {
+          "attack_type": "perl",
+          "missed": 1,
+          "of": 1
+        }
+      ],
+      "caught_by_attack_type": [
+        {
+          "attack_type": "warezclient",
+          "caught": 140,
+          "of": 634
+        },
+        {
+          "attack_type": "portsweep",
+          "caught": 450,
+          "of": 451
+        },
+        {
+          "attack_type": "nmap",
+          "caught": 39,
+          "of": 245
+        },
+        {
+          "attack_type": "satan",
+          "caught": 46,
+          "of": 60
+        },
+        {
+          "attack_type": "guess_passwd",
+          "caught": 0,
+          "of": 50
+        },
+        {
+          "attack_type": "back",
+          "caught": 26,
+          "of": 26
+        },
+        {
+          "attack_type": "ipsweep",
+          "caught": 17,
+          "of": 25
+        },
+        {
+          "attack_type": "buffer_overflow",
+          "caught": 2,
+          "of": 14
+        },
+        {
+          "attack_type": "warezmaster",
+          "caught": 4,
+          "of": 6
+        },
+        {
+          "attack_type": "loadmodule",
+          "caught": 0,
+          "of": 5
+        },
+        {
+          "attack_type": "phf",
+          "caught": 0,
+          "of": 4
+        },
+        {
+          "attack_type": "pod",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "ftp_write",
+          "caught": 0,
+          "of": 3
+        },
+        {
+          "attack_type": "multihop",
+          "caught": 0,
+          "of": 2
+        },
+        {
+          "attack_type": "rootkit",
+          "caught": 1,
+          "of": 1
+        },
+        {
+          "attack_type": "imap",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "spy",
+          "caught": 0,
+          "of": 1
+        },
+        {
+          "attack_type": "perl",
+          "caught": 0,
+          "of": 1
+        }
+      ],
+      "false_alarms_by_service": [
+        {
+          "service": "eco_i",
+          "false_alarms": 472
+        },
+        {
+          "service": "ecr_i",
+          "false_alarms": 189
+        },
+        {
+          "service": "finger",
+          "false_alarms": 9
+        },
+        {
+          "service": "ftp_data",
+          "false_alarms": 3
+        },
+        {
+          "service": "telnet",
+          "false_alarms": 3
+        },
+        {
+          "service": "private",
+          "false_alarms": 1
+        },
+        {
+          "service": "other",
+          "false_alarms": 1
+        }
+      ],
+      "top_inputs": [
+        {
+          "input": "bytes_sent",
+          "importance": 0.3202
+        },
+        {
+          "input": "bytes_received",
+          "importance": 0.2096
+        },
+        {
+          "input": "service_http",
+          "importance": 0.1109
+        },
+        {
+          "input": "flag_SF",
+          "importance": 0.0897
+        },
+        {
+          "input": "flag_S0",
+          "importance": 0.0657
+        },
+        {
+          "input": "service_private",
+          "importance": 0.0398
+        },
+        {
+          "input": "service_ecr_i",
+          "importance": 0.0221
+        },
+        {
+          "input": "protocol_type_icmp",
+          "importance": 0.0216
+        }
+      ]
+    }
+  },
+  "confusion_matrix_layout": "rows = true label, columns = predicted label, order ['Normal', 'Suspicious']",
+  "scikit_learn_version": "1.9.1"
+}

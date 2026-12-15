@@ -1,0 +1,8 @@
+connection_id,bytes_received,duration_seconds,bytes_sent,protocol_type,service,flag,land,wrong_fragment,urgent,note
+c01,1200,0.5,320,tcp,http,SF,0,0,0,web page
+c02,0,0,0,tcp,private,S0,0,0,0,no data either way
+c03,0,0,491,tcp,ftp_data,SF,0,0,0,small upload
+c04,15,4,0,tcp,telnet,REJ,0,0,0,short reply
+c05,147,2.5,105,udp,domain_u,SF,0,0,0,fractional duration
+c06,0,0,0,tcp,private,S0,0,0,0,no data either way
+c07,0,0,1032,icmp,ecr_i,SF,0,0,0,larger upload
