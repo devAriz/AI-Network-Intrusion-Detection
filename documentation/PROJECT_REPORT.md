@@ -280,9 +280,12 @@ the four models flag 17, 17, 23 and 25 records.
 
 ### 9.5 Testing
 
-All checks pass: 32 Python tests, 22 + 27 + 38 verifier checks, 33 page-logic tests, 47
-browser tests (including 28 accessibility audits) and 14 motion checks. Details and outputs
-are in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md).
+The project has 39 Python tests, 22 + 27 + 38 verifier checks that recompute the saved
+numbers, 39 page-logic tests, 54 browser tests (including 28 accessibility audits) and 19
+motion checks. All of them passed on the final build. In two full browser runs, one test timed
+out (a different test each time) and then passed when run again on its own; the cause was not
+found. Repeating the training from a fresh clone gave byte-identical results. Details and
+outputs are in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md).
 
 ## 10. Limitations
 
