@@ -401,7 +401,7 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
                 )}
 
                 {selected && selectedRecord && (
-                  <g className="selection" aria-hidden="true">
+                  <g className="selection" aria-hidden="true" key={selectedRow}>
                     <circle cx={selected.x} cy={selected.y} r={radius * selected.scale + (small ? 8 : 6)} className="halo" />
                     <g className="selection-label">
                       <line className="leader" x1={selected.x} y1={selected.y} x2={labelBox.x + 8} y2={labelBox.y + 26} />

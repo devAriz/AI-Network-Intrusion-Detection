@@ -6,6 +6,7 @@ import {
 import { pickSource, trafficSources } from "../stats.js";
 import { ShapeIcon } from "./Breakdown.jsx";
 import TrafficStats from "./TrafficStats.jsx";
+import CountUp from "./CountUp.jsx";
 
 // "On this page" links move focus as well as scrolling, without changing the page address
 // (the address holds the current page, #/attacks).
@@ -42,17 +43,17 @@ function Headline({ model }) {
     <dl className="result-counts">
       <div className="is-suspicious">
         <dt><ShapeIcon label="Suspicious" />Caught</dt>
-        <dd className="count-value">{formatCount(r.true_positives)} <span className="count-of">of {formatCount(TOTAL_ATTACKS)}</span></dd>
+        <dd className="count-value"><CountUp value={r.true_positives} /> <span className="count-of">of {formatCount(TOTAL_ATTACKS)}</span></dd>
         <dd className="count-share">attacks labelled Suspicious</dd>
       </div>
       <div className="is-normal">
         <dt><ShapeIcon label="Normal" />Missed</dt>
-        <dd className="count-value">{formatCount(r.false_negatives)} <span className="count-of">of {formatCount(TOTAL_ATTACKS)}</span></dd>
+        <dd className="count-value"><CountUp value={r.false_negatives} /> <span className="count-of">of {formatCount(TOTAL_ATTACKS)}</span></dd>
         <dd className="count-share">attacks labelled Normal</dd>
       </div>
       <div>
         <dt>False alarms</dt>
-        <dd className="count-value">{formatCount(r.false_positives)} <span className="count-of">of {formatCount(HELDOUT_SET.normal)}</span></dd>
+        <dd className="count-value"><CountUp value={r.false_positives} /> <span className="count-of">of {formatCount(HELDOUT_SET.normal)}</span></dd>
         <dd className="count-share">normal records labelled Suspicious</dd>
       </div>
     </dl>

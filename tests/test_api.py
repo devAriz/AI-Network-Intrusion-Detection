@@ -11,7 +11,6 @@ import tempfile
 import threading
 import unittest
 from contextlib import closing
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -28,13 +27,20 @@ class LocalServer(unittest.TestCase):
     def setUpClass(cls):
         # Port 0 lets Windows select a free port, even with a dashboard running.
         handler = functools.partial(api.DashboardHandler, directory=api.BUILD_FOLDER)
-        server = ThreadingHTTPServer((api.HOST, 0), handler)
+        server = api.LocalServer((api.HOST, 0), handler)
         cls.addClassCleanup(server.server_close)
         cls.address = server.server_address
         worker = threading.Thread(target=server.serve_forever, daemon=True)
         worker.start()
         cls.addClassCleanup(worker.join, 5)
         cls.addClassCleanup(server.shutdown)
+
+    def test_second_server_on_the_same_port_is_refused(self):
+        # A second copy must fail with "port in use" instead of sharing the port.
+        handler = functools.partial(api.DashboardHandler, directory=api.BUILD_FOLDER)
+        with self.assertRaises(OSError):
+            second = api.LocalServer(self.address, handler)
+            second.server_close()
 
     def request(self, path, body=None, headers=None, method=None):
         # The server checks the public Host value even on its temporary test port.

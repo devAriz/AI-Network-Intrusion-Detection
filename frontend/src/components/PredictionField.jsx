@@ -271,7 +271,7 @@ export default function PredictionField({ file, result, selectedRow, onSelect, c
 
               {/* The selected record, drawn on top with a halo and its row number */}
               {selectedMark && selectedRecord && (
-                <g className="selection" aria-hidden="true">
+                <g className="selection" aria-hidden="true" key={selectedRow}>
                   <circle cx={selectedMark.cx} cy={selectedMark.cy} r={layout.radius + (layout.small ? 8 : 6)} className="halo" />
                   <g className={`mark is-${prediction(selectedRow).toLowerCase()} is-copy`}
                     transform={`translate(${selectedMark.cx} ${selectedMark.cy})`}>

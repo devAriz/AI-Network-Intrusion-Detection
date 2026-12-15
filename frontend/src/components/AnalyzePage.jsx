@@ -9,6 +9,8 @@ import explainError, { sentence } from "../explainError.js";
 import { SERVER_DOWN } from "../api.js";
 import saveTextFile, { baseName, filteredCsv, firstLines, templateCsv, templateName } from "../download.js";
 import { ShapeIcon } from "./Breakdown.jsx";
+import CountUp from "./CountUp.jsx";
+import BusyBar from "./BusyBar.jsx";
 import "../analyze.css";
 
 function ModelStep({ model, onModel }) {
@@ -366,6 +368,7 @@ function Results({ state }) {
             Labelled by <strong>{result.model.name}</strong> from <strong>{result.fileName}</strong>.
             {stale && running && ` Now analyzing ${state.file?.name ?? "the file"} with ${model.name}…`}
           </p>
+          {stale && running && <BusyBar />}
         </div>
         <div className="result-actions">
           {!stale && (
@@ -383,17 +386,17 @@ function Results({ state }) {
       <dl className="result-counts">
         <div>
           <dt>Total records</dt>
-          <dd className="count-value">{formatCount(total)}</dd>
+          <dd className="count-value"><CountUp value={total} /></dd>
           <dd className="count-share">rows in the file</dd>
         </div>
         <div className="is-suspicious">
           <dt><ShapeIcon label="Suspicious" />Suspicious</dt>
-          <dd className="count-value">{formatCount(result.counts.Suspicious)} <span className="count-of">of {formatCount(total)}</span></dd>
+          <dd className="count-value"><CountUp value={result.counts.Suspicious} /> <span className="count-of">of {formatCount(total)}</span></dd>
           <dd className="count-share">{result.shares.Suspicious} flagged by the model</dd>
         </div>
         <div className="is-normal">
           <dt><ShapeIcon label="Normal" />Normal</dt>
-          <dd className="count-value">{formatCount(result.counts.Normal)} <span className="count-of">of {formatCount(total)}</span></dd>
+          <dd className="count-value"><CountUp value={result.counts.Normal} /> <span className="count-of">of {formatCount(total)}</span></dd>
           <dd className="count-share">{result.shares.Normal} of the file</dd>
         </div>
       </dl>
@@ -439,7 +442,8 @@ function Results({ state }) {
           The download is your file with one column added at the end, <code>prediction</code>. Every
           row and column stays as it was. Its first lines:
         </p>
-        <pre>{firstLines(result.csv, 4).join("\n")}{total > 3 ? "\n…" : ""}</pre>
+        {/* Focusable, so a long line can be scrolled with the keyboard too. */}
+        <pre tabIndex={0} role="region" aria-label="First lines of the downloaded file">{firstLines(result.csv, 4).join("\n")}{total > 3 ? "\n…" : ""}</pre>
       </details>
       <p className="table-key">
         Dimmed columns are in your file but not read by this model. Suspicious is the model&apos;s
@@ -481,7 +485,8 @@ export default function AnalyzePage({ state }) {
       {!error && !result && !examplesUnavailable && (
         <p className="results-empty" role="status">{running
           ? `Analyzing records with ${model.name}…`
-          : "Choose a CSV to inspect records, review alerts and download predictions."}</p>
+          : "Choose a CSV to inspect records, review alerts and download predictions."}
+          {running && <BusyBar />}</p>
       )}
     </div>
   );

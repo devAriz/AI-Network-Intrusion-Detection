@@ -36,6 +36,7 @@ import threading
 import time
 import traceback
 import webbrowser
+import socket
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -138,6 +139,22 @@ def analyze(data, model_id):
         "csv": output_csv(header, rows, predictions),
         "alerts_csv": output_csv(header, alert_rows, ["Suspicious"] * len(alert_rows)),
     }
+
+
+class LocalServer(ThreadingHTTPServer):
+    """The HTTP server, made to refuse a port that another program is already using.
+
+    Python's HTTP server asks for "address reuse". On Linux and macOS that only skips a
+    short wait after a restart, but on Windows it lets a second program listen on the
+    same port, so a second copy of the dashboard would start silently and the two would
+    answer requests in turn. On Windows we ask for exclusive use of the port instead.
+    """
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
 
 
 class DashboardHandler(SimpleHTTPRequestHandler):
@@ -362,14 +379,14 @@ def main():
     # prevent anyone from opening the saved charts or using the other models.
     handler = functools.partial(DashboardHandler, directory=BUILD_FOLDER)
     try:
-        server = ThreadingHTTPServer((HOST, PORT), handler)
+        server = LocalServer((HOST, PORT), handler)
     except OSError:
         sys.exit(f"ERROR: port {PORT} is already in use, so the dashboard is probably running "
                  f"already.\nOpen http://{HOST}:{PORT}/ in your browser, or stop the other copy "
-                 "with Ctrl+C in its PowerShell window and run this command again.")
+                 "with Ctrl+C in its window and run this command again.")
     url = f"http://{HOST}:{PORT}/"
-    print(f"Dashboard and API running at {url}  (only this computer can reach it)")
-    print("Press Ctrl+C to stop.")
+    print(f"Dashboard and API running at {url}  (only this computer can reach it)", flush=True)
+    print("Press Ctrl+C to stop.", flush=True)
     if not args.no_browser:
         webbrowser.open(url)
     try:

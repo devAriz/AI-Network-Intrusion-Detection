@@ -1270,14 +1270,20 @@ the models, not a file you upload, so it needs no server and works with `npm run
 
 ## The finished dashboard
 
-From the project folder, start it with one command (it builds the page if needed and opens
-http://127.0.0.1:8765):
+Double-click **`start_dashboard.cmd`** in the project folder, or run it from PowerShell. It
+finds the project's Python (`.venv312`, then `.venv`, then Python 3.12), builds the page if
+needed and opens http://127.0.0.1:8765. First-time setup is in
+[documentation/INSTALLATION_GUIDE.md](documentation/INSTALLATION_GUIDE.md).
 
 ```powershell
+.\start_dashboard.cmd
+# the same without the helper:
 .\.venv312\Scripts\python.exe serve_dashboard.py
 ```
 
-(Use `.\.venv\Scripts\python.exe` if your virtual environment is called `.venv`.)
+(Use `.\.venv\Scripts\python.exe` if your virtual environment is called `.venv`.) If the
+dashboard is already running, a second copy now stops with a clear message instead of
+sharing the port.
 
 | View | What it adds now |
 |------|------------------|
@@ -1288,8 +1294,10 @@ http://127.0.0.1:8765):
 | Model Performance | **What the model relied on**: feature importance saved at training time, with readable names. It describes the model, not one prediction. |
 | About the Model | The problem, objectives, an interactive **architecture diagram** (select a part to see its files and what it never does), future work and the data source. |
 
-Phones get short tab labels and a shorter top of the Overview. Animations are short and are
-skipped when Windows asks for reduced motion.
+Phones get short tab labels and a shorter top of the Overview. Totals count up when they
+change, bars grow in, a thin bar moves while Python is working and each page fades in. All of
+this is skipped when Windows asks for reduced motion (Settings > Accessibility > Visual
+effects > Animation effects).
 
 **Tests** (from the `frontend` folder, with the server running): `npm test` runs the Node unit
 tests and `npm run test:browser` runs the Playwright browser tests, which compare every

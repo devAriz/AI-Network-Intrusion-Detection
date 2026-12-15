@@ -10,6 +10,8 @@ import {
   inputText, orderAlerts, ORDERS, plural, rowList, TRAFFIC_FILTERS, trafficValues,
 } from "../alerts.js";
 import { ShapeIcon } from "./Breakdown.jsx";
+import CountUp from "./CountUp.jsx";
+import BusyBar from "./BusyBar.jsx";
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -296,18 +298,18 @@ function AlertList({ analyze, alerts }) {
       <dl className="result-counts">
         <div className="is-suspicious">
           <dt><ShapeIcon label="Suspicious" />Alerts</dt>
-          <dd className="count-value">{formatCount(rows.length)} <span className="count-of">of {formatCount(total)}</span></dd>
+          <dd className="count-value"><CountUp value={rows.length} /> <span className="count-of">of {formatCount(total)}</span></dd>
           <dd className="count-share">{result.shares.Suspicious} of the records were flagged Suspicious</dd>
         </div>
         <div className="is-normal">
           <dt><ShapeIcon label="Normal" />Not flagged</dt>
-          <dd className="count-value">{formatCount(result.counts.Normal)} <span className="count-of">of {formatCount(total)}</span></dd>
+          <dd className="count-value"><CountUp value={result.counts.Normal} /> <span className="count-of">of {formatCount(total)}</span></dd>
           <dd className="count-share">labelled Normal</dd>
         </div>
         {rows.length > 0 && details && (
           <div>
             <dt>Distinct patterns</dt>
-            <dd className="count-value">{formatCount(groups.length)} <span className="count-of">among {plural(rows.length, "alert", "alerts", formatCount)}</span></dd>
+            <dd className="count-value"><CountUp value={groups.length} /> <span className="count-of">among {plural(rows.length, "alert", "alerts", formatCount)}</span></dd>
             <dd className="count-share">different values in the {inputCount} this model reads</dd>
           </div>
         )}
@@ -491,7 +493,7 @@ export default function AlertsPage({ analyze, alerts }) {
   let body;
   if (error) body = <AlertsError error={error} actions={analyze.actions} />;
   else if (result) body = <AlertList analyze={analyze} alerts={alerts} />;
-  else if (running) body = <p className="results-empty" role="status">Analyzing {file?.name ?? "the file"} with {model.name}…</p>;
+  else if (running) body = <p className="results-empty" role="status">Analyzing {file?.name ?? "the file"} with {model.name}…<BusyBar /></p>;
   else body = <StartPanel analyze={analyze} />;
 
   return (

@@ -1,4 +1,5 @@
 import { formatCount } from "../overview.js";
+import CountUp from "./CountUp.jsx";
 
 export function ShapeIcon({ label }) {
   return <span className={`shape-icon is-${label.toLowerCase()}`} aria-hidden="true" />;
@@ -57,7 +58,7 @@ export default function Breakdown({ file, result }) {
             Suspicious
           </dt>
           <dd className="count-value">
-            {formatCount(counts.Suspicious)} <span className="count-of">of {total} records</span>
+            <CountUp value={counts.Suspicious} /> <span className="count-of">of {total} records</span>
           </dd>
           <dd className="count-share">{shares.Suspicious} of this file</dd>
         </div>
@@ -67,7 +68,7 @@ export default function Breakdown({ file, result }) {
             Normal
           </dt>
           <dd className="count-value">
-            {formatCount(counts.Normal)} <span className="count-of">of {total} records</span>
+            <CountUp value={counts.Normal} /> <span className="count-of">of {total} records</span>
           </dd>
           <dd className="count-share">{shares.Normal} of this file</dd>
         </div>

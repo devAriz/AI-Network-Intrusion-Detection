@@ -5,6 +5,7 @@ import { agreement, disagreements, modelResults, trafficDistributions } from "..
 import { plural, rowList } from "../alerts.js";
 import { ShapeIcon } from "./Breakdown.jsx";
 import "../stats.css";
+import CountUp from "./CountUp.jsx";
 
 // One measurement's ranges as a small table. Each bar's length is the number of records in
 // that range (compared with the largest range); its amber part is the share the model flagged.
@@ -185,17 +186,17 @@ export default function TrafficStats({ sources, source, onSource, comparison }) 
       <dl className="result-counts">
         <div>
           <dt>Records</dt>
-          <dd className="count-value">{formatCount(total)}</dd>
+          <dd className="count-value"><CountUp value={total} /></dd>
           <dd className="count-share">rows in {source.fileName}</dd>
         </div>
         <div className="is-suspicious">
           <dt><ShapeIcon label="Suspicious" />Suspicious</dt>
-          <dd className="count-value">{formatCount(source.counts.Suspicious)} <span className="count-of">of {formatCount(total)}</span></dd>
+          <dd className="count-value"><CountUp value={source.counts.Suspicious} /> <span className="count-of">of {formatCount(total)}</span></dd>
           <dd className="count-share">{source.shares.Suspicious} flagged for review</dd>
         </div>
         <div className="is-normal">
           <dt><ShapeIcon label="Normal" />Normal</dt>
-          <dd className="count-value">{formatCount(source.counts.Normal)} <span className="count-of">of {formatCount(total)}</span></dd>
+          <dd className="count-value"><CountUp value={source.counts.Normal} /> <span className="count-of">of {formatCount(total)}</span></dd>
           <dd className="count-share">{source.shares.Normal} not flagged</dd>
         </div>
       </dl>
