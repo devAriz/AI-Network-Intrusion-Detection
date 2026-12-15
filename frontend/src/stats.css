@@ -1,0 +1,233 @@
+/* Attack Statistics: the "Predictions in your data" section. Blue is Normal and amber is
+   Suspicious, as everywhere else; bars sit on a dark track so empty ranges stay visible. */
+
+.page-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 14px;
+  font-size: 15px;
+}
+
+.page-jump a {
+  color: var(--action);
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.traffic {
+  margin-top: 20px;
+}
+
+.traffic .results-head {
+  align-items: flex-start;
+}
+
+.traffic-hint {
+  margin-top: 6px;
+}
+
+.subsection-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+.subsection-title svg {
+  color: var(--action);
+}
+
+.dist-intro {
+  margin-top: 6px;
+  max-width: 92ch;
+  font-size: 15px;
+  color: var(--paper-2);
+}
+
+.key-flagged {
+  color: var(--suspicious-light);
+  font-weight: 650;
+}
+
+.dist-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.dist {
+  margin: 0;
+  padding: 14px 16px 12px;
+  background: var(--ink-0);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.dist-title {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.dist-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.dist-table th,
+.dist-table td {
+  padding: 5px 0;
+  vertical-align: middle;
+}
+
+.dist-table th {
+  font-weight: 500;
+  color: var(--paper-2);
+  text-align: left;
+  white-space: nowrap;
+  padding-right: 10px;
+  width: 1%;
+}
+
+.dist-table .num {
+  text-align: right;
+  padding-left: 10px;
+  white-space: nowrap;
+}
+
+.dist-flags {
+  color: var(--suspicious-light);
+  min-width: 7.5em;
+}
+
+.dist-table tr.is-empty th,
+.dist-table tr.is-empty .num {
+  color: var(--paper-3);
+}
+
+.dist-bar-cell {
+  width: 100%;
+}
+
+.dist-track {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--ink-2);
+  overflow: hidden;
+}
+
+.dist-bar {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  background: var(--normal);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.dist-flagged {
+  display: block;
+  height: 100%;
+  background: var(--suspicious);
+}
+
+.model-compare {
+  margin-top: 8px;
+}
+
+.compare-ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border: 1px dashed var(--edge);
+  border-radius: 12px;
+}
+
+.compare-ask p {
+  flex: 1 1 38ch;
+  color: var(--paper-2);
+}
+
+.model-compare .table-wrap {
+  margin-top: 10px;
+}
+
+.compare-table th[scope="row"] {
+  font-weight: 600;
+}
+
+.compare-table .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.compare-table .shape-icon {
+  vertical-align: -1px;
+  margin-right: 4px;
+}
+
+.compare-tag {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--action);
+  background: var(--subtle);
+}
+
+.compare-wait {
+  color: var(--paper-3);
+}
+
+.compare-cant {
+  color: var(--paper-2);
+  margin-top: 8px;
+}
+
+.compare-summary {
+  margin-top: 10px;
+  color: var(--paper-2);
+}
+
+.history-head {
+  margin-top: 34px;
+}
+
+@media (max-width: 1100px) {
+  .dist-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 700px) {
+  .dist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-tag {
+    display: block;
+    width: max-content;
+    margin: 4px 0 0;
+  }
+}
+
+.page-subtitle {
+  font: 740 25px/1.2 var(--sans);
+  letter-spacing: -0.5px;
+}
+
+.page-subtitle:focus {
+  outline: none;
+}
