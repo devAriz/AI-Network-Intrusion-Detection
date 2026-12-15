@@ -1,8 +1,37 @@
 # AI-Based Network Intrusion Detection System
 
-A first-semester group project. Our goal is a small program that looks at records of
-network traffic and flags connections that look **Suspicious** rather than **Normal**.
-We build it in small stages.
+A first-semester group project. It reads records of network connections from a CSV file
+(how long each lasted, how many bytes were sent and received) and labels each one
+**Normal** or **Suspicious** with a machine-learning model trained on the public NSL-KDD
+dataset. Everything runs offline on your own computer. A Suspicious label is a flag for a
+person to review, not proof of an attack.
+
+## Start here
+
+| I want to… | Go to |
+|------------|-------|
+| Install it on a new computer | [documentation/INSTALLATION_GUIDE.md](documentation/INSTALLATION_GUIDE.md) |
+| Start the dashboard | Run `.\start_dashboard.cmd` in PowerShell from this folder (or double-click it), then open http://127.0.0.1:8765. Stop it with Ctrl+C. |
+| Read about the project | [documentation/README.md](documentation/README.md), the index of the report, architecture, test report, demo script, presentation and viva guides and slides |
+| See what was tested and the results | [documentation/FINAL_TEST_REPORT.md](documentation/FINAL_TEST_REPORT.md) |
+
+The dashboard has six views: **Overview** (the records in an interactive 3-D field),
+**Analyze CSV** (label your own file with any of four models), **Alerts**, **Attack
+Statistics**, **Model Performance** and **About the Model**. The same predictions are
+available from the command line (`predict_csv.py`); the dashboard's downloads are byte for
+byte the command line's output.
+
+**Headline result.** On 25,195 held-out records (1,532 of them attacks), the original
+three-input decision tree is 96.0% accurate but catches only 670 of the 1,532 attacks. Most
+held-out records are normal, so accuracy alone is misleading; see the project report.
+
+## How the project was built (stage notes)
+
+The project was built in small stages, each checked before the next. The notes below are
+kept as a record of each stage: they describe how it worked and was tested *at that
+stage*, so a test count there may be lower than today's (see the test report for current
+results). Commands in the notes use `.\.venv\Scripts\python.exe`; if you followed the
+installation guide, your environment is `.venv312`, so use `.\.venv312\Scripts\python.exe`.
 
 **Stage 1 (complete):** read a CSV file of traffic records and check that it has the
 columns we need. There is no AI yet. Stage 1 makes sure the data is in good shape first.
@@ -20,7 +49,7 @@ CSV as Normal or Suspicious. See "Stage 4: predicting on a new CSV" below.
 a CSV and see each row's prediction and the totals. It is kept unchanged as
 `app_stage5_baseline.py`. See "Stage 5: the first dashboard" below.
 
-**Stage 6 (awaiting review):** a fair comparison of the decision tree with a random forest
+**Stage 6 (complete):** a fair comparison of the decision tree with a random forest
 and a baseline (with and without six extra documented fields), plus a six-view
 presentation dashboard. See "Stage 6: model comparison and presentation dashboard" below.
 
@@ -54,7 +83,12 @@ architecture. See "The finished dashboard" below and the `documentation` folder.
 | File | What it is |
 |------|------------|
 | `README.md` | This guide. |
-| `CLAUDE.md` | Working notes for the AI coding assistant (stages, roles, rules). |
+| `documentation/` | The project report, architecture, installation guide, test report, demo script, presentation and viva guides, group roles and the 14-slide deck. |
+| `start_dashboard.cmd` | One-command start for the dashboard on Windows. |
+| `package_submission.py` | Builds the submission ZIP from a reviewed list of files and checks it. |
+| `pipeline_files.py` | Safe file writing shared by the preparation scripts (restores the old files if a write fails). |
+| `validation_sensitivity.py` | A training-only experiment: how combining the five validation folds affects which forest wins. |
+| `tests/` | Python tests (`unittest`) for preparation, prediction, the local API, Streamlit and packaging. |
 | `check_csv.py` | Stage 1 script. It checks a CSV's columns, shows a preview and counts the rows. |
 | `data/practice_traffic.csv` | A good practice file with all required columns. |
 | `data/practice_missing_column.csv` | A broken practice file with `bytes_received` missing, used to demonstrate the error. |
@@ -65,10 +99,10 @@ architecture. See "The finished dashboard" below and the `documentation` folder.
 | `train_model.py` | Stage 3 script. It splits the data, trains the model, compares it with a baseline and saves the results. |
 | `verify_stage3.py` | Stage 3 checker. It independently re-checks everything `train_model.py` saved. |
 | `artifacts/stage3/` | Saved model (`model.joblib`), results (`evaluation.json`) and held-out predictions (`heldout_predictions.csv`). |
-| `artifacts/stage3_repeat/` | A second run with the same seed, used to prove the results are repeatable. |
+| `artifacts/stage3_repeat/` | A second run with the same seed, used to show the results repeat. Kept in the working folder only, not in the submission ZIP (re-create it with the Stage 3 commands). |
 | `predict_csv.py` | Stage 4 script. It reads an unlabeled CSV and adds a `prediction` column. |
 | `data/example_unlabeled.csv` | A small made-up unlabeled example for Stage 4 (no `label` column). |
-| `predictions.csv` | The output of the Stage 4 example command (re-created each time you run it). |
+| `predictions.csv` | The output of the Stage 4 example command (re-created each time you run it; not in the submission ZIP). |
 | `app.py` | Stage 6 presentation dashboard (six views). It reuses `predict_csv.py` and the saved models. |
 | `app_stage5_baseline.py` | The working Stage 5 dashboard, frozen unchanged as a baseline. |
 | `.streamlit/config.toml` | Dashboard settings: local-only access, no usage statistics, dark theme. |
@@ -85,8 +119,14 @@ architecture. See "The finished dashboard" below and the `documentation` folder.
 | `model_catalog.py` | The list of models and example files the React dashboard offers, shared by the export and the API. |
 | `export_overview_data.py` | Writes `frontend/src/data/overview.json`, the demo predictions and held-out results the React prototype shows. |
 | `verify_overview_data.py` | Checks `overview.json` against `predict_csv.py` and `artifacts/stage6/evaluation.json`. |
-| `frontend/` | The React/Vite Overview prototype. Its packages go in `frontend/node_modules/`, created by `npm install`. |
-| `.venv/` | The project's private Python environment for Stage 3. Created by you (see below), never edited by hand. |
+| `frontend/` | The React/Vite dashboard (six views); see [frontend/README.md](frontend/README.md). Its packages go in `frontend/node_modules/`, created by `npm ci`. |
+| `.venv312/` (or `.venv/`) | The project's private Python environment. Created by you (see the installation guide), never edited by hand. |
+
+Development notes from building the project with AI coding assistants (`CLAUDE.md`,
+`AGENTS.md`, `PROJECT_PROGRESS.md`, `OPUS_HANDOFF.md`, `STAGE_2_HANDOFF.md`,
+`STAGE_4_HANDOFF.md`) and the retired build scripts (`run-build.ps1`, `check-stage.ps1`)
+are kept in the Git repository as a record. They are not part of the submission ZIP and you
+don't need them to use the project.
 
 ### About the practice data
 
@@ -565,7 +605,7 @@ other six:
 |--------|---------|--------|
 | `duration_seconds`, `bytes_sent`, `bytes_received` | as before | numbers |
 | `protocol_type` | network protocol | `tcp`, `udp`, `icmp` |
-| `service` | service on the destination | 70 names, e.g. `http`, `ftp_data`, `private`, `eco_i` (ping) |
+| `service` | service on the destination | 70 names, e.g. `http`, `ftp_data`, `private`, `eco_i` (an ICMP echo service, as used by ping) |
 | `flag` | connection status | 11 codes, e.g. `SF` (normal), `S0` (no reply), `REJ` (refused) |
 | `land` | same host and port at both ends | `0` or `1` |
 | `wrong_fragment` | "wrong" packet fragments | whole number |
@@ -579,8 +619,9 @@ data, or the tools stop with an error naming the row and column.
 
 - **Baseline:** always predicts the most common training label.
 - **Decision tree:** the Stage 3 settings (`max_depth=6`, `min_samples_leaf=20`).
-- **Random forest:** many decision trees, each trained on a random sample of the data. They
-  vote, and the majority answer wins. We tried 6 settings (`max_depth` 8, 16 or unlimited;
+- **Random forest:** many decision trees, each trained on a random sample of the data. Each
+  tree estimates the probability of Suspicious, and the forest averages these estimates
+  (scikit-learn averages probabilities rather than counting votes). We tried 6 settings (`max_depth` 8, 16 or unlimited;
   `min_samples_leaf` 1 or 10; 100 trees).
 
 Each tree and forest was tested with 3 features and with all 9.
@@ -856,7 +897,7 @@ use a second PowerShell terminal:
 
 ```powershell
 .\.venv\Scripts\python.exe export_overview_data.py
-.\.venv\Scripts\python.exe verify_overview_data.py     # expect: 35 of 35 checks passed
+.\.venv\Scripts\python.exe verify_overview_data.py     # expect: 38 of 38 checks passed (35 at this stage)
 ```
 
 The open page updates by itself.
@@ -1301,23 +1342,13 @@ effects > Animation effects).
 
 **Tests** (from the `frontend` folder, with the server running): `npm test` runs the Node unit
 tests and `npm run test:browser` runs the Playwright browser tests, which compare every
-download and error with the command-line program. Results are recorded in
-`documentation\FINAL_TEST_REPORT.md` and `PROJECT_PROGRESS.md`.
+download and error with the command-line program. `node browser\motion-check.mjs` checks
+the animations with motion allowed and with reduced motion. Results are recorded in
+[documentation/FINAL_TEST_REPORT.md](documentation/FINAL_TEST_REPORT.md).
 
-## Local build and review
+## The retired build runner
 
-Open this folder in VS Code and use its PowerShell terminal. With Claude Code and Codex signed in, preview the project path, handoff, commands and CLI versions:
-
-```powershell
-.\run-build.ps1 -DryRun
-```
-
-Start the full build with:
-
-```powershell
-.\run-build.ps1
-```
-
-The runner starts at Stage 2 and ends at Stage 5. Haiku inspects the stage files and Sonnet implements the handoff. After each builder run, `check-stage.ps1` runs the stage's local regression checks. Opus reviews the evidence for the full handoff and writes the next task on PASS. A failed local check prevents advancement even if Opus returns PASS. Haiku and Opus have read-only tools.
-
-Read `build-logs\<timestamp>\stage-<number>.md` for the builder report, check results and review findings. REVISE sends the findings back to Sonnet. The runner consults GPT-6.2 Astra read-only when Haiku or Opus identifies a difficult design or debugging decision, or after two unsuccessful builder attempts. Security design questions go to Opus first. Sonnet implements the advice and Opus reviews the result. Each stage has at most three builder attempts. BLOCKED stops the run with the missing prerequisite.
+`run-build.ps1` and `check-stage.ps1` automated Stages 2 to 5 with AI coding assistants
+early in the project. They are kept in the Git repository as a record only. Don't run them:
+they would try to rebuild finished stages. To check the project today, use the commands in
+the installation guide and the test report.

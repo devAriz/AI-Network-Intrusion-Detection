@@ -1,9 +1,9 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import test from "node:test";
 import { DATASETS, getFile } from "../src/overview.js";
 import {
   clampView, DEFAULT_VIEW, farSides, formatPower, layoutCube, makeProjector, rotate, rowsNearPoint,
-  unitAxis, ZOOM_LIMITS,
+  spreadLabels, unitAxis, ZOOM_LIMITS,
 } from "../src/fieldLayout3d.js";
 
 const close = (a, b, message) => assert.ok(Math.abs(a - b) < 1e-9, `${message}: ${a} is not ${b}`);
@@ -120,4 +120,25 @@ test("clicks find the nearest marks first", () => {
   const screen = new Map([[1, { x: 10, y: 10 }], [2, { x: 14, y: 10 }], [3, { x: 100, y: 100 }]]);
   assert.deepEqual(rowsNearPoint(screen, 13, 10, 8), [2, 1]);
   assert.deepEqual(rowsNearPoint(screen, 50, 50, 8), []);
+});
+
+test("crowded tick labels are thinned in axis order, never overlapping each other or a title", () => {
+  // Five duration labels squeezed 10 px apart, as on a phone where that axis points away.
+  // Each label is 14 px tall with a 2 px gap, so two need 18 px between their middles.
+  const ticks = ["0", "1 s", "10 s", "100 s", "1,000 s"].map((text, i) => ({
+    key: text, text, x: 300, y: 200 - 10 * i, anchor: "start", width: text.length * 7.4,
+  }));
+  const kept = spreadLabels([], ticks);
+  assert.deepEqual(kept.map((l) => l.text), ["0", "10 s", "1,000 s"]);
+  // A title in the way removes the label it would cover.
+  const title = { x: 300, y: 180, anchor: "start", width: 60 };
+  assert.deepEqual(spreadLabels([title], ticks).map((l) => l.text), ["0", "1,000 s"]);
+  // Labels with room to spare are all kept, and end- and middle-anchored boxes are measured
+  // from the right side.
+  const roomy = ["1 B", "10 B", "100 B"].map((text, i) => ({ key: text, text, x: 100 + 60 * i, y: 50, anchor: "middle", width: 30 }));
+  assert.equal(spreadLabels([], roomy).length, 3);
+  const left = { text: "A", x: 100, y: 50, anchor: "end", width: 40 };
+  const right = { text: "B", x: 103, y: 50, anchor: "start", width: 40 };
+  assert.equal(spreadLabels([], [left, right]).length, 1, "boxes 60-100 and 103-143 are within the 2 px gap");
+  assert.equal(spreadLabels([], [left, { ...right, x: 106 }]).length, 2);
 });

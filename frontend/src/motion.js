@@ -8,3 +8,32 @@ export function prefersCalm() {
     return true;
   }
 }
+
+// The longest time one frame may move an animation forward. A busy moment (the first
+// drawing of the page can take a quarter of a second) then slows the animation a little
+// instead of jumping straight to the end, so the movement is still seen.
+export const MAX_FRAME_STEP = 100;
+
+/**
+ * Plays an animation over `ms` milliseconds of frames. `draw(e)` receives the progress e,
+ * from exactly 0 on the first frame to exactly 1 on the last, eased (fast start, gentle
+ * stop). Returns a function that stops it.
+ *
+ * Time is counted from the first frame, not from when this is called: a frame's timestamp
+ * can be earlier than the moment the animation was started after the page was busy. That
+ * once gave negative progress, and the Overview count briefly showed "-2" while loading.
+ */
+export function animate(ms, draw) {
+  let frame = 0;
+  let previous = null;
+  let elapsed = 0;
+  const step = (now) => {
+    if (previous !== null) elapsed += Math.min(MAX_FRAME_STEP, Math.max(0, now - previous));
+    previous = now;
+    const t = Math.min(1, elapsed / ms);
+    draw(1 - (1 - t) ** 3);
+    if (t < 1) frame = requestAnimationFrame(step);
+  };
+  frame = requestAnimationFrame(step);
+  return () => cancelAnimationFrame(frame);
+}

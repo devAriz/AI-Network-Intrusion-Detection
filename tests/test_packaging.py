@@ -1,6 +1,7 @@
 """Exercise submission packaging with a tiny, disposable project."""
 
 import hashlib
+import subprocess
 import tempfile
 import unittest
 import zipfile
@@ -108,3 +109,26 @@ class PackagingTests(unittest.TestCase):
                         archive.writestr(key, b"!" * len(data) if key == name else data)
                 with self.assertRaisesRegex(ValueError, "differs from|Incorrect"):
                     package.verify_archive(self.output)
+
+
+class RepositoryCoverageTests(unittest.TestCase):
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=package.ROOT, capture_output=True,
+                              text=True, check=True).stdout
+
+    def test_every_project_file_is_packaged_or_deliberately_left_out(self):
+        # A new source file must be reviewed and added to SOURCE_FILES (or to
+        # DEVELOPMENT_ONLY), so it can't silently go missing from the submission ZIP.
+        try:
+            top = Path(self.git("rev-parse", "--show-toplevel").strip()).resolve()
+        except (OSError, subprocess.CalledProcessError):
+            top = None
+        if top != package.ROOT:
+            self.skipTest("needs the project's Git repository (the extracted ZIP has none)")
+        # Committed files plus new ones Git doesn't ignore.
+        listed = self.git("ls-files", "--cached", "--others", "--exclude-standard")
+        in_repository = {name for name in listed.splitlines() if name}
+        packaged = set(package.submission_files())
+        self.assertEqual(sorted(in_repository - packaged - package.DEVELOPMENT_ONLY), [])
+        self.assertEqual(sorted(package.DEVELOPMENT_ONLY & packaged), [])
+        self.assertEqual(sorted(package.DEVELOPMENT_ONLY - in_repository), [])

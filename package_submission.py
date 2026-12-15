@@ -84,13 +84,21 @@ SOURCE_FILES = {
         Settings.jsx TestScores.jsx TrafficStats.jsx
     """,
     "frontend/tests/": """
-        analyze.test.js fieldLayout3d.test.js importance.test.js stats.test.js
+        analyze.test.js fieldLayout3d.test.js importance.test.js motion.test.js stats.test.js
     """,
     "frontend/browser/": """
         a11y.spec.js alerts.spec.js capture.mjs cli.js demo-script.spec.js
         interaction.spec.js journey.spec.js motion-check.mjs overview.spec.js pages.spec.js
         routes.spec.js
     """,
+}
+
+# Files kept in the Git repository but deliberately left out of the student ZIP: notes from
+# building the project with AI coding assistants, and the retired build runner. A test
+# checks that every other file in the repository is listed above, so none goes missing.
+DEVELOPMENT_ONLY = {
+    "AGENTS.md", "CLAUDE.md", "OPUS_HANDOFF.md", "PROJECT_PROGRESS.md",
+    "STAGE_2_HANDOFF.md", "STAGE_4_HANDOFF.md", "check-stage.ps1", "run-build.ps1",
 }
 
 

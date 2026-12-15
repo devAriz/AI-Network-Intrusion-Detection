@@ -46,7 +46,7 @@ diagram: click any box to see what it does, which files hold it and what it neve
 
 | Step | Script | What it does | Output |
 |------|--------|--------------|--------|
-| Check a CSV | `check_csv.py` | Confirms the three required columns, previews rows, counts them. Standard library only. | Messages; exit code 0 or 1 |
+| Check a training CSV | `check_csv.py` | Stage 1 checker for *labelled* files: confirms the four required columns (`duration_seconds`, `bytes_sent`, `bytes_received`, `label`), previews rows, counts them. Standard library only. Files to be *predicted* are checked by `predict_csv.py` instead: they need only the model's input columns (three for the original model) and no `label`. | Messages; exit code 0 or 1 |
 | Prepare (3 inputs) | `prepare_data.py` | Reads `KDDTrain+.txt`, keeps duration, source bytes and destination bytes, maps `normal` to Normal and every attack to Suspicious. Counts any excluded row by reason (none were excluded). | `data/prepared/nsl_kdd_train.csv` |
 | Prepare (9 inputs) | `prepare_extended.py` | Adds protocol type, service, flag, land, wrong fragment and urgent. | `data/prepared/nsl_kdd_train_extended.csv` |
 | Train the original model | `train_model.py` | Grouped split, then a decision tree (`max_depth` 6, `min_samples_leaf` 20) and a majority baseline. | `artifacts/stage3/` |
@@ -129,9 +129,17 @@ prints only the path (`/api/predict`), never the file name or contents.
 | `POST /api/predict?model=<id>` | Predictions for the uploaded CSV (see above) |
 | `GET /` and page files | The built dashboard from `frontend/dist` (no folder listings) |
 
-Error answers are JSON with an `error` message written for a person: 400 (a problem in the
-file, naming the row and column), 403 (not from this computer), 411/413/415 (size or type),
-503 (busy, or a model file is unavailable).
+Every answer is JSON, and every error has an `error` message written for a person.
+
+- **A file Python rejects** (for example a missing column or `-20` bytes) is an ordinary,
+  expected outcome, so it comes back with status **200** and `"ok": false`, plus
+  `predict_csv.py`'s message naming the row and column. The page checks `ok` before showing
+  results. Nothing is labelled.
+- **Problems with the request itself** use error statuses: 400 (unknown model ID, a missing
+  or repeated size header, or an upload that was cut off), 403 (not from this computer),
+  404 (unknown address), 408 (the upload took longer than 60 seconds), 411/413/415 (no size,
+  too large, not `text/csv`), 503 (two analyses already running for 60 seconds, or a model
+  file is unavailable) and 500 (an unexpected server error).
 
 ## 4. The web page
 
@@ -175,6 +183,6 @@ appears automatically.
 |-------|-------|-------|
 | Python: preparation, prediction, API, Streamlit | `tests/test_*.py` (`unittest`) | see [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) |
 | Saved results | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | 22, 27, 38 checks |
-| Page logic | `frontend/tests/*.test.js` (Node's test runner) | 33 |
+| Page logic | `frontend/tests/*.test.js` (Node's test runner) | see the report |
 | Whole dashboard in Edge | `frontend/browser/*.spec.js` (Playwright), including an accessibility audit | see the report |
-| Animations | `frontend/browser/motion-check.mjs` | 14 checks |
+| Animations, with motion allowed and with reduced motion | `frontend/browser/motion-check.mjs` | see the report |

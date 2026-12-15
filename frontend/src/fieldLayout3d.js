@@ -141,6 +141,35 @@ export function farSides(view) {
   };
 }
 
+// The screen box a text label covers. A label is { x, y, width, anchor }: x is where its
+// text is anchored ("start", "middle" or "end") and y the middle of the line, in pixels.
+function labelBox(label, height, gap) {
+  const left = label.anchor === "end" ? label.x - label.width
+    : label.anchor === "middle" ? label.x - label.width / 2 : label.x;
+  return { left: left - gap, right: left + label.width + gap, top: label.y - height / 2 - gap, bottom: label.y + height / 2 + gap };
+}
+
+const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+/**
+ * Which tick labels to draw. Where an axis points away from the viewer its decades crowd
+ * together and their labels would pile up. Labels are taken in the order given (each axis
+ * from zero upwards) and one is left out when it would overlap a label already kept or one
+ * of the `fixed` labels (the axis titles). A crowded axis then shows every other decade;
+ * its grid lines still show every one.
+ */
+export function spreadLabels(fixed, labels, height = 14, gap = 2) {
+  const taken = fixed.map((label) => labelBox(label, height, gap));
+  const kept = [];
+  for (const label of labels) {
+    const box = labelBox(label, height, gap);
+    if (taken.some((other) => overlaps(box, other))) continue;
+    taken.push(box);
+    kept.push(label);
+  }
+  return kept;
+}
+
 // Rows whose drawn marks are within `reach` pixels of a point, nearest first.
 export function rowsNearPoint(screen, px, py, reach) {
   const found = [];

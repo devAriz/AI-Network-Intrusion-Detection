@@ -45,8 +45,11 @@ export function ChangeNote({ change, total }) {
 export default function Breakdown({ file, result }) {
   const { counts, shares } = result;
   const total = formatCount(file.total);
+  // With three-digit counts a narrow phone can't fit "383 of 400 records" on one line, so
+  // the stylesheet then puts "of 400 records" under the number in both columns alike.
+  const longCounts = file.total >= 100;
   return (
-    <section className="breakdown" aria-labelledby="breakdown-title">
+    <section className={`breakdown${longCounts ? " has-long-counts" : ""}`} aria-labelledby="breakdown-title">
       <h2 id="breakdown-title" className="section-title">Prediction breakdown</h2>
       <div className="distribution" aria-hidden="true">
         <span style={{ width: `${100 * counts.Suspicious / file.total}%` }} />
