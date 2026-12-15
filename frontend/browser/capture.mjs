@@ -11,7 +11,8 @@ const folder = `../.verification/screens/${name}`;
 mkdirSync(folder, { recursive: true });
 
 const SIZES = [[1920, 1080], [1536, 864], [1366, 768], [1280, 720], [768, 1024], [390, 844]];
-const PAGES = ["overview", "analyze", "alerts", "attacks", "performance", "about"];
+// "overview-sample" is the Overview with the 400-record held-out sample, the densest example.
+const PAGES = ["overview", "overview-sample", "analyze", "alerts", "attacks", "performance", "about"];
 
 const browser = await chromium.launch({ channel: process.env.NIDS_BROWSER || "msedge" });
 const problems = [];
@@ -27,9 +28,11 @@ for (const [width, height] of SIZES) {
   await page.locator(".examples-panel button", { hasText: "Classroom demo, 3 columns" }).click();
   await page.locator(".results:not(.is-stale)").waitFor({ timeout: 60000 });
   for (const id of PAGES) {
-    if (only && id !== only) continue;
-    await page.goto(`http://127.0.0.1:8765/#/${id}`);
+    if (only && !only.split(",").includes(id)) continue;
+    await page.goto(`http://127.0.0.1:8765/#/${id.replace("-sample", "")}`);
     await page.locator("main .page-title").waitFor();
+    if (id === "overview-sample") await page.locator("#dataset-select").selectOption("sample");
+    if (id === "overview") await page.locator("#dataset-select").selectOption("demo_3");
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${folder}/${id}-${width}x${height}.png`, fullPage: false });
     await page.screenshot({ path: `${folder}/${id}-${width}x${height}-full.png`, fullPage: true });

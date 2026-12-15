@@ -33,6 +33,8 @@ export default function useOverviewState() {
   const [page, setPage] = useState(() => Math.floor((firstFlaggedRow(DEFAULT_DATASET_ID, DEFAULT_MODEL_ID) - 1) / PAGE_SIZE));
   const [change, setChange] = useState(null);
   const [lastReader, setLastReader] = useState({}); // dataset → last model that could read it
+  // How the field is drawn: the 3-D cube or the flat 2-D chart (same records, same labels).
+  const [fieldMode, setFieldMode] = useState("cube");
 
   const file = getFile(datasetId);
   const model = getModel(modelId);
@@ -84,9 +86,9 @@ export default function useOverviewState() {
     (canRead(datasetId, DEFAULT_MODEL_ID) ? DEFAULT_MODEL_ID : MODELS.find((m) => canRead(datasetId, m.id)).id);
 
   return {
-    file, model, result, visibleRows, selectedRow, suspiciousOnly, page, change,
+    file, model, result, visibleRows, selectedRow, suspiciousOnly, page, change, fieldMode,
     fallback: getModel(fallbackId),
     hiddenByFilter: result.ok && !visibleRows.includes(selectedRow),
-    actions: { selectRow, changeModel, changeDataset, setFilter, setPage },
+    actions: { selectRow, changeModel, changeDataset, setFilter, setPage, setFieldMode },
   };
 }

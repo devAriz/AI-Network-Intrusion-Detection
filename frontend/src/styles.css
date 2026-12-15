@@ -260,6 +260,7 @@ code {
 .setting {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
+  align-content: start; /* a longer note in the other setting must not push this menu down */
   align-items: center;
   gap: 6px 12px;
 }
@@ -1864,27 +1865,6 @@ code {
 
 .attack-note strong {
   color: var(--paper);
-}
-
-/* ---------------------------------------------------------- not built yet */
-
-.not-built {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-  max-width: 760px;
-  padding-top: 24px;
-}
-
-.not-built-title {
-  font-family: var(--serif);
-  font-size: 30px;
-  font-weight: 600;
-}
-
-.not-built .lede {
-  color: var(--paper-2);
 }
 
 .command {
