@@ -35,13 +35,6 @@ class LocalServer(unittest.TestCase):
         cls.addClassCleanup(worker.join, 5)
         cls.addClassCleanup(server.shutdown)
 
-    def test_second_server_on_the_same_port_is_refused(self):
-        # A second copy must fail with "port in use" instead of sharing the port.
-        handler = functools.partial(api.DashboardHandler, directory=api.BUILD_FOLDER)
-        with self.assertRaises(OSError):
-            second = api.LocalServer(self.address, handler)
-            second.server_close()
-
     def request(self, path, body=None, headers=None, method=None):
         # The server checks the public Host value even on its temporary test port.
         fields = {"Host": f"{api.HOST}:{api.PORT}"}
@@ -58,6 +51,13 @@ class LocalServer(unittest.TestCase):
 
 
 class HTTPTests(LocalServer):
+    def test_second_server_on_the_same_port_is_refused(self):
+        # A second copy must fail with "port in use" instead of sharing the port.
+        handler = functools.partial(api.DashboardHandler, directory=api.BUILD_FOLDER)
+        with self.assertRaises(OSError):
+            second = api.LocalServer(self.address, handler)
+            second.server_close()
+
     def setUp(self):
         # Keep transport and CSV checks runnable without the machine learning libraries.
         self.model = Mock(features=predict_csv.FEATURES, categories={})
