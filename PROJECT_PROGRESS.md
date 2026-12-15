@@ -1,5 +1,90 @@
 # Project progress
 
+## Claude Opus 5.5 release session • from 16 December 2026
+
+The user transferred development from GPT-6.3 Astra to Claude Opus 5.5, overrode the
+Astra-only rule and the pauses between stages for this session, and asked for four
+independent **Opus** reviewers at Phase 10. Codex and `run-build.ps1` are not used.
+Incoming state: clean tree, local `main` = `origin/main` = `72612ad`. Python commands use
+`.\.venv312\Scripts\python.exe`. Logs for this session are in `.verification/opus/`.
+
+### Milestone 1 — the count-up check (the handoff's first task)
+
+- [x] **Root cause found; it was a real component bug, not only a racy test.** A recorder
+  installed before page scripts (MutationObserver plus per-frame sampling) showed the
+  Overview's Suspicious count **painting negative numbers** ("-0", "-1", "-2") for about
+  100–150 ms on load, in 10 of 10 loads (`motion-diag-1.log`). `CountUp` took its start
+  time from `performance.now()` inside the effect, but a frame's timestamp is the *start*
+  of the frame. After the 160–250 ms task that mounts the page, that timestamp is earlier
+  than the effect's start, so progress was negative and the ease-out formula went below 0.
+  The 3-D view's `animateTo` had the same pattern.
+- [x] **Fix:** one shared `animate()` in `frontend/src/motion.js` counts time from the first
+  frame, ignores backward timestamps, and limits one frame's step to 100 ms (a busy moment
+  slows the movement instead of skipping it). `CountUp` and the cube both use it. After the
+  fix, 10 of 10 loads went 0 → 1 or 2 → 3 → 4 with no negative value (`motion-diag-2-fixed.log`).
+- [x] **Why the old check flickered:** it read the count once after loading. The visible
+  count reaches 4 at half the animation (ease-out plus rounding), so one reading landed
+  anywhere from 2 to 4 even when the animation was correct (run 6 of the fixed build read
+  "4"). The check now records every number shown from before page scripts run and asserts:
+  starts at 0, passes through a number between 0 and 4, never negative, never decreasing,
+  ends and stays at 4; the model switch shows only 4 → 3. A new **reduced-motion** pass
+  asserts the count shows 4 at once, the cube does not turn, a model switch shows 3 at once
+  and pages/bars appear without animation. 19 checks; passed 3 runs in a row unchanged.
+- [x] New Node tests `frontend/tests/motion.test.js` (5): exact 0 to 1, no negative progress
+  from an early frame stamp, a 0.8 s stall slows rather than skips, a four-count shows
+  in-between numbers even with slow frames, stop cancels.
+- [x] A first attempt also switched the cube to `prefersCalm()`. That swallowed the browser
+  error the forced-failure test relies on, so the flat fallback stopped appearing (1 failure
+  in the first full browser run). Reverted that part with a comment explaining why.
+
+### Milestone 2 — documents, packaging guard and phone layout (in progress)
+
+- [x] Checked documents against code and saved models: default tree depth 6, 51 leaves,
+  first split `bytes_sent <= 28.5` (nine-input tree: 34 leaves); forests use bootstrap
+  samples, `max_features='sqrt'` and **average probabilities** (not hard votes); 22 attack
+  types, 18 in the test set (neptune, smurf, teardrop, land absent); only the nine-input
+  forest caught nmap (39/245); rejected CSV content returns **HTTP 200 with `ok: false`**,
+  HTTP 400 only for request problems; `check_csv.py` requires four columns including
+  `label`. Logs: `facts.log`, `facts2.log`.
+- [x] npm: Node 26.12.1 bundles npm **11.20.0**; a separately installed npm **12.2.1** in
+  `%AppData%\npm` takes precedence in PowerShell and Git Bash. Both earlier readings were right.
+- [x] Corrected `PROJECT_REPORT.md` (forest averaging, depth/leaves, leakage wording, ICMP
+  false-alarm counts, no unsupported causes for missed attacks, sensitivity evidence, npm),
+  `SYSTEM_ARCHITECTURE.md` (four-column checker vs prediction schema, real status codes),
+  `INSTALLATION_GUIDE.md` (npm), root `README.md` (new "Start here", current status, files
+  table, forest wording, retired runner section, excluded development notes) and
+  `frontend/README.md` (motion files and check).
+- [x] Packaging: added `motion.test.js` to the allowlist and a `DEVELOPMENT_ONLY` list, plus
+  a test that every committed or new non-ignored file is either packaged or deliberately
+  development-only (skipped outside the Git repository). Proven to fail on an unlisted
+  probe file, which was then deleted.
+- [x] Phone layout: on screens up to 600 px with 100+ records, "of 400 records" now sits
+  under the number in both breakdown columns (it used to leave "records" alone on a line).
+  Crowded 3-D tick labels are thinned in axis order so they never overlap each other or an
+  axis title (`spreadLabels`, with a Node test); grid lines still mark every decade.
+- [x] Suites on the build with all of the above (bundle `index-D6l6PbAG.js`): Node **39/39**;
+  motion **19/19** (`motion-m2.log`); Playwright **53 passed, 1 failed (13.8 min)**
+  (`browser-full-m2.log`). The failure was `interaction.spec.js:111` (file chooser): the
+  `filechooser` event never arrived within 180 s after clicking **Upload a CSV**. The page
+  had rendered normally (failure screenshot). The same test then passed **3 of 3** when run
+  alone (6–7 s each). An earlier full run on the previous build had a different timeout
+  (`journey.spec.js:136`, 10 CLI subprocesses, 3.0 min) while this session ran model scripts
+  at the same time; that run took 25.3 min against 8.2 min for a quiet run. Both are
+  recorded as load-sensitive, not fixed. The full suite is repeated on the final candidate.
+  Other software running on the computer (VS Code, a browser, OneDrive syncing the
+  `.verification` output, and two Codex CLI sessions that this session did not start or use)
+  was left alone.
+- [x] Python on the incoming build of this session: `Ran 38 tests … OK`, Stage 3 22/22,
+  Stage 6 27/27, Overview 38/38, Stage 1 7 rows exit 0 and missing `bytes_received` exit 1,
+  Stage 4 tree 3 Normal / 4 Suspicious, forest 4 / 3 (`python-suite.log`). Packaging alone
+  after the new test: 7 tests OK.
+- [x] Screenshots `.verification/screens/opus1/` (8 states × 6 sizes): `No console errors or
+  horizontal overflow.` Inspected: 390 × 844 sample (columns aligned; duration labels
+  readable where "100,000 s" … "1 s" used to overlap), 1366 × 768 sample (both byte axes
+  fully labelled, duration every other decade), 1280 × 720 demo ("0" and "100 B" used to
+  print on top of each other; now separate).
+- [ ] Deck corrections, final test report, fresh clone and ZIP checks, Phase 10.
+
 ## Current handoff • 16 December 2026, Pakistan time
 
 **Stopped at the user's request for transfer to Claude Opus 5.5.** This is a reviewed

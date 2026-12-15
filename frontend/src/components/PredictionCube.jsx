@@ -1,14 +1,18 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { ChevronsDown, ChevronsUp, RotateCcw, RotateCw, Scan, ZoomIn, ZoomOut } from "lucide-react";
 import {
-  AXES, clampView, DEFAULT_VIEW, farSides, layoutCube, makeProjector, rowsNearPoint, ZOOM_LIMITS,
+  AXES, clampView, DEFAULT_VIEW, farSides, layoutCube, makeProjector, rowsNearPoint, spreadLabels,
+  ZOOM_LIMITS,
 } from "../fieldLayout3d.js";
 import { COLUMN_LABELS, formatCell, formatCount, listInWords } from "../overview.js";
+import { animate } from "../motion.js";
 import { useElementSize } from "../useWidth.js";
 import MarkPicker from "./MarkPicker.jsx";
 import "../cube.css";
 
 const diamond = (r) => `M0 ${-r} L${r} 0 L0 ${r} L${-r} 0 Z`;
+// Not motion.js's prefersCalm, which treats a failing browser call as "keep still": here a
+// failure means the 3-D view can't work, and FallbackBoundary then shows the flat view.
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ZERO_EDGE = -0.76; // where the zero band ends on each axis (between zero and the scale)
 const TURN = 0.35; // radians per button press (about 20 degrees)
@@ -120,19 +124,25 @@ function Frame({ cube, project, sides, center, width }) {
     { key: "ty", p: project(P(-X * 1.08, 1.2, Z)), text: AXES[1].name },
     { key: "tz", p: project(P(-X * 1.36, Y * 1.34, 0)), text: AXES[2].name },
   ];
+  // Final screen positions (slid inside the drawing), then leave out tick labels that
+  // would overlap a title or another label.
+  const place = (l, a, charWidth) => ({
+    key: l.key, text: l.text, anchor: a, y: l.p.y,
+    x: fitLabel(l.p, l.text, a, width, charWidth), width: l.text.length * charWidth,
+  });
+  const placedTitles = titles.map((t) => place(t, anchor(t.p), 8.4));
+  const placedTicks = spreadLabels(placedTitles, labels.map((l) => place(l, l.middle ? "middle" : anchor(l.p), 7.4)));
   return (
     <g className="cube-frame" aria-hidden="true">
       {walls.map((corners, i) => <path key={`w${i}`} className="cube-wall" d={planePath(project, corners)} />)}
       {bands.map((corners, i) => <path key={`z${i}`} className="cube-zero" d={planePath(project, corners)} />)}
       {lines.map((l) => <path key={l.key} className={l.zero ? "cube-grid is-zero" : "cube-grid"} d={l.d} />)}
-      {labels.map((l) => {
-        const a = l.middle ? "middle" : anchor(l.p);
-        return <text key={l.key} className="tick" x={fitLabel(l.p, l.text, a, width, 7.4)} y={l.p.y + 4} textAnchor={a}>{l.text}</text>;
-      })}
-      {titles.map((t) => {
-        const a = anchor(t.p);
-        return <text key={t.key} className="axis-title" x={fitLabel(t.p, t.text, a, width, 8.4)} y={t.p.y + 4} textAnchor={a}>{t.text}</text>;
-      })}
+      {placedTicks.map((l) => (
+        <text key={l.key} className="tick" x={l.x} y={l.y + 4} textAnchor={l.anchor}>{l.text}</text>
+      ))}
+      {placedTitles.map((t) => (
+        <text key={t.key} className="axis-title" x={t.x} y={t.y + 4} textAnchor={t.anchor}>{t.text}</text>
+      ))}
     </g>
   );
 }
@@ -155,11 +165,11 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
 
   // The view starts turned a little and settles into place, unless motion is reduced.
   const [view, setView] = useState(() => (calm() ? DEFAULT_VIEW : { ...DEFAULT_VIEW, yaw: DEFAULT_VIEW.yaw + 0.9, pitch: 0.14 }));
-  const frame = useRef(0);
+  const stopFrames = useRef(() => {});
   const viewRef = useRef(view);
   viewRef.current = view;
   function stopMotion() {
-    cancelAnimationFrame(frame.current);
+    stopFrames.current();
   }
   function animateTo(target, ms = 260) {
     stopMotion();
@@ -169,18 +179,13 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
       return;
     }
     const from = viewRef.current;
-    const start = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, (now - start) / ms);
-      const e = 1 - (1 - t) ** 3;
-      setView({
-        yaw: from.yaw + (goal.yaw - from.yaw) * e,
-        pitch: from.pitch + (goal.pitch - from.pitch) * e,
-        zoom: from.zoom + (goal.zoom - from.zoom) * e,
-      });
-      if (t < 1) frame.current = requestAnimationFrame(step);
-    };
-    frame.current = requestAnimationFrame(step);
+    // Progress always runs from 0 to 1 (see motion.js), so the view never swings past
+    // where it started or where it is going.
+    stopFrames.current = animate(ms, (e) => setView({
+      yaw: from.yaw + (goal.yaw - from.yaw) * e,
+      pitch: from.pitch + (goal.pitch - from.pitch) * e,
+      zoom: from.zoom + (goal.zoom - from.zoom) * e,
+    }));
   }
   useEffect(() => {
     if (!calm()) animateTo(DEFAULT_VIEW, 1200);

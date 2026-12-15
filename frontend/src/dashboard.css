@@ -209,6 +209,7 @@ a.button {text-decoration:none}
   .overview .breakdown .distribution {margin:9px 0}
   .overview .breakdown .count-of {display:inline}
   .overview .breakdown .count-value {font-size:26px}
+  .overview .breakdown.has-long-counts .count-of {display:block}
   .overview .breakdown .flag-note {margin-top:5px}
   .overview .field-heading {gap:8px}
   .overview-lede, .setting-inputs {display:none}

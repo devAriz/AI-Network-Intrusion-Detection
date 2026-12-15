@@ -92,7 +92,7 @@ simulated traffic and are not meant to protect a real network.
 | Web page | React 19.3.1, Vite 8.3.8, lucide-react 1.72.0 | Component-based interface; fast production build |
 | Font | Atkinson Hyperlegible Next (bundled locally) | Designed for readability; works offline |
 | Testing | `unittest`, Node's test runner, Playwright 1.66.0 with Microsoft Edge, axe-core 4.14.1 | Python, page logic, full browser journeys and accessibility |
-| Tools | Node.js 26.12.1, npm 12.2.1, Git, Windows PowerShell | |
+| Tools | Node.js 26.12.1, npm 12.2.1, Git, Windows PowerShell | npm 12.2.1 was installed separately; the npm bundled with Node 26.12.1 is 11.20.0 |
 
 ## 6. Dataset
 
@@ -120,7 +120,7 @@ the files in a way that restores the previous version if anything fails.
 
 ## 7. Methodology
 
-### 7.1 A split that does not leak
+### 7.1 A split that keeps identical records together
 
 Many records share exactly the same three input values. One triple, (0 s, 0 bytes, 0 bytes),
 alone covers 48,632 records (45,449 attacks and 3,183 normal). There are 42,355 distinct
@@ -128,6 +128,11 @@ triples. If copies of a triple were on both sides of the split, the model could 
 test records it had effectively seen. So the split keeps every copy of a triple together:
 sort the distinct triples, shuffle them with seed 42, and move whole groups to the held-out
 set until it holds at least 20% of records.
+
+This removes one kind of leakage: no exact copy of a test record's three inputs is in
+training. It does not remove every bias. Records with *nearly* the same values can still
+fall on both sides, and moving whole groups changed the class balance sharply, as the table
+shows.
 
 | Part | Records | Normal | Suspicious |
 |------|--------:|-------:|-----------:|
@@ -144,12 +149,15 @@ test records come from `KDDTrain+`, not from the separate `KDDTest+` file.
 - **Baseline:** always predicts the most common training label (Suspicious). Any useful model
   must beat it.
 - **Decision tree:** a flowchart of yes/no questions. The default tree's first question is
-  "is bytes sent at most 28.5?"; it has 51 leaves (final answers) and 6 levels. Settings:
-  `max_depth` 6, `min_samples_leaf` 20 (small enough to read, and no leaf decided by a
-  handful of records).
-- **Random forest:** 100 trees, each trained on a random sample of the records and inputs;
-  they vote. Six settings were tried (`max_depth` 8, 16 or unlimited; `min_samples_leaf` 1 or
-  10).
+  "is bytes sent at most 28.5?"; it is 6 questions deep and has 51 leaves (final answers).
+  Settings: `max_depth` 6, `min_samples_leaf` 20 (small enough to read, and no leaf decided
+  by a handful of records). The nine-input tree uses the same settings and has 34 leaves.
+- **Random forest:** 100 trees. Each tree is grown from a *bootstrap sample* of the training
+  records (a random sample of the same size, drawn with repeats) and considers a random
+  subset of the inputs at each question. Each tree estimates the probability that a record
+  is Suspicious; the forest **averages these probabilities** and picks the more likely label
+  (scikit-learn does not count one yes/no vote per tree). Six settings were tried
+  (`max_depth` 8, 16 or unlimited; `min_samples_leaf` 1 or 10).
 
 Each tree and forest was trained with 3 inputs and with all 9 (text fields become 0/1
 columns, called *one-hot encoding*).
@@ -163,7 +171,8 @@ then was each family's winner retrained on all training records and scored on th
 set. *Honesty note:* an earlier version used a single validation split whose scores jumped
 between almost identical settings; that run also printed held-out scores. We moved to five
 folds because validation was unstable, not because of the held-out results, and both methods
-picked the same family. We therefore claim that nothing was tuned on the held-out set, not
+picked the same family (that run's files were overwritten, so this comes from its console
+output). We therefore claim that nothing was tuned on the held-out set, not
 that it was never seen.
 
 ### 7.4 Measures
@@ -237,10 +246,13 @@ the four catalogued model files and never accepts a model upload.
 - **The validation winner did not win the test.** The nine-input forest had the best
   cross-validation F1 (0.921), but its recall fell from 0.880 in validation to 0.473 on the
   held-out set, and its false alarms rose to 678. The training folds were very uneven (one
-  held 54,895 records, 85.5% Suspicious), so validation favoured patterns that did not carry
-  over. We kept the selection rule rather than switching to the test winner after the fact.
-- **More inputs did not help here.** The nine-input models raised more false alarms, many on
-  `ftp_data`, `eco_i` and `ecr_i` (ping) services.
+  held 54,895 records, 85.5% Suspicious, another only 3.7% Suspicious), and a training-only
+  check (`validation_sensitivity.py`) showed that how the fold scores are combined can
+  reverse the ranking of two settings. So validation was a weak guide here. We kept the
+  selection rule rather than switching to the test winner after the fact.
+- **More inputs did not help here.** The nine-input tree raised 543 false alarms (310 on the
+  `ftp_data` service and 189 on `ecr_i`) and the nine-input forest 678 (472 on `eco_i` and
+  189 on `ecr_i`). `eco_i` and `ecr_i` are ICMP echo services, the kind used by `ping`.
 - **What the tree relies on.** Bytes sent carries 94.7% of the default tree's importance,
   bytes received 5.0% and duration 0.4%.
 
@@ -253,9 +265,11 @@ the four catalogued model files and never accepts a model upload.
 | DoS (denial of service) | 29 | 24 | back 24 of 26 |
 | U2R (user to root) | 21 | 1 | buffer_overflow 0 of 14 |
 
-Port sweeps have a very distinctive byte pattern; password guessing and privilege
-escalation look like ordinary small connections in these three fields, so the model cannot
-see them. Only the nine-input forest caught any nmap scans (39 of 245).
+The tree caught almost every port sweep but none of the 50 password-guessing
+(`guess_passwd`) or 14 `buffer_overflow` records, and no other model caught any
+`guess_passwd` record either. We did not investigate *why*. One explanation worth testing is
+that these records' duration and byte counts overlap with normal records; the project has
+not shown this. Only the nine-input forest caught any nmap scans (39 of 245).
 
 ### 9.4 Classroom demonstration
 
@@ -278,7 +292,9 @@ are in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md).
   safe as a real defence.
 - **One split, one file.** The held-out set comes from `KDDTrain+` and has few attacks of some
   types and none of four. Other splits or `KDDTest+` would give different numbers.
-- **Few inputs.** Three numbers cannot describe password guessing or privilege escalation.
+- **Few inputs.** None of the four models, with three or nine inputs, caught any of the 50
+  held-out password-guessing records. Richer inputs (such as NSL-KDD's content and
+  time-window fields) were not tried.
 - **Offline only.** The system labels files after the fact; it does not watch live traffic.
 - **No explanation per prediction.** Feature importance describes a model overall, not why
   one row was flagged.

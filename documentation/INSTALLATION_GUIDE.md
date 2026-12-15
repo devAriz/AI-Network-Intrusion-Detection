@@ -25,8 +25,9 @@ npm.cmd --version
 ```
 
 Use Node 20.19 or later in the 20.x series, or Node 22.12 or newer. The recorded setup
-used Python 3.12.14, Node 26.12.1 and npm 12.2.1. If a command is missing, install the
-corresponding tool and open a new PowerShell window.
+used Python 3.12.14, Node 26.12.1 and npm 12.2.1. (That npm was installed separately;
+Node 26.12.1 itself comes with npm 11.20.0, so `npm.cmd --version` may print either.)
+If a command is missing, install the corresponding tool and open a new PowerShell window.
 
 ## 2. Install the packages and build the dashboard
 

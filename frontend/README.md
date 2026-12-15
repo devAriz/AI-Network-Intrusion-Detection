@@ -25,6 +25,7 @@ Analyze CSV, Alerts and the file statistics need it.
 ```powershell
 npm test                 # Node unit tests of the page's own logic (tests\*.test.js)
 npm run test:browser     # Playwright: real browser, real server, downloads compared with the CLI
+node browser\motion-check.mjs     # animations with motion allowed, then with reduced motion
 node browser\capture.mjs latest   # screenshots of every view at six screen sizes
 ```
 
@@ -85,6 +86,9 @@ Microsoft Edge. They write only into `..\.verification\`.
 | `src/components/AboutPage.jsx` + `src/about.css` | Problem, objectives, process, future work, model details and the data source. |
 | `src/components/ArchitectureDiagram.jsx` + `src/architecture.js` | The interactive diagram of how the system's parts connect. |
 | `src/components/CopyCommand.jsx` | A command with a copy button (kept for guides; not used by a view yet). |
+| **Motion** | |
+| `src/motion.js` | Whether the computer asks for reduced motion, and `animate`, the one frame loop used by the count-ups and the 3-D turns. It counts time from the first frame and limits how far one slow frame can jump, so a busy moment never shows a wrong number or skips the movement. |
+| `src/components/CountUp.jsx`, `src/components/BusyBar.jsx` | Totals that count up to their exact value; the moving bar shown while Python works. |
 | **Styles** | |
 | `src/styles.css`, `src/dashboard.css` | Base styles, then the dashboard theme and layout that override them. |
 
