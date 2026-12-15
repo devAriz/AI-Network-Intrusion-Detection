@@ -1,0 +1,110 @@
+"""Exercise submission packaging with a tiny, disposable project."""
+
+import hashlib
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+import package_submission as package
+
+
+class PackagingTests(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.root = Path(folder).resolve()
+        self.output = self.root / "submission" / "first.zip"
+        self.source = self.root / "README.md"
+        self.source.write_bytes(b"Classroom example\n")
+        self.example = self.root / "data" / "example.csv"
+        self.example.parent.mkdir()
+        self.example.write_bytes(b"a,b\r\n1,2\r\n")
+        self.enterContext(patch.multiple(
+            package,
+            ROOT=self.root,
+            SOURCE_FILES={"": "README.md"},
+            REFERENCE_TEXT={"data/example.csv": hashlib.sha256(b"a,b\n1,2\n").hexdigest()},
+            REFERENCE_BYTES={},
+        ))
+
+    def test_reproducible_zip_includes_only_named_files_and_exact_byte_hashes(self):
+        for name in (".env", "data/upload.csv", ".streamlit/secrets.toml", "other.py"):
+            path = self.root / name
+            path.parent.mkdir(exist_ok=True)
+            path.write_bytes(b"private")
+        package.build_archive(self.output)
+        self.assertEqual(package.verify_archive(self.output), 2)
+        second = self.root / "second.zip"
+        package.build_archive(second)
+        package.build_archive(self.output)
+        self.assertEqual(self.output.read_bytes(), second.read_bytes())
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertEqual(archive.namelist(), [
+                "NIDS/README.md", "NIDS/data/example.csv", "NIDS/SHA256SUMS.txt",
+            ])
+            self.assertIsNone(archive.testzip())
+            expected = (
+                f"{hashlib.sha256(self.source.read_bytes()).hexdigest()}  README.md\n"
+                f"{hashlib.sha256(self.example.read_bytes()).hexdigest()}  data/example.csv\n"
+            )
+            self.assertEqual(archive.read("NIDS/SHA256SUMS.txt").decode(), expected)
+
+    def test_unrelated_output_is_preserved(self):
+        self.output.parent.mkdir()
+        self.output.write_bytes(b"another submission")
+        with self.assertRaisesRegex(ValueError, "new --output"):
+            package.build_archive(self.output)
+        self.assertEqual(self.output.read_bytes(), b"another submission")
+
+    def test_missing_or_changed_input_never_produces_an_archive(self):
+        with patch.object(package, "REFERENCE_BYTES", {"model.joblib": hashlib.sha256(b"x").hexdigest()}):
+            (self.root / "model.joblib").write_bytes(b"wrong model")
+            with self.assertRaisesRegex(ValueError, "Changed reference file: model.joblib"):
+                package.build_archive(self.output)
+            self.assertFalse(self.output.exists())
+        self.example.write_bytes(b"private replacement")
+        with self.assertRaisesRegex(ValueError, "Changed reference"):
+            package.build_archive(self.output)
+        self.assertFalse(self.output.exists())
+        self.example.unlink()
+        with self.assertRaisesRegex(ValueError, "missing or redirected"):
+            package.build_archive(self.output)
+        self.assertFalse(self.output.exists())
+
+    def test_unsafe_or_duplicate_paths_are_rejected(self):
+        for name in ("../outside", "C:/outside", "/outside", "readme.md", "sha256sums.txt"):
+            with self.subTest(name=name), patch.object(
+                    package, "SOURCE_FILES", {"": f"README.md {name}"}):
+                with self.assertRaisesRegex(ValueError, "Duplicate or unsafe"):
+                    package.build_archive(self.output)
+                self.assertFalse(self.output.exists())
+
+    def test_verification_rejects_additional_entries_and_links(self):
+        package.build_archive(self.output)
+        with zipfile.ZipFile(self.output, "a") as archive:
+            archive.writestr("NIDS/secret.txt", b"extra")
+        with self.assertRaisesRegex(ValueError, "Unexpected"):
+            package.verify_archive(self.output)
+        with zipfile.ZipFile(self.output, "w") as archive:
+            link = zipfile.ZipInfo("NIDS/README.md")
+            link.create_system = 3
+            link.external_attr = 0o120777 << 16
+            archive.writestr(link, b"outside")
+            archive.writestr("NIDS/data/example.csv", self.example.read_bytes())
+            archive.writestr("NIDS/SHA256SUMS.txt", b"")
+        with self.assertRaisesRegex(ValueError, "Unsafe archive entry"):
+            package.verify_archive(self.output)
+
+    def test_verification_checks_bytes_and_manifest(self):
+        package.build_archive(self.output)
+        with zipfile.ZipFile(self.output) as archive:
+            entries = {name: archive.read(name) for name in archive.namelist()}
+        for name in ("NIDS/README.md", "NIDS/SHA256SUMS.txt"):
+            with self.subTest(name=name):
+                with zipfile.ZipFile(self.output, "w") as archive:
+                    for key, data in entries.items():
+                        # Keep size and CRC valid so verification must compare the contents.
+                        archive.writestr(key, b"!" * len(data) if key == name else data)
+                with self.assertRaisesRegex(ValueError, "differs from|Incorrect"):
+                    package.verify_archive(self.output)

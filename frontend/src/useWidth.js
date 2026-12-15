@@ -1,15 +1,23 @@
 import { useLayoutEffect, useState } from "react";
 
-// The width of an element in pixels, kept up to date when the window or layout changes,
-// so a chart can draw itself at exactly the size it has.
-export default function useWidth(ref) {
-  const [width, setWidth] = useState(0);
+// CSS sizes the drawing area. Keep projection and pointer coordinates in the
+// same pixels as the rendered chart, including after a projector resize.
+export function useElementSize(ref) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) return undefined;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
+    const observer = new ResizeObserver(([{ contentRect }]) => {
+      const width = Math.floor(contentRect.width);
+      const height = Math.floor(contentRect.height);
+      setSize((old) => old.width === width && old.height === height ? old : { width, height });
+    });
     observer.observe(element);
     return () => observer.disconnect();
   }, [ref]);
-  return width;
+  return size;
+}
+
+export default function useWidth(ref) {
+  return useElementSize(ref).width;
 }

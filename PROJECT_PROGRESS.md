@@ -1,4 +1,93 @@
-# Project progress • 15 December 2026
+# Project progress
+
+## Current handoff • 16 December 2026, Pakistan time
+
+**Stopped at the user's request for transfer to Claude Opus 5.5.** This is a reviewed
+development checkpoint. Release work is still open. The active instructions and next
+commands are in [OPUS_HANDOFF.md](OPUS_HANDOFF.md). Everything under **Historical
+records** below describes older runs. Superseded instructions to start a particular
+milestone, wait, run old automation or change reviewer models do not apply.
+
+### Current task and recovery
+
+- [x] Read the previous progress and handoff, inspected local changes and reconciled
+  five intervening milestones with the original goal. The incoming Git tree was clean.
+  Local `main` and GitHub `origin/main` were both at `3d82814ecc59cd181f4f181012d37bb96b307b06`.
+  Rechecked GitHub HEAD before this checkpoint. Use `git log -1 --oneline` and
+  `git ls-remote --symref origin HEAD` to compare the handoff commit and GitHub.
+- [x] Preserved the trusted bundles, evaluations, raw/prepared files, tests, Streamlit
+  baseline, existing presentation and local backups. The original recovery commit is
+  `5386bcb`. The previous handoff is available via `git show 3d82814:OPUS_HANDOFF.md`.
+- [x] Finished the in-progress layout, test, guide and packaging checks. Stopped the
+  test launcher with Ctrl+C and confirmed that port 8765 no longer answered.
+  No agent is continuing development or preparing a release.
+- [ ] After a user-authorized restart, begin with the timing-sensitive motion test
+  described below. Do not restart the old unfinished statistics task. It shipped in `59aa545`.
+
+### What works now
+
+- [x] Python validation, preprocessing, four saved classifiers, training-only grouped
+  validation, shared command-line and loopback inference, Streamlit, and independent
+  verification. Original reproducibility evidence and full metric table are below.
+- [x] All six React views are implemented. Overview has an interactive 3-D SVG and flat
+  alternative. Analyze CSV, Alerts and Attack Statistics share valid results. Performance
+  compares classifiers and baseline. About includes an interactive architecture diagram.
+- [x] Windows launcher, responsive navigation, animation and reduced-motion paths,
+  accessibility checks, CSV templates, row inspection, export and model comparison.
+- [x] This checkpoint improves the first screen on laptops and phones, chart contrast,
+  keyboard guidance and the server-restart message. The two captured passes are
+  `.verification/screens/astra1` and `astra2`. At 1280 × 720 the complete default cube
+  and its axes now fit. On a 390 × 844 phone the heading fits on one line and the plot
+  begins on screen. The 400-row sample still wraps the Normal denominator on that phone.
+- [x] Added six browser journeys, six packaging tests, an allowlisted ZIP builder with
+  per-file checksums, Git line-ending protection for the evaluation hashes, a document
+  index and revised installation, demo, presentation and viva guides.
+- [x] The eight university documents and 14-slide editable PowerPoint exist. This
+  checkpoint retains the original deck unchanged. Final consistency review is pending.
+
+### Verification since resuming from 3d82814
+
+| Scope | Observed evidence |
+|---|---|
+| Incoming backend | 32 Python tests in 73.236 s, OK. Stage 3 passed 22/22, Stage 6 passed 27/27, Overview passed 38/38. Each saved classifier reproduced all 25,195 held-out labels. |
+| Incoming browser build | Production build passed, Node 33/33, Playwright 48 passed in 4.9 min including 28 axe states, 14 motion checks passed. These preceded the latest layout adjustments. |
+| Revised build | Vite production build passed with 2,130 modules. Node 33/33. Edge Overview and page specs passed 9/9 in 17.9 s. |
+| New interaction spec | 6/6 passed separately in Edge in 1.1 min, including phone touch emulation, drag/drop, chooser, filtered CLI parity, pending results, reload, attack labels, matrices and export. The 48+6 tests have **not** run together on the checkpoint. |
+| Motion | Second pass had 13 passes and one failure. First sample was already 4. An unchanged standalone rerun sampled 0 and passed 14/14. The final count was correct both times. The intermittent check remains open. |
+| Layout | Both captures reported no page overflow or console errors for 8 states × 6 sizes. The second contains 96 viewport and full-page PNGs. Selected images were inspected visually. No claim of manual inspection of every image. |
+| Docs | 66 consecutively numbered questions under 13 topics. 44 local file links resolved and 10 PowerShell examples parsed across documentation Markdown files. This did not execute the setup instructions. PowerPoint rendered all 14 existing slides read-only. |
+| Package | 6 packaging tests OK, separate from the original 32. Dry run verified 129 project files plus `NIDS/SHA256SUMS.txt`. An earlier scratch archive extracted and rebuilt byte-identically. A clean dependency install and application run from the extraction are pending. |
+
+Current evidence is local and ignored by Git. See `.verification/astra/`, especially
+`unittest.log`, `stage3.log`, `stage6.log`, `overview.log`, `browser.log`, `logic2.log`,
+`ui2.log`, `capture1.log`, `capture2.log`, `motion.log`, `motion2.log` and
+`motion-handoff.log`. No scratch ZIP is a final deliverable.
+
+### Known defects, remaining tasks and blockers
+
+- [ ] Make the motion check observe the full animation rather than a single early sample.
+  Keep exact final totals, intermediate movement and reduced-motion assertions.
+- [ ] Check narrow sample counts and dense 3-D labels, complete manual visual and
+  keyboard review, and rerun all Python, Node, browser, accessibility and motion checks
+  against the same candidate. Document findings and repairs.
+- [ ] Reconcile outdated claims in the project report, architecture document, slide deck,
+  root README and final test report. See the exact discrepancies in the handoff.
+- [ ] Verify the fresh setup, produce the clean submission ZIP, extract it separately,
+  install dependencies from scratch and test inference and browser journeys there.
+- [ ] Complete the four independent Phase 10 reviews required by `AGENTS.md`, repair
+  findings and request appropriate re-reviews. Record verdicts and limitations.
+- [ ] Rebuild and verify final delivery materials, push verified milestones and give
+  the user the complete project summary, launch instructions and first viva exercise.
+- **Blockers** — No external engineering blocker was established. Development stopped
+  by explicit user direction. Python 3.12 works here. The older blocked environment
+  is preserved. A clone omits local data and test evidence by design.
+
+---
+
+## Historical records
+
+The entries below are preserved for evidence, including old task lists, original
+failures and superseded handoff directions. Use the checklist above for current status.
 
 ## Handoff after the Claude Opus 5.5 session (15 December 2026, usage limit reached)
 

@@ -11,6 +11,27 @@
   gap: 6px;
 }
 
+.field-mode button[aria-pressed="true"] svg { color: inherit; }
+
+/* The cube responds to both the width and height of a classroom display.
+   Give it an explicit box so the observer never measures the SVG it draws. */
+.cube .field-box {
+  height: clamp(350px, calc(100svh - 356px), 460px);
+}
+
+@media (max-width: 900px) {
+  .cube .field-box { height: clamp(315px, 62vw, 450px); }
+}
+
+.cube-key-help {
+  margin-top: 6px;
+  color: var(--paper-3);
+}
+
+.cube .field-box:not(:focus-within) ~ .field-caption .cube-key-help {
+  display: none;
+}
+
 .cube-stage {
   overflow: hidden;
   border-radius: 12px;
@@ -29,11 +50,14 @@
 }
 
 .cube-wall {
-  fill: rgba(120, 183, 255, 0.035);
-  stroke: rgba(180, 209, 250, 0.22);
+  fill: rgba(120, 183, 255, 0.045);
+  stroke: rgba(158, 204, 255, 0.34);
   stroke-width: 1;
   stroke-linejoin: round;
 }
+
+.cube-wall:nth-child(2) { fill: rgba(44, 111, 176, 0.12); }
+.cube-wall:nth-child(3) { fill: rgba(71, 154, 203, 0.065); }
 
 .cube-zero {
   fill: rgba(194, 201, 212, 0.05);
@@ -41,7 +65,7 @@
 
 .cube-grid {
   fill: none;
-  stroke: rgba(180, 209, 250, 0.13);
+  stroke: rgba(180, 209, 250, 0.19);
   stroke-width: 1;
 }
 
@@ -90,6 +114,10 @@
 .cube .mark .shape {
   vector-effect: non-scaling-stroke;
 }
+
+.cube .is-small .mark.is-normal .shape-normal { fill: #538fd94d; }
+.cube .is-small .mark.is-suspicious .shape-suspicious { stroke: #ffc867; }
+.cube .selection .halo { filter: drop-shadow(0 0 5px #79e4cf70); }
 
 .cube .mark-id {
   paint-order: stroke;
