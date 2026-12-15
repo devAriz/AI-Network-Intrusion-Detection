@@ -53,7 +53,10 @@ export default function App() {
   return (
     <div className="page">
       <Masthead current={view.id} flags={analyze.current ? analyze.result.counts.Suspicious : null} />
-      <main id="main" tabIndex={-1} aria-label={view.title}>{page}</main>
+      <main id="main" tabIndex={-1} aria-label={view.title}>
+        {/* Keyed by view, so each page change plays a short fade-in (none with reduced motion). */}
+        <div key={view.id} className="view-enter">{page}</div>
+      </main>
       <footer className="foot"><span>AI-Based Network Intrusion Detection System</span>
         <span>Recorded traffic only · Educational use</span></footer>
     </div>
