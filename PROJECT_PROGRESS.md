@@ -1,49 +1,60 @@
-# Project progress
+# Project progress • 15 December 2026
 
-## Resume checkpoint after interruption
+## Current task and handoff
 
-Continue the original completion goal from the current working files. The initial
-audit below predates several edits. Preserve the current work before resuming.
-The before-takeover ZIP is historical and predates these changes.
+**Development stopped at the user's request.** The final unit was restoring the React build and checking the six routes. This is a recovery checkpoint for Claude Opus 5.5, not a submission-ready release. Read [OPUS_HANDOFF.md](OPUS_HANDOFF.md) for the exact next task, commands, file inventory and remaining acceptance criteria. No other assistant was launched for the handoff.
 
-- Production build reproduced an unresolved import of dashboard.css in frontend/src/main.jsx.
-  App.jsx also imports missing PerformancePage.jsx and AboutPage.jsx. Complete the interrupted
-  implementation, check remaining imports, rebuild and test all six pages in the browser.
-- Check the existing .venv312 environment and rerun the Python verifiers before relying on
-  old failure logs. Compare held-out recall with validation and explain missed cases in the viva.
-- Follow the four-agent Phase 10 instructions in AGENTS.md at final review.
-- Git initialized on main. The user supplied https://github.com/devAriz/AI-Network-Intrusion-Detection
-  as origin. Verify GitHub access and remote history before pushing. Never force-push.
+- [x] Inspected the source, historical instructions, datasets, installed packages, saved metadata and application behavior. Preserved the pre-edit snapshot and the interrupted Git checkpoint.
+- [x] Verified that the local and GitHub `main` both started at `5386bcbea4dcc61dc6447c1774329b807dabc98f`. The handoff commit is the next checkpoint. Use `git log -1 --oneline` for its ID.
+- [x] Loaded the four original models using the pinned packages in `.venv312`. Left `.venv` and Windows policies alone.
+- [x] Checked data preparation, saved models, repeat training, grouped validation, prediction parity, CSV errors, API and Streamlit. Compared all original files in `data/` and `artifacts/` against the pre-edit ZIP. All matched byte for byte.
+- [x] Restored the missing dashboard stylesheet and two React pages, built production assets, launched the local Python server, inspected two Overview screenshots and passed the six-route Edge smoke test. Stopped the test server after the run.
+- [x] Saved the suggested group roles. Preserved the unfinished traffic helpers separately.
+- [ ] Next development unit after explicit transfer — connect dataset statistics to the active analysis, test source changes and keep historical labels separate.
+- [ ] Complete the Alerts table and inspector, CSV templates and preview, dimensional visualization, remaining learning content and responsive design.
+- [ ] Complete browser journeys, accessibility checks and two full visual passes across the six specified sizes.
+- [ ] Finish launch/setup, project report, viva, demo, slides, test report, clean submission ZIP, extracted-package checks and independent Phase 10 review.
 
-## Current task
+## Observed acceptance results
 
-- [x] Audit the local code, data, saved evaluations, Python environment and React routes.
-- [x] Preserve the previous state. The project has no Git history. The 101 files in
-  `.checkpoints/before-takeover.zip` matched their sources byte for byte on 15 December 2026.
-  SHA-256 `3dfa8d836f18b0e4d02ac7686ba8343a59010793d34374521207848b1c9e9a83`.
-  Extract to a **separate** folder to recover files. Installed environments and node_modules are excluded.
-- [ ] Restore reliable model loading on Windows without changing application control policies.
-- [ ] Strengthen preparation, evaluation checks, CSV handling, API and Streamlit.
-- [ ] Complete and visually test all React views, mobile layouts, keyboard flow and downloads.
-- [ ] Reproduce training in scratch directories and document limitations and new validation evidence.
-- [ ] Complete beginner setup, demo and viva notes. Run independent review and final regressions.
+These are from actual runs in this working folder. The ignored `.verification/` folder holds local evidence, including `unittest.log`, `stage3.log`, `stage6.log`, `overview.log`, `retrain.log`, `verify-repeat.log`, `sensitivity.log` and `smoke.log`. GitHub clones do not contain this folder.
 
-## Verification evidence and known defects
+| Check | Observed result |
+|---|---|
+| Practice and padded CSV | Both 7 rows, exit 0. Preview bytes sent 320, 850, 60. Missing column named bytes_received and exited 1 as intended. |
+| Raw conversion | 125,973 considered, 0 excluded, 67,343 Normal, 58,630 Suspicious. Both regenerated CSVs matched the project copies by SHA-256. |
+| Seed 42 tree | 100,778 training, 25,195 held out. Two fresh prediction CSVs and the saved original had identical hashes. |
+| Python dependency and regression checks | `No broken requirements found.` • `Ran 31 tests in 399.446s` • `OK`. Covers preparation/rollback, CLI, local HTTP and Streamlit AppTest. |
+| Saved verifiers | Stage 3 `22 of 22 checks passed.` • Stage 6 `27 of 27 checks passed.` • Overview `38 of 38 checks passed.` The 35 original Overview checks were retained. |
+| Full comparison rerun | Training exit 0 in 540 seconds. Fresh Stage 6 `27 of 27 checks passed.` All four CLI models reproduced all 25,195 saved predictions. The original and new Stage 6 prediction files matched by SHA-256. |
+| Seven-row demo | Three-feature tree flagged rows 2, 4, 6, 7. Forest flagged 2, 6, 7. The two extended models correctly refused this three-feature file. All four models flagged 4, 3, 4, 4 respectively on the nine-feature demo. |
+| 400-row sample | Tree 3, forest 3, tree 9, forest 9 flagged 17, 17, 23, 25 respectively. API prediction downloads matched CLI bytes for all four. Alert-only rows also matched. End-to-end browser download parity remains pending. |
+| Frontend | 10 Node tests passed, 0 failed. Vite 8.3.8 built 2,113 modules. Edge smoke test `1 passed (7.4s)` at 1440×940 with reduced motion. It checked six routes, model and baseline controls, About inputs, Back, reload and console errors. |
+| Visual inspection | Overview only at 1366×768 and 390×844. See local `before-1366.png` and `before-390.png` in `.verification/`. The mobile first screen leaves the chart below the fold and truncates the long selected model name. |
 
-- The installed Python 3.15.1 environment passed `pip check`. First Stage 3 run passed
-  its first 13 checks before Windows blocked scikit-learn's compiled _criterion module.
-  Stage 6 stopped during import. The first Overview run reported 24 of 35 checks passed.
-  The application control error recurred outside the sandbox. Original logs are in `.verification`.
-- Read-only inspection found the 125,973 raw and prepared rows agree, the 25,195 held-out
-  row IDs reproduce with seed 42, and the saved metrics agree with the prediction CSV.
-  The largest shared input pattern has 48,632 rows. The training and held-out sets
-  contain 57,098 and 1,532 Suspicious records. The difference limits generalization.
-- Initial React routes for performance and model information are placeholders. The Analyze
-  inspector can show a filtered-out row. Some model and example failures interrupt the app.
-  The existing CSV preparation scripts can truncate an output before validation finishes.
+### Verified ML figures
 
-## Next actions and blockers
+The positive label is Suspicious. TN and TP mean correctly predicted Normal and Suspicious. FP counts false alarms. FN counts missed attacks. Validation F1 is the equally weighted mean of five training folds. Other metrics below come from the held-out set.
 
-Resolve the native imports in an isolated environment. Continue independent UI and data
-work while investigating. Retain the original selection rule, saved models and datasets.
-Run new tests and record only observed outcomes here. Never run the old build runner.
+| Method | Validation F1 | Accuracy | Precision | Recall | F1 | TN | FP | FN | TP |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Training majority | 0.2768 | 0.0608 | 0.0608 | 1.0000 | 0.1146 | 0 | 23,663 | 0 | 1,532 |
+| Tree 3 | 0.5211 | 0.9603 | 0.8302 | 0.4373 | 0.5729 | 23,526 | 137 | 862 | 670 |
+| Forest 3 | 0.7027 | 0.9620 | 0.8747 | 0.4373 | 0.5831 | 23,567 | 96 | 862 | 670 |
+| Tree 9 | 0.8663 | 0.9441 | 0.5512 | 0.4354 | 0.4865 | 23,120 | 543 | 865 | 667 |
+| Forest 9 | 0.9210 | 0.9411 | 0.5167 | 0.4732 | 0.4940 | 22,985 | 678 | 807 | 725 |
+
+There were 42,355 distinct duration/sent/received triples. Training had 43,680 Normal and 57,098 Suspicious rows. Testing had 23,663 Normal and 1,532 Suspicious rows. The tree got 96.03% correct because most test rows were Normal. It missed 862 of 1,532 attacks. No triple crossed the split. The all-zero triple accounts for 48,632 training rows. Four attack names appear only in training. Of the original tree's held-out cases it caught 450/451 portsweep and 0/245 nmap.
+
+Forest 9 won validation. Its recall fell from 0.8801 on validation to 0.4732 on test. Folds had 11,471 / 11,471 / 11,471 / 54,895 / 11,470 rows with 34.91% / 29.55% / 20.36% / 85.51% / 3.74% Suspicious. The training-only sensitivity run compared two depth-16 forests. Minimum leaf size 1 gave mean F1 0.92100 and pooled F1 0.73676. Size 10 gave 0.92072 and 0.91316. Pooling counts each validation prediction once. Large groups can reverse the ranking. We kept the original selection and artifacts. The historical README records that an earlier single-split run had already printed held-out scores. Do not claim the test set has never been seen or tune against it.
+
+## Known issues and blockers
+
+- Windows Application Control blocked native imports in the original Python 3.15.1 environment. Initial Stage 3 stopped after 13 checks, Stage 6 stopped on import and Overview reported 24/35. The separate Python 3.12.14 environment resolved this for all completed checks. First imports and training can take minutes.
+- The first interrupted React build lacked three files. This is resolved. The old README, frontend README, package description, unused placeholder component and historical workflow files still need reconciliation.
+- A clean Git clone omits raw data, prepared data, held-out prediction CSVs, installed dependencies and compiled assets. Reproduction instructions are in the handoff. The in-progress traffic helpers have only a syntax check. The group document links to future report and viva files.
+- There is no outstanding technical blocker to the next development unit. Work is paused by user direction. No release ZIP, final accessibility verdict or four-reviewer sign-off exists.
+
+## Recovery
+
+Before Git initialization, `.checkpoints/before-takeover.zip` captured 101 files and verified the originals byte for byte. Its SHA-256 is `3dfa8d836f18b0e4d02ac7686ba8343a59010793d34374521207848b1c9e9a83`. An additional local `.checkpoints/resume-01a27951.zip` and Git commit `5386bcb` preserve the interrupted state. Extract backups to another folder only. Never replace the current project with an older snapshot.
