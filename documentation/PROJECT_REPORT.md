@@ -1,0 +1,319 @@
+# AI-Based Network Intrusion Detection System — Project Report
+
+*First-semester group project · December 2026*
+
+> Every number in this report comes from a saved project file or from a recorded run (see
+> [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)). Group members and their individual
+> contributions are recorded separately by the group (see
+> [GROUP_RESPONSIBILITIES.md](GROUP_RESPONSIBILITIES.md)); this report does not name them.
+
+## Abstract
+
+Network intrusion detection means watching records of network connections and raising an
+alert when one looks like an attack. We built a small, fully local system that reads
+connection records from a CSV file and labels each one **Normal** or **Suspicious** with a
+machine-learning model trained on the public NSL-KDD dataset (125,973 labelled records of
+simulated 1998 traffic). We compared a majority-class baseline, decision trees and random
+forests, using three inputs (duration, bytes sent, bytes received) or nine basic connection
+fields. To avoid an over-optimistic test, records with identical inputs were never split
+between training and testing. On the resulting held-out set of 25,195 records, the original
+three-input decision tree reached 96.0% accuracy but caught only 670 of 1,532 attacks
+(recall 0.44, precision 0.83, F1 0.57). The best held-out F1 was 0.58 (three-input random
+forest). The high accuracy mostly reflects the fact that 94% of held-out records are
+normal. The system includes a command-line tool, a local Python server and a six-view React
+dashboard with a 3-D view of the records, alerts, attack statistics and model explanations.
+It is a teaching tool, not a production security product.
+
+## 1. Introduction
+
+Every connection between two computers leaves a trace: how long it lasted, how much data
+went each way, which protocol and service it used. Attacks often leave unusual traces, for
+example thousands of tiny connections to different ports (a *port sweep*). An *intrusion
+detection system* (IDS) studies such traces and alerts a person when something looks wrong.
+
+Classic IDS tools use hand-written rules ("alert if more than 100 ports are tried in a
+minute"). *Machine learning* (ML) instead learns patterns from examples that are already
+labelled as normal or attack. Our project asks a simple question: **how far can a small,
+explainable ML model get with only a few basic facts about each connection, and how should
+its results be presented honestly to a person?**
+
+We built the project in stages, checking each stage before moving on: CSV checking, data
+preparation, training and evaluation, prediction on new files, a first dashboard, a model
+comparison, and finally a React dashboard with a local prediction API.
+
+## 2. Problem statement
+
+Given a CSV file in which each row describes one network connection, label each row as
+**Normal** or **Suspicious**, and help a reader understand:
+
+- which rows were flagged and what their values were;
+- how much the label can be trusted, based on a fair test on records the model never saw;
+- which kinds of attack the model tends to catch or miss.
+
+The system must run on an ordinary Windows laptop without internet access, must not store
+the files it is given and must never claim more than the model actually knows (for example,
+it must not invent attack names or severity for a user's rows).
+
+## 3. Objectives
+
+1. **Check the data first:** refuse files with missing columns or invalid values, and name
+   the row and column at fault.
+2. **Use a documented public dataset** (NSL-KDD) and record its source, terms and checksum.
+3. **Train an explainable model** (a decision tree) and compare it fairly with a baseline and
+   a stronger model (a random forest).
+4. **Evaluate honestly:** keep identical records together during the split, choose settings
+   without the test set, and report recall and false alarms, not only accuracy.
+5. **Label new files** from the command line and from a local dashboard, with identical
+   results.
+6. **Explain the results** visually: where the records sit, what was flagged, what each model
+   relies on and where it fails.
+
+These six objectives are also listed on the dashboard's **About the Model** page.
+
+## 4. Scope
+
+**In scope:** offline analysis of CSV files; four trained models plus a baseline; a
+command-line tool; a local web dashboard on `127.0.0.1`; teaching material.
+
+**Out of scope (by design):** capturing live traffic, scanning networks, blocking
+connections, attack simulation, cloud hosting, user accounts, and any claim about the type,
+severity or origin of attacks in a user's own file. The models were trained on 1998
+simulated traffic and are not meant to protect a real network.
+
+## 5. Technologies
+
+| Area | Technology (version used) | Why |
+|------|---------------------------|-----|
+| Language | Python 3.12.14 | Readable; the standard for teaching ML |
+| ML | scikit-learn 1.9.1 (with NumPy 2.5.5, joblib 1.6.0) | Well-documented trees and forests; saves models with joblib |
+| Data handling | pandas 3.1.1 | Tables for training and comparison |
+| First dashboard | Streamlit 1.67.0, altair 6.3.0 | A working dashboard in pure Python (Stages 5–6, still available) |
+| Local server | Python standard library (`http.server`) | No extra dependencies; easy to audit |
+| Web page | React 19.3.1, Vite 8.3.8, lucide-react 1.72.0 | Component-based interface; fast production build |
+| Font | Atkinson Hyperlegible Next (bundled locally) | Designed for readability; works offline |
+| Testing | `unittest`, Node's test runner, Playwright 1.66.0 with Microsoft Edge, axe-core 4.14.1 | Python, page logic, full browser journeys and accessibility |
+| Tools | Node.js 26.12.1, npm 12.2.1, Git, Windows PowerShell | |
+
+## 6. Dataset
+
+**NSL-KDD** (Canadian Institute for Cybersecurity) is a cleaned-up version of the KDD Cup
+1999 data, created by Tavallaee et al. (2009) to remove duplicate records that made earlier
+results look too good. We use the full training file `KDDTrain+.txt`:
+
+- 125,973 records, 43 fields per record, no header row;
+- 67,343 normal records and 58,630 attack records of 22 attack types;
+- SHA-256 `1B86D2F957B33082081BBA410FE129B475EFEBCC13C9014C3F447C8271AADF95`.
+
+The licence allows redistribution and mirrors but requires citing NSL-KDD and the paper
+(see References). The data is **simulated military network traffic from 1998**; modern
+traffic looks different.
+
+**Fields used.** Three in the original model: `duration_seconds`, `bytes_sent` (source
+bytes) and `bytes_received` (destination bytes). The nine-input models add the six other
+"basic features of an individual connection": `protocol_type`, `service`, `flag`, `land`,
+`wrong_fragment` and `urgent`. Labels: `normal` becomes **Normal**; every attack type
+becomes **Suspicious**.
+
+**Preparation** (`prepare_data.py`, `prepare_extended.py`) checks every field, counts any
+excluded record by reason (none were excluded: 125,973 considered, 0 excluded), and writes
+the files in a way that restores the previous version if anything fails.
+
+## 7. Methodology
+
+### 7.1 A split that does not leak
+
+Many records share exactly the same three input values. One triple, (0 s, 0 bytes, 0 bytes),
+alone covers 48,632 records (45,449 attacks and 3,183 normal). There are 42,355 distinct
+triples. If copies of a triple were on both sides of the split, the model could "recognise"
+test records it had effectively seen. So the split keeps every copy of a triple together:
+sort the distinct triples, shuffle them with seed 42, and move whole groups to the held-out
+set until it holds at least 20% of records.
+
+| Part | Records | Normal | Suspicious |
+|------|--------:|-------:|-----------:|
+| Training | 100,778 | 43,680 | 57,098 (56.7%) |
+| Held-out (test) | 25,195 | 23,663 | 1,532 (6.1%) |
+
+The large attack groups happened to fall into training, so the held-out set is mostly
+normal. Four attack types (neptune, smurf, teardrop and land) are not in it at all. This
+makes the test difficult and honest, but it is one particular split of one file, and the
+test records come from `KDDTrain+`, not from the separate `KDDTest+` file.
+
+### 7.2 Models
+
+- **Baseline:** always predicts the most common training label (Suspicious). Any useful model
+  must beat it.
+- **Decision tree:** a flowchart of yes/no questions. The default tree's first question is
+  "is bytes sent at most 28.5?"; it has 51 leaves (final answers) and 6 levels. Settings:
+  `max_depth` 6, `min_samples_leaf` 20 (small enough to read, and no leaf decided by a
+  handful of records).
+- **Random forest:** 100 trees, each trained on a random sample of the records and inputs;
+  they vote. Six settings were tried (`max_depth` 8, 16 or unlimited; `min_samples_leaf` 1 or
+  10).
+
+Each tree and forest was trained with 3 inputs and with all 9 (text fields become 0/1
+columns, called *one-hot encoding*).
+
+### 7.3 Choosing without the test set
+
+Settings were chosen by **grouped 5-fold cross-validation** inside the training records: the
+training part is cut into 5 parts (copies of a triple stay in one part), each setting is
+trained on 4 parts and scored on the 5th, five times, and the F1 scores are averaged. Only
+then was each family's winner retrained on all training records and scored on the held-out
+set. *Honesty note:* an earlier version used a single validation split whose scores jumped
+between almost identical settings; that run also printed held-out scores. We moved to five
+folds because validation was unstable, not because of the held-out results, and both methods
+picked the same family. We therefore claim that nothing was tuned on the held-out set, not
+that it was never seen.
+
+### 7.4 Measures
+
+With Suspicious as the "positive" class: **precision** is the share of alerts that were real
+attacks; **recall** is the share of attacks that raised an alert; **F1** is their harmonic
+mean; **accuracy** is the share of all records labelled correctly. Because 94% of held-out
+records are normal, a model that never alerts would already be 93.9% accurate, so accuracy
+alone is misleading. We report all four, plus the confusion matrix (TN, FP, FN, TP).
+
+## 8. Implementation
+
+```
+CSV file -> React page -> POST /api/predict?model=<id> -> serve_dashboard.py
+         -> predict_csv.py (checks + saved model) -> labels -> page and downloads
+```
+
+| Part | Files | Role |
+|------|-------|------|
+| CSV check | `check_csv.py` | Stage 1 checker: required columns, preview, row count |
+| Preparation | `prepare_data.py`, `prepare_extended.py`, `pipeline_files.py` | Dataset to clean CSVs, safe writes |
+| Training | `train_model.py`, `train_compare.py` | Grouped split, tree, baseline, comparison with cross-validation |
+| Verification | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | Recompute every saved number (22, 27 and 38 checks) |
+| Prediction | `predict_csv.py` | One shared code path for the CLI, Streamlit and the server; validates model bundles |
+| Catalogue | `model_catalog.py` | The only models and example files the server will use |
+| Server | `serve_dashboard.py` | Local API and page server with host/origin checks and limits |
+| Dashboard | `frontend/src/` | Six React views |
+| Launcher | `start_dashboard.cmd` | One-command start on Windows |
+
+**Dashboard views.**
+
+1. **Overview** — the records in a 3-D "prediction field" (bytes sent × bytes received ×
+   duration, on ten-times scales with a band for zero), a breakdown, a record inspector and
+   explorer, and the held-out scores. It can be turned with the mouse, keyboard or buttons,
+   and has a flat alternative.
+2. **Analyze CSV** — upload a file or pick an example, choose a model, see every row's label,
+   search and page through them, download the results (byte-for-byte the CLI's output), or
+   download a template for the chosen model.
+3. **Alerts** — only the Suspicious rows: cards, groups of identical inputs or a table with a
+   details panel, plus traffic filters that describe values ("nothing received"), never
+   causes.
+4. **Attack Statistics** — what was flagged in the current file and how the four models
+   compare on it; then, on the labelled held-out set, caught and missed attacks by type and
+   category.
+5. **Model Performance** — held-out scores of all models and the baseline, confusion
+   matrices, false alarms by service, and feature importance.
+6. **About the Model** — problem, objectives, an interactive architecture diagram, how a
+   prediction is made, future work and the data source.
+
+**Safety by design.** The server listens only on `127.0.0.1`, checks the `Host` and `Origin`
+headers, accepts only `text/csv` up to 20 MB and 100,000 lines within 60 seconds, runs at most
+two analyses at a time, keeps uploads in memory only and never logs file names. It loads only
+the four catalogued model files and never accepts a model upload.
+
+## 9. Results
+
+### 9.1 Held-out scores (25,195 records, 1,532 attacks)
+
+| Model | Validation F1 | Accuracy | Precision | Recall | F1 | False alarms (FP) | Missed (FN) | Caught (TP) |
+|-------|-----:|-----:|-----:|-----:|-----:|-----:|-----:|-----:|
+| Baseline (always Suspicious) | 0.277 | 0.061 | 0.061 | 1.000 | 0.115 | 23,663 | 0 | 1,532 |
+| Decision tree, 3 inputs (default) | 0.521 | 0.960 | 0.830 | 0.437 | 0.573 | 137 | 862 | 670 |
+| Random forest, 3 inputs | 0.703 | 0.962 | 0.875 | 0.437 | **0.583** | **96** | 862 | 670 |
+| Decision tree, 9 inputs | 0.866 | 0.944 | 0.551 | 0.435 | 0.487 | 543 | 865 | 667 |
+| Random forest, 9 inputs (validation winner) | **0.921** | 0.941 | 0.517 | **0.473** | 0.494 | 678 | 807 | 725 |
+
+### 9.2 What the numbers mean
+
+- **Accuracy hides the misses.** The default tree is 96.0% accurate yet misses 862 of 1,532
+  attacks (56%).
+- **The validation winner did not win the test.** The nine-input forest had the best
+  cross-validation F1 (0.921), but its recall fell from 0.880 in validation to 0.473 on the
+  held-out set, and its false alarms rose to 678. The training folds were very uneven (one
+  held 54,895 records, 85.5% Suspicious), so validation favoured patterns that did not carry
+  over. We kept the selection rule rather than switching to the test winner after the fact.
+- **More inputs did not help here.** The nine-input models raised more false alarms, many on
+  `ftp_data`, `eco_i` and `ecr_i` (ping) services.
+- **What the tree relies on.** Bytes sent carries 94.7% of the default tree's importance,
+  bytes received 5.0% and duration 0.4%.
+
+### 9.3 Attacks caught by the default tree (held-out set)
+
+| Category | Attacks | Caught | Examples |
+|----------|-------:|-------:|----------|
+| Probe | 781 | 508 | portsweep 450 of 451; nmap 0 of 245 |
+| R2L (remote to local) | 701 | 137 | warezclient 133 of 634; guess_passwd 0 of 50 |
+| DoS (denial of service) | 29 | 24 | back 24 of 26 |
+| U2R (user to root) | 21 | 1 | buffer_overflow 0 of 14 |
+
+Port sweeps have a very distinctive byte pattern; password guessing and privilege
+escalation look like ordinary small connections in these three fields, so the model cannot
+see them. Only the nine-input forest caught any nmap scans (39 of 245).
+
+### 9.4 Classroom demonstration
+
+On the seven-record `data/example_unlabeled.csv`, the default tree flags rows 2, 4, 6 and 7
+(4 of 7, 57.1%) and the three-input forest flags 2, 6 and 7. Rows 2 and 6 have identical
+inputs (0, 0, 0), so every model gives them the same label. On the 400-record held-out sample,
+the four models flag 17, 17, 23 and 25 records.
+
+### 9.5 Testing
+
+All checks pass: 32 Python tests, 22 + 27 + 38 verifier checks, 33 page-logic tests, 47
+browser tests (including 28 accessibility audits) and 14 motion checks. Details and outputs
+are in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md).
+
+## 10. Limitations
+
+- **Old, simulated data.** NSL-KDD describes 1998 military traffic. Attack styles, encryption
+  and traffic volumes are different today.
+- **Low recall.** The default model misses more than half of the held-out attacks; it is not
+  safe as a real defence.
+- **One split, one file.** The held-out set comes from `KDDTrain+` and has few attacks of some
+  types and none of four. Other splits or `KDDTest+` would give different numbers.
+- **Few inputs.** Three numbers cannot describe password guessing or privilege escalation.
+- **Offline only.** The system labels files after the fact; it does not watch live traffic.
+- **No explanation per prediction.** Feature importance describes a model overall, not why
+  one row was flagged.
+- **Labels are not causes.** A Suspicious label means "looks like the training attacks", not
+  "this is an attack of type X".
+
+## 11. Future work
+
+None of these is built.
+
+1. Evaluate on `KDDTest+` and on modern datasets such as CIC-IDS2017 (with their licences).
+2. Add time-window features (connections per host per second), which NSL-KDD also offers.
+3. Choose an alert threshold on validation data to trade false alarms for recall.
+4. Explain single predictions, for example by showing the tree's decision path.
+5. Read live flow summaries from a monitoring tool, with proper privacy safeguards.
+
+## 12. Conclusion
+
+We built a complete, local, tested pipeline from a public dataset to an interactive
+dashboard. The main lesson is about evaluation: a careful split shows that a 96%-accurate
+model still misses most attacks, and that the model chosen by validation can do worse on new
+data than a simpler one. Presenting recall, false alarms and missed attack types alongside
+accuracy, and refusing to claim what the model cannot know, matters as much as the model
+itself.
+
+## References
+
+1. M. Tavallaee, E. Bagheri, W. Lu and A. A. Ghorbani, "A Detailed Analysis of the KDD CUP 99
+   Data Set," in *Proc. IEEE Symposium on Computational Intelligence for Security and Defense
+   Applications (CISDA)*, 2009.
+2. Canadian Institute for Cybersecurity, "NSL-KDD dataset," University of New Brunswick.
+   https://www.unb.ca/cic/datasets/nsl.html
+3. KDD Cup 1999 task description and attack categories (`training_attack_types`), UCI KDD
+   Archive. http://kdd.ics.uci.edu/databases/kddcup99/task.html
+4. F. Pedregosa et al., "Scikit-learn: Machine Learning in Python," *Journal of Machine
+   Learning Research*, 12, pp. 2825–2830, 2011.
+5. L. Breiman, "Random Forests," *Machine Learning*, 45(1), pp. 5–32, 2001.
+6. W3C, *Web Content Accessibility Guidelines (WCAG) 2.2*, 2023.

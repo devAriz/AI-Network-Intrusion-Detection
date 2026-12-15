@@ -148,7 +148,7 @@ export default function PerformancePage({ selected, onSelect }) {
             ))}</tbody>
           </table>
         </div>
-        <p>The {shortName(winner).toLowerCase()} had the highest mean validation F1 ({score(winner.validation_f1)}). Its test F1 was {score(winner.heldout.f1)}. The test results did not determine the selection.</p>
+        <p><strong>{shortName(winner)}</strong> had the highest mean validation F1 ({score(winner.validation_f1)}), so it was selected. Its test F1 was {score(winner.heldout.f1)}. The test results did not affect the selection.</p>
       </section>
       <div className="compare-head detail-select">
         <label htmlFor="inspect-model">Inspect results</label>
