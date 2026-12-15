@@ -1,44 +1,51 @@
-# Demo script (3 minutes)
+# Three-minute dashboard demonstration
 
-A click-by-click live demonstration of the dashboard. Each step says what to **do**, what
-the audience should **see** (checked on the real dashboard) and what to **say**. Rehearse it
-at least twice with a timer.
+## Before the clock starts
 
-## Before you start (not timed)
+1. Complete the [Windows setup](INSTALLATION_GUIDE.md). From the project folder run
+   `.\start_dashboard.cmd`. Keep its PowerShell window open.
+2. Try the three-column classroom example once in **Analyze CSV** so the first Python
+   import finishes before the talk. Open [Overview](http://127.0.0.1:8765/#/overview)
+   and press **F5** for a fresh start. A refresh clears the current analysis.
+3. Have [example_invalid.csv](../data/example_invalid.csv) ready in the `data` folder.
+   Set browser zoom with **Ctrl+0**. Try **F11** on a projector. Rehearse twice.
 
-1. In PowerShell, in the project folder: `.\start_dashboard.cmd`. Wait for
-   `Dashboard and API running at http://127.0.0.1:8765/`. The browser opens by itself.
-2. Make the browser full screen (F11) and zoom to 100% (Ctrl+0). On a projector, 125%
-   (Ctrl and +) is easier to read.
-3. Have `data\example_invalid.csv` ready to drag in (it is in the project's `data` folder).
-4. If anything goes wrong during the demo, press **F5**: the page returns to its starting
-   state, and the files are untouched.
+## What to show and say
 
-## The script
+| Time | Action | What to look for | Suggested words |
+|---|---|---|---|
+| 0:00 | Start on **Overview** with **Classroom demo, 3 columns** and **Decision tree · 3 features**. | **4 of 7** Suspicious (57.1%). | “These are seven made-up connections. Each mark shows bytes sent across, bytes received up and duration in depth. Amber diamonds mean Suspicious. Blue circles mean Normal.” |
+| 0:25 | Drag the 3-D chart, choose **Reset view** and select **c07**. | Row 7 shows 0 seconds, 1,032 bytes sent and 0 received. | “This row sent 1,032 bytes and received none. The tree flagged it. We’d need more evidence to say what happened.” |
+| 0:45 | Choose **Random forest · 3 features** on Overview. | **3 of 7**. The note says row 4 (c04) is now Normal. | “The models disagree about row 4. We have no true label for this example, so we can’t say which one is right.” |
+| 1:05 | Click **Analyze your CSV**. Leave this page’s own model menu on **Decision tree · 3 features**. Use **Upload a CSV** to select `data\example_invalid.csv`. | The error names **data row 2**, **bytes_sent** and **-20**. No results appear. | “A byte count can’t be negative. Python stops the whole analysis and tells us where to look.” |
+| 1:25 | Choose **Try an example CSV → Classroom demo, 3 columns**. | **4 Suspicious**, **3 Normal**. | “Overview used saved answers. Here the local Python server checks the CSV and runs the same model as the command line. It keeps the upload in memory.” |
+| 1:40 | Open **Alerts**, then **Group by inputs**. | Four alerts. Rows 2 and 6 share a group. | “Both have zero seconds and zero bytes in either direction. Their IDs differ, but this tree reads only those three numbers.” |
+| 2:00 | Choose **Table**, **Nothing received**, then the details for row 7. | **3 of 4 alerts** match. Row 7 sent 1,032 bytes. | “The filter describes a measured value. It can’t tell us the cause.” |
+| 2:15 | Open **Attack Statistics**. Scroll to **Known attack types in labelled test data**. Use the three-feature tree. | **670 of 1,532** attacks caught. **portsweep 450 of 451**, **nmap 0 of 245**. | “Now we’ve switched to 25,195 test records where the true labels are known. The same tree caught almost every portsweep record and missed every nmap record in this test.” |
+| 2:35 | Open **Model Performance**. Point to the three-feature tree and the majority baseline. | Accuracy **96.0%**, recall **43.7%**. Baseline recall **100%**. | “Almost 94% of the test rows were normal. The tree was 96% accurate and still missed 862 attacks. The baseline caught every attack by flagging every row, including 23,663 false alarms.” |
+| 2:55 | Finish on the results table. | | “We need to look at both missed attacks and false alarms.” |
 
-| Time | Do | See | Say |
-|------|----|-----|-----|
-| 0:00 | Stay on **Overview**. | "Classroom demo, 3 columns", "Decision tree · 3 features"; breakdown **4 of 7** Suspicious (57.1%); the 3-D field turns into place. | "These are seven made-up connections. Each dot sits where the model sees it: bytes sent across, bytes received up, duration in depth. Amber diamonds are Suspicious, blue circles Normal." |
-| 0:25 | Drag the 3-D field to turn it, then press **Reset view**. Click the amber diamond labelled **c07**. | The inspector shows Row 7: 0 s, 1,032 bytes sent, 0 received, Suspicious. | "Row 7 sent a thousand bytes and got nothing back. The tree's first question is about bytes sent, so this pattern is flagged." |
-| 0:45 | Change **Model** to **Random forest · 3 features**. | The count becomes **3 of 7**; one mark pulses; a note says row 4 changed to Normal. | "A second model disagrees about row 4. Disagreement tells us the record is near a boundary: a person should look at it." |
-| 1:05 | Click **Analyze your CSV**. Drag `example_invalid.csv` onto the page. | A clear error: *Data row 2, column 'bytes_sent' has '-20'…* and "Nothing was labelled". | "Python checks every value. A negative byte count is impossible, so it refuses the whole file and names the row, rather than guessing." |
-| 1:25 | Open **Try an example CSV** → **Classroom demo, 3 columns**. | Results: 7 records, **4** Suspicious, **3** Normal; the table of rows. | "The file went to a Python server on this computer, which ran the same code as our command-line tool. It was never saved." |
-| 1:40 | Click **Alerts** (the tab shows a **4**). Click **Group by inputs**. | 4 alerts; rows 2 and 6 grouped together (identical inputs). | "Rows 2 and 6 are identical: zero seconds, zero bytes. A model can only ever give identical inputs the same answer." |
-| 2:00 | Click **Table**, then the **Nothing received** filter. | 3 of 4 alerts; select row 7 to see its details. | "Filters describe values only, never causes. We never invent an attack name for your data." |
-| 2:15 | Click **Attack Statistics**. Scroll to the labelled test section. | Original tree: caught **670 of 1,532**; portsweep **450 of 451**; nmap **0 of 245**. | "On 25,195 labelled test records it catches port sweeps almost perfectly but misses every nmap scan." |
-| 2:35 | Click **Model Performance**. Point at the default tree's row. | Accuracy **96.0%**, recall **43.7%**; baseline recall 100%. | "Ninety-six percent accurate, yet it misses more than half the attacks, because 94% of the test is normal traffic. That is why we report recall." |
-| 2:55 | Stop. | | "So: a working, honest pipeline, and a clear picture of what it can and cannot do." |
+The model menu in **Analyze CSV** controls **Alerts** too. Changing only the **Overview**
+menu leaves that choice alone. With reduced motion enabled the chart and counts settle
+immediately. The results are the same.
 
 ## If something goes wrong
 
-| Problem | What to do |
-|---------|-----------|
-| The page shows **The prediction server isn't reachable** | The PowerShell window was closed. Run `.\start_dashboard.cmd` again, then press **Try again**. |
-| `port 8765 is already in use` | The dashboard is already running: just open http://127.0.0.1:8765. |
-| The 3-D view looks crowded on a small projector | Press **Flat** next to "Prediction field" for the 2-D chart. |
-| You lose your place | Click the tab names; every page keeps its results while you move around. |
+| Problem | Recovery |
+|---|---|
+| The invalid file is hard to find | Choose **Try an example CSV → A file with a mistake**. |
+| Alerts shows three rows before filtering | Return to **Analyze CSV**, choose **Decision tree · 3 features**, wait for four flags and clear any alert filters. |
+| The server is unreachable | Restart `.\start_dashboard.cmd` if stopped. Click **Try again**. If your copy is already running, use its existing address. |
+| The 3-D field is crowded | Choose **Flat**, or focus the chart and use **End** to select the last row of the seven-record demo. |
+| No time to restart | Use slides 7–9 in the [presentation](AI_Network_Intrusion_Detection.pptx) to explain the measured results. |
 
-## A shorter, 1-minute version
+## One-minute version
 
-Overview (4 of 7, switch model to 3 of 7) → Analyze CSV with the classroom example →
-Alerts grouped (rows 2 and 6) → Model Performance (96% accuracy, 44% recall).
+Show four flags on Overview, switch to the three-feature forest for three flags, then
+use the **three-feature tree** in Analyze CSV to load the classroom example. Group
+rows 2 and 6 in Alerts. End on the tree’s 96.0% accuracy and 43.7% recall.
+
+**Optional practice.** Load the nine-input classroom example in Analyze CSV. Open
+**Attack Statistics → Predictions in your data** and choose **Compare all four models
+on this file**. Expect 4, 3, 4 and 4 flags in model order. Explain why agreement
+between models cannot establish whether a prediction is correct.

@@ -5,7 +5,7 @@ export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024; // the same limit as the serve
 
 export const SERVER_DOWN =
   "The prediction server isn't running. Start the dashboard with " +
-  ".\\.venv\\Scripts\\python.exe serve_dashboard.py from the project folder.";
+  ".\\start_dashboard.cmd from the project folder.";
 
 /**
  * Send a CSV file's bytes to predict_csv.py with one model.

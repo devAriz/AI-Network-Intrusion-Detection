@@ -1,379 +1,437 @@
 # Viva guide
 
-A *viva* is the oral examination of a project. This guide gives a 30-second introduction, a
-map of the key files, and 66 practice questions with short, accurate answers. Every number
-is taken from the saved results (see [PROJECT_REPORT.md](PROJECT_REPORT.md) and
-[FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)).
-
-**How to practise:** cover the answer, say yours out loud, then compare. Answer in your own
-words; examiners notice memorised text. If you don't know, say what you *would* check and
-where (file and function names below).
+A *viva* is an oral examination. This guide has 66 questions in 13 topics. Cover each
+answer, give your own explanation and then compare. If you are unsure, say which file or
+test you would check. See the [report](PROJECT_REPORT.md) for the full method and the
+[test report](FINAL_TEST_REPORT.md) for observed checks.
 
 ## The 30-second introduction
 
-> "Our project is a small, local intrusion detection system for teaching. It reads a CSV of
-> network connections and labels each one Normal or Suspicious using a decision tree trained
-> on the public NSL-KDD dataset. We split the data so that identical records never appear in
-> both training and testing, compared the tree with a baseline and random forests, and found
-> that a 96% accurate model still misses more than half of the attacks, so we report recall
-> and false alarms, not just accuracy. A React dashboard, served by a small Python server on
-> the same computer, shows the records in 3-D, lists the alerts and explains what each model
-> catches and misses. Nothing leaves the computer."
+> Our project reads recorded network connections from a CSV file. A model on this laptop
+> labels each row Normal or Suspicious. We compared decision trees and random forests
+> using the public NSL-KDD dataset. Our starting tree was 96% accurate, yet it missed
+> more than half the attacks on our test set. The dashboard shows both the alerts and
+> the mistakes. Each flag needs human review.
 
 ## Key files and functions
 
-| File | Key functions | One-line purpose |
-|------|---------------|------------------|
-| `check_csv.py` | `main` | Stage 1: required columns, preview, row count |
-| `prepare_data.py` | (main conversion loop) | NSL-KDD → 3-input CSV, counts exclusions |
-| `prepare_extended.py` | | Adds the six other basic fields |
-| `train_model.py` | `grouped_split`, `confusion_matrix` | Seed-42 grouped split; trains the default tree |
-| `train_compare.py` | `assign_folds`, `make_model`, `validation_scores` | 5-fold grouped CV; trees and forests, 3 and 9 inputs |
-| `predict_csv.py` | `read_rows`, `parse_value`, `predict`, `load_model`, `validate_model`, `decode_upload` | One shared prediction path for CLI, Streamlit and the server |
-| `model_catalog.py` | `MODELS`, `EXAMPLES` | The only models and examples the server may use |
-| `serve_dashboard.py` | `analyze`, `DashboardHandler.do_POST`, `LocalServer` | Local API and page server |
-| `export_overview_data.py` | `build`, `attack_stats` | Writes `overview.json` for the dashboard |
-| `verify_*.py` | | Recompute every saved number |
-| `frontend/src/App.jsx` | | Routes between the six views and keeps their state |
-| `frontend/src/useAnalyzeState.js` | | Upload, model choice and late-answer protection |
-| `frontend/src/components/PredictionCube.jsx` | | The 3-D prediction field |
-| `frontend/src/fieldLayout3d.js` | `layoutCube`, `makeProjector` | 3-D positions and projection maths |
+| File | Where to look | What to explain |
+|---|---|---|
+| `check_csv.py` | `main` | Four training headers, preview and row count |
+| `prepare_data.py` and `prepare_extended.py` | `parse_measurement`, `extended_record` | Raw fields, label mapping and row alignment |
+| `train_model.py` | `grouped_split`, `confusion_matrix` | The seed-42 split and original tree |
+| `train_compare.py` | `assign_folds`, `make_model`, `validation_scores` | Training-only model selection |
+| `artifacts/stage6/evaluation.json` | `split`, `chosen_on_validation`, `heldout_results` | Exact counts, settings and scores |
+| `predict_csv.py` | `decode_upload`, `read_rows`, `parse_value`, `load_model`, `validate_model`, `predict` | Shared checks and predictions |
+| `model_catalog.py` | `MODELS`, `EXAMPLES` | Allowed model and example IDs |
+| `serve_dashboard.py` | `DashboardHandler.do_POST`, `analyze`, `LocalServer` | Local server and API |
+| `app.py` | `analyze`, `page_analyze` | Streamlit interface |
+| `export_overview_data.py` | `build`, `attack_stats` | Saved data for the dashboard |
+| `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | Run the [verification commands](INSTALLATION_GUIDE.md#6-run-the-tests) | Compare results, models and displayed data |
+| `frontend/src/App.jsx` and `useAnalyzeState.js` | Navigation, `run` and `clearFile` | Shared analysis and late replies |
+| `frontend/src/components/PredictionCube.jsx` and `frontend/src/fieldLayout3d.js` | Chart controls and projection | How a record appears in 3-D |
 
----
-
-## A. Beginner programming (1–6)
+## Beginner programming
 
 **1. What is a CSV file?**
-A plain-text table: one record per line, values separated by commas, with a header line that
-names the columns. Excel can open and save it.
+
+A text table with comma-separated values. Our files start with column names. Quotes let a
+value contain a comma or even a line break, so one record can span several lines.
 
 **2. Why check the file before using it?**
-A missing column or a typing mistake would otherwise crash the program or, worse, produce
-wrong answers silently. `check_csv.py` and `read_rows` stop with a message that names the row
-and column, and nothing is written.
+
+A missing column or an invalid value can make a prediction meaningless. The training
+checker looks for headers. The predictor also checks the shape of each row and the values
+the model needs before it returns any predictions.
 
 **3. What is an exit code?**
-A number a program returns when it ends: 0 means success, anything else means failure. Our
-scripts return 1 on an input error, so other scripts and tests can detect failures.
 
-**4. What does "standard library only" mean for Stages 1–2?**
-Only modules that come with Python (such as `csv` and `hashlib`), so the first stages run on
-any Python installation without installing packages.
+A number returned when a program ends. Our scripts use 0 for success and 1 for an input
+error. In PowerShell, `$LASTEXITCODE` shows the last external program's code.
 
-**5. Why is the code split into many small files?**
-Each file has one job (prepare, train, predict, serve), so it can be tested and explained
-separately. The prediction logic exists once, in `predict_csv.py`, and everything else reuses it.
+**4. What is a loop?**
 
-**6. What is Git used for here?**
-To save checkpoints of the project with messages, see exactly what changed, and push the
-history to GitHub. We never force-push or delete history.
+A loop repeats an instruction for each item. In `check_csv.py` a loop counts every data
+row and prints only the first three as a preview.
 
-## B. Python (7–12)
+**5. Why divide the program into files?**
 
-**7. What is a virtual environment and why use one?**
-A private copy of Python inside the project folder (`.venv312`) with its own packages. It
-keeps the exact versions we tested (`requirements.txt`) without changing the computer's main
-Python.
+It lets us test and explain one task at a time. For example, the command line and both
+dashboards share the prediction rules in `predict_csv.py`.
+
+**6. What does Git do here?**
+
+Git records changes to source files so we can inspect earlier versions and compare edits.
+The clone omits large reproducible CSVs. The submission ZIP includes those files.
+
+## Python
+
+**7. Why create a virtual environment?**
+
+`.venv312` gives the project its own Python packages. The direct dependencies in
+`requirements.txt` specify the versions used to train and load the models.
 
 **8. What is `joblib` used for?**
-Saving a trained model to a file and loading it again. The original Stage 3 file holds the
-tree itself; the Stage 6 files hold a small dictionary (format name, model name, input list,
-allowed text values and the model). `validate_model` checks either kind before use.
 
-**9. Why is loading a `.joblib` file from a stranger dangerous?**
-Loading it can run code hidden in the file (it uses Python's *pickle*). That is why the
-server only loads the four model files listed in `model_catalog.py` and never accepts a model
-upload.
+It saves and loads trained models. The original file contains a tree. Each Stage 6 file
+contains a dictionary with the estimator, feature names and other information. We check
+the loaded object with `validate_model`.
 
-**10. What are exceptions, and how do you use them?**
-Errors that stop normal flow unless caught. `predict_csv.py` raises `InputError` for problems
-in the user's file and `ModelError` for a broken model file, so the server can answer
-"fix your file" (400) differently from "this model is unavailable" (503).
+**9. Why must the model file come from a trusted source?**
 
-**11. How does the program handle a file that is not UTF-8?**
-`decode_upload` tries to decode the bytes as UTF-8 (allowing the BOM Excel adds) and, if that
-fails, stops with "the file is not valid UTF-8 text. Save it as 'CSV UTF-8'."
+Loading a `.joblib` file can execute code before validation runs. The API accepts an ID
+from its four-model catalogue. It never accepts a model upload or a caller's model path.
 
-**12. How do you know the scripts are correct?**
-Automated tests: 32 Python `unittest` tests, three verifier scripts (22, 27 and 38 checks)
-that recompute every saved number, 33 page-logic tests and 47 browser tests.
+**10. How does the program handle exceptions?**
 
-## C. Machine learning basics (13–19)
+Exceptions interrupt normal work. The predictor raises `InputError` for an invalid CSV
+and `ModelError` for an unavailable model. The server handles each case separately, so a
+person knows whether to fix a file or choose another model.
+
+**11. What if a CSV is not UTF-8?**
+
+`decode_upload` reads UTF-8 with or without a byte order mark, a short marker some
+programs add at the start. If decoding fails it asks the user to save as CSV UTF-8.
+
+**12. Which parts use only Python's standard library?**
+
+The initial CSV check and preparation use built-in modules such as `csv`. Training needs
+scikit-learn. The server uses Python's `http.server` for HTTP and the installed machine
+learning packages for predictions.
+
+## Machine learning
 
 **13. What is supervised learning?**
-Learning from examples that already have the right answer (here, each NSL-KDD record is
-labelled normal or a named attack). The model learns a rule that maps inputs to labels.
 
-**14. What are features and labels in this project?**
-Features (inputs) are `duration_seconds`, `bytes_sent` and `bytes_received` (plus six more
-in the nine-input models). The label is Normal or Suspicious.
+The training examples include labels. A model learns a rule that maps the inputs of each
+record to a predicted label for a new record.
 
-**15. Why turn 22 attack types into one "Suspicious" label?**
-To make a simple yes/no task suitable for a first project, and because many types have very
-few examples. The labelled held-out set still lets us count catches per attack type.
+**14. What is a feature? What is a label?**
+
+A feature is an input such as duration or bytes sent. The label is the answer we train
+the model to predict, either Normal or Suspicious. IDs and attack names are never inputs.
+
+**15. Why combine 22 attack types into one label?**
+
+It creates a two-class problem we can explain and test. Some types have very few examples.
+We keep their original names separately so we can measure performance for each type.
 
 **16. What is overfitting?**
-When a model memorises training records instead of learning general patterns, so it does well
-on training data and badly on new data. Limiting tree depth and leaf size, and testing on
-held-out records, protects against it.
 
-**17. What is a baseline and why include one?**
-The simplest possible "model": always predict the training majority (Suspicious). Any real
-model must beat it. Ours scores F1 0.115 and accuracy 6.1% on the held-out set.
+A model can fit details of the training records so closely that it performs poorly on new
+ones. Depth and leaf-size limits can help. A separate test measures how well it generalises.
 
-**18. What is a random seed?**
-A starting number for the random generator. With seed 42 the shuffle, split and forests come
-out identical every run, so results can be reproduced (two training runs produced files with
-identical SHA-256 hashes).
+**17. What is a baseline?**
+
+A simple rule for comparison. Suspicious is the most common training label, so the final
+baseline flags every row. On the test it gets F1 0.115 and 6.1% accuracy.
+
+**18. What does seed 42 do?**
+
+A seed sets a repeatable starting point for a random process. Here it fixes shuffles
+and model randomness. Using the same data and software, we can compare prediction files
+with SHA-256 hashes. The number 42 gives no special accuracy advantage.
 
 **19. What is cross-validation?**
-Splitting the training data into parts (5 here), training on 4 and scoring on the 5th, five
-times, then averaging. It gives a steadier estimate than one split and never touches the
-held-out set.
 
-## D. Data preparation (20–25)
+We divide training into five groups of records called folds. We fit on four folds and
+score the fifth, rotating until each fold has been scored. The average F1 gives each fold
+one vote in the comparison. The separate test rows stay outside this process.
 
-**20. Where does the data come from?**
-NSL-KDD, `KDDTrain+.txt`, from the Canadian Institute for Cybersecurity: 125,973 records, 43
-fields. Its terms require citing NSL-KDD and Tavallaee et al. (2009). We check its SHA-256
-hash before use.
+## Cybersecurity fundamentals
 
-**21. Why NSL-KDD and not live traffic?**
-It is public, labelled and documented, and using it involves no one's private data. Capturing
-real traffic would raise privacy and permission issues and would have no labels.
+**20. What is an intrusion detection system?**
 
-**22. Which source fields become your columns?**
-Field 1 duration → `duration_seconds`, field 5 src_bytes → `bytes_sent`, field 6 dst_bytes →
-`bytes_received`, and the label field: `normal` → Normal, any attack → Suspicious.
+An IDS flags signs of unwanted activity for review. This teaching system analyses records
+after the connection has happened. It cannot block connections.
 
-**23. Were any records removed?**
-No. `prepare_data.py` counts exclusions by reason; the result was 125,973 considered, 0
-excluded, 67,343 Normal, 58,630 Suspicious.
+**21. How do signature matching and anomaly detection differ from our model?**
 
-**24. What is one-hot encoding?**
-Turning a text column into several 0/1 columns, one per value (`protocol_type` becomes
-`tcp`, `udp`, `icmp`), because trees need numbers. It is used only in the nine-input models.
+A signature detector checks for a known pattern. An anomaly detector looks for departures
+from usual behaviour. Our supervised classifier learns from examples labelled both normal
+and attack. It cannot promise to recognise a new kind of attack.
 
-**25. What happens with missing data in a user's file?**
-Nothing is guessed. An empty cell stops the analysis with "data row N, column 'X' is empty.",
-and no partial results are produced. Filling in values would hide the problem and the model
-was never trained on guessed values.
+**22. What are the four KDD attack categories?**
 
-## E. Decision trees and random forests (26–32)
+DoS means denial of service, Probe means information gathering, R2L means gaining local
+access from outside, and U2R means gaining administrator privileges from a user account.
+The default tree caught the largest number in Probe (508 of 781). DoS had the highest
+fraction caught (24 of 29), with only 29 examples.
 
-**26. How does a decision tree make a prediction?**
-It asks a series of yes/no questions about the inputs and follows the branches to a leaf that
-holds the answer. Our default tree's first question is "is bytes sent at most 28.5?"; it has
-51 leaves and 6 levels.
+**23. Why do false alarms and misses both matter?**
 
-**27. How does the tree choose its questions?**
-At each step it tries possible thresholds and picks the one that best separates Normal from
-Suspicious, measured by *Gini impurity* (how mixed the labels are on each side).
+False alarms take time to review. Too many can make important signals easy to overlook.
+A miss leaves an attack without an alert. The acceptable balance depends on the use case.
 
-**28. Why `max_depth` 6 and `min_samples_leaf` 20?**
-A shallow tree is easier to read and less likely to memorise; requiring 20 records per leaf
-stops a decision being based on a handful of records. These were fixed in Stage 3.
+**24. Does a Normal label mean a connection is safe?**
 
-**29. What is a random forest?**
-100 decision trees, each trained on a random sample of the records (with repetition) and
-looking at a random subset of inputs at each split. They vote, and the majority wins. It is
-usually more stable than one tree.
+No. The tree labelled 862 known attacks Normal in this test. An analyst would need other
+evidence before deciding what happened.
 
-**30. Why did the forest only slightly beat the tree on three inputs?**
-With only three numbers, both models can learn about the same boundaries. The forest raised
-fewer false alarms (96 vs 137) but caught exactly the same 670 attacks.
+**25. Why are there no attack names for my uploaded rows?**
 
-**31. What is feature importance?**
-How much each input reduced impurity across the model's splits, as a share of 100%. For the
-default tree: bytes sent 94.7%, bytes received 5.0%, duration 0.4%. It describes the model
-overall, not one prediction.
+The model produces only two labels. We know the attack names for the labelled test records
+because the dataset supplied them. We have no such information for an unlabelled upload.
 
-**32. Why not use a neural network?**
-Trees are explainable, fast on a laptop and work well on small tables. A neural network
-would be harder to explain in a first-semester project and would not fix the real limit:
-three numbers cannot describe many attacks.
+## Dataset preparation
 
-## F. Metrics and results (33–41)
+**26. Where did the data come from?**
 
-**33. What is a confusion matrix?**
-A 2×2 table of true label versus prediction. For the default tree: 23,526 true Normal, 137
-false alarms, 862 missed attacks, 670 caught attacks.
+We use `KDDTrain+.txt` from the ISCX NSL-KDD dataset described by the University of
+New Brunswick. Its page no longer hosts the file. We check the mirror copy's SHA-256
+and cite both the dataset and Tavallaee et al. (2009). See the
+[references](PROJECT_REPORT.md#references).
 
-**34. Define precision and recall with your numbers.**
-Precision = caught ÷ all alerts = 670 ÷ (670 + 137) = 0.83. Recall = caught ÷ all attacks =
-670 ÷ 1,532 = 0.44.
+**27. Why use this dataset?**
 
-**35. What is F1?**
-The harmonic mean of precision and recall, 2PR ÷ (P + R): 0.57 for the default tree. It is
-low if either is low.
+It offers documented, labelled examples without collecting anyone's private traffic.
+The underlying simulation is from 1998, so these results cannot establish performance
+on a modern network.
 
-**36. Your model is 96% accurate. Isn't that excellent?**
-No. 23,663 of the 25,195 held-out records are normal, so a model that never alerts would be
-93.9% accurate. Accuracy hides that we miss 862 of 1,532 attacks. That is why we lead with
-recall, precision and false alarms.
+**28. Which fields become the three inputs?**
 
-**37. Which model is best?**
-It depends on the goal. The nine-input forest won cross-validation (F1 0.921) and catches the
-most attacks (725), but raises 678 false alarms. The three-input forest has the best held-out
-F1 (0.583) and the fewest false alarms (96). The default tree stays the default because the
-classroom material is built on it.
+Counting from 1, raw fields 1, 5 and 6 supply duration in seconds, source bytes sent and
+bytes returned. Field 42 supplies the original label. The 43rd field records difficulty
+and stays out of the model.
 
-**38. Why did the validation winner do worse on the test?**
-Its recall fell from 0.880 in validation to 0.473. The folds were very uneven (one held
-54,895 records, 85.5% Suspicious) and the held-out set is 94% normal with different attack
-types, so what helped in validation did not carry over. We did not switch winners after
-seeing the test, because that would be tuning on the test set.
+**29. How many records did preparation remove?**
 
-**39. Which attacks does the default tree miss?**
-On the held-out set it caught portsweep 450 of 451 but nmap 0 of 245, guess_passwd 0 of 50
-and buffer_overflow 0 of 14. Password guessing and privilege escalation look like ordinary
-small connections in these three fields.
+None in the supplied file. The script considered 125,973 records and wrote 67,343 Normal
+and 58,630 Suspicious. It counts exclusions by reason if other input rows fail its checks.
 
-**40. Where do the false alarms come from?**
-For the default tree, 78 of its 137 false alarms are `ftp_data` connections. The nine-input
-forest's false alarms are mostly `eco_i` (472) and `ecr_i` (189), which are ping services.
+**30. How do the nine-input models process text?**
 
-**41. Why do rows 2 and 6 of the demo always get the same label?**
-Both have duration 0, 0 bytes sent and 0 bytes received. A model only sees its inputs, so
-identical inputs always give identical labels. The Alerts page can group them.
+One-hot encoding makes a 0/1 column for each learned value of protocol, service and
+connection flag. For example, a TCP connection has 1 in the TCP column. The other added
+inputs are `land`, `wrong_fragment` and `urgent`.
 
-## G. Defensive cybersecurity (42–47)
+**31. How are missing or unfamiliar values handled?**
 
-**42. What is an intrusion detection system?**
-Software that watches network or host activity and alerts a person to signs of attack. It
-detects; it does not block (that would be an intrusion *prevention* system).
+A missing required input or an unknown category in a required column stops an uploaded
+file's analysis. The predictor reports the problem and gives no partial answer.
+An unused extra column such as `note` may be blank.
 
-**43. Signature-based versus anomaly-based detection?**
-Signature-based detection matches known attack patterns (like antivirus). Anomaly or
-ML-based detection learns what normal and attack traffic look like and flags records that
-resemble attacks, including variants without a written rule.
+## Decision Trees
 
-**44. Explain the four KDD attack categories.**
-DoS (denial of service: overwhelm a service), Probe (scanning for hosts or ports), R2L
-(remote to local: gain access from outside, e.g. password guessing) and U2R (user to root:
-escalate privileges). Our tree catches Probe best (508 of 781) and U2R worst (1 of 21).
+**32. How does a decision tree predict a label?**
 
-**45. What is the cost of a false alarm versus a missed attack?**
-False alarms waste analysts' time and cause "alert fatigue"; missed attacks let damage
-happen. A real system would set its threshold based on which cost matters more.
+It follows yes/no questions until it reaches a leaf. The default tree starts by asking
+whether bytes sent are at most 28.5. It has 51 leaves. Its longest path asks six questions.
 
-**46. Could an attacker evade your model?**
-Yes. A model that mostly checks bytes sent can be evaded by padding or splitting traffic.
-This is one reason the dashboard calls a flag "needs review", not proof.
+**33. How does the tree choose a question?**
 
-**47. Why does the dashboard not show attack names for my file?**
-The model only outputs Normal or Suspicious. Showing "this is a port scan" for an unlabelled
-row would be invented. Attack names appear only for the labelled held-out set.
+It tries ways to split the records and prefers a large decrease in Gini impurity.
+Impurity describes how mixed the labels are. A branch with just one class has zero impurity.
 
-## H. Frontend (48–53)
+**34. Why set `max_depth=6` and `min_samples_leaf=20`?**
 
-**48. Why React?**
-It builds the page from reusable components (a table, a chart, a card), and re-draws only
-what changed when the state changes. Vite turns the source into a fast production build.
+Stage 3 fixed these settings to limit complexity. A prediction follows at most six splits,
+and each leaf needs at least 20 training rows. Both decision trees use these settings.
 
-**49. How is the 3-D view drawn?**
-In plain SVG with our own projection maths (`fieldLayout3d.js`): each record's position is
-rotated by the view angles and scaled by distance for perspective. No 3-D library was needed,
-and a flat 2-D view is kept as an alternative and automatic fallback.
+**35. What does feature importance mean?**
 
-**50. Why are the axes on a "ten times" (logarithmic) scale?**
-Byte counts range from 0 to millions. On a normal scale almost every record would sit in one
-corner. Each grid step is ten times the last, and zero gets its own shaded band because the
-logarithm of zero does not exist.
+It measures each input’s share of the weighted reduction in impurity during training.
+For the default tree, bytes sent accounts for 94.67%, bytes received 4.97% and duration
+0.36%. It describes the entire tree and cannot establish what caused one alert.
 
-**51. How did you make the dashboard accessible?**
-Keyboard support everywhere (arrow keys in the 3-D field, one tab stop per toolbar), visible
-focus, text labels next to colours (circles vs diamonds), reduced-motion support, and an
-automated axe-core WCAG audit of 14 page states at two sizes (28 tests, all passing after two
-fixes).
+## Random Forests
 
-**52. What happens to animations if a user prefers reduced motion?**
-The page reads the system setting (`prefers-reduced-motion`). Counts then show the final
-value immediately, the 3-D view does not spin in, and bars and fades are skipped.
+**36. How does a random forest work?**
 
-**53. Why does a refresh clear my analysis?**
-Uploaded files are kept only in the page's memory, never saved, so a refresh starts clean.
-The address (`#/alerts`) is kept so you land on the same view.
+Our forest combines 100 trees. Each tree learns from a random sample of training rows
+drawn with replacement, so a row can appear more than once. At each split it considers
+a random subset of inputs.
 
-## I. Backend and integration (54–59)
+**37. Does each tree cast one yes/no vote?**
 
-**54. Walk us through what happens when I upload a file.** *(upload flow)*
-The page reads the file and sends it with `POST /api/predict?model=dt_3` as `text/csv`. The
-server checks the Host and Origin headers, content type, model ID, size (20 MB), line count
-(100,000) and that at most two analyses are running. `predict_csv` decodes the bytes, checks
-every value and labels each row with the saved model. The server returns JSON with the labels,
-counts and two ready-made CSV files, and the page shows them. The file is never written to
-disk.
+Scikit-learn averages the trees' estimated probabilities for each class. The class with
+the highest average wins. A tree with a very mixed leaf contributes differently from
+one whose leaf contains only a single class.
 
-**55. Why a local server instead of running the model in the browser?**
-The models are scikit-learn objects that run in Python. Keeping one Python prediction path
-means the dashboard, Streamlit and the command line give byte-for-byte identical results,
-which our browser tests check for every model and example.
+**38. How were the forest settings chosen?**
 
-**56. What does "127.0.0.1 only" protect against?**
-Other computers on the network cannot connect. The Host and Origin checks also stop a
-malicious website in your browser from sending requests to the local server (*DNS
-rebinding*).
+For each input set, we tested depths 8, 16 and unlimited with minimum leaf sizes 1 and
+10. Highest mean validation F1 won, with recall breaking a tie. Both winning forests used
+depth 16. The three-input forest used leaf size 10 and the nine-input forest used 1.
 
-**57. What if two people click Analyze at the same time?**
-At most two analyses run together; a third waits up to 60 seconds and then gets a "busy"
-message. On the page, an answer for an older request can never replace a newer one: each
-request has an identifier, and late answers are ignored (tested).
+**39. Did the three-input tree and forest catch the same attacks?**
 
-**58. What happens if I choose a nine-input model for a three-column file?** *(model/file mismatch)*
-Python refuses it with "required column 'protocol_type' is missing" and the page shows that
-message. The Overview marks such models "(not for this file)".
+They each caught 670, but only 660 were common to both. For example, the tree caught
+11 of 25 `ipsweep` records and the forest caught 18. The forest also reduced false alarms
+from 137 to 96. Compare `dt_3` and `rf_3` in the Stage 6 held-out CSV.
 
-**59. How do you know the dashboard's download equals the command line's output?**
-The browser tests upload every example with every compatible model, download the results and
-compare them byte for byte with `predict_csv.py`'s output. They all match.
+## Evaluation metrics
 
-## J. Project choices and difficult examiner questions (60–66)
+**40. What is a confusion matrix?**
 
-**60. Two of your models disagree on row 4. Which is right?** *(model disagreements)*
-We can't know: the demo rows are made up and unlabelled. Row 4 (4 s, 0 bytes sent, 15
-received) is Suspicious for the tree and Normal for the three-input forest. Disagreement
-means the record is near a decision boundary, which is a reason for a human to look, not a
-reason to trust either model more.
+A table of true labels against predictions. The default tree correctly labelled 23,526
+normal records and caught 670 attacks. It raised 137 false alarms and missed 862 attacks.
 
-**61. Your test set has only 6% attacks but training has 57%. Isn't that a flaw?**
-It is a consequence of keeping identical records together: the biggest attack groups (one
-triple alone has 45,449 attack records) landed in training. It makes the test hard and
-honest, but its numbers describe this split only. We state this, and that four attack types
-are absent from the test.
+**41. What is precision?**
 
-**62. Did you tune anything on the test set?**
-No setting was chosen with it; cross-validation on training data chose everything. An earlier
-single-split version did print held-out scores; we changed to five folds because validation
-was unstable, and both methods picked the same family. So we claim "not tuned on", not
-"never seen".
+The share of alerts that corresponded to attacks. The tree raised 807 alerts. Of those,
+670 were correct, giving 670 ÷ 807 = 83.0%.
 
-**63. Would this work on a real network today?** *(offline limits)*
-Not as it is. The data is simulated 1998 traffic, the model misses more than half the
-held-out attacks, it reads files after the fact rather than live traffic, and modern traffic
-is mostly encrypted. It is a teaching tool for the method and for honest evaluation.
+**42. What is recall?**
 
-**64. Why not use KDDTest+, the official test file?**
-We kept the project to one documented file and built a leak-free split from it. Evaluating
-on KDDTest+ (which contains attack types not in training) is the first item of our future
-work.
+The share of known attacks that raised an alert. The tree caught 670 of 1,532 attacks,
+so recall was 43.7%. Precision and recall have different denominators.
 
-**65. What would you do differently with more time?**
-Add time-window features (connections per host per second), choose an alert threshold on
-validation data, explain individual predictions by showing the tree's path, and test on
-newer datasets.
+**43. What is F1?**
 
-**66. What did you learn?**
-That the evaluation design matters as much as the model: a leak-free split changed the story
-from "96% accurate" to "misses more than half the attacks", and the model that won
-validation was not the best on new data. Also, that saying clearly what a system cannot do
-is part of building it responsibly.
+The harmonic mean of precision P and recall R, calculated as 2PR ÷ (P + R).
+It falls when either is low. For the default tree it is 0.573.
 
----
+**44. How can a model be 96% accurate and miss most attacks?**
 
-## First practice exercise
+Of 25,195 test rows, 23,663 are Normal. A rule that always says Normal would already be
+93.9% accurate. The tree correctly labelled 24,196 rows overall and missed 862 attacks.
+Our actual training-majority baseline always says Suspicious.
 
-1. Open the dashboard (`.\start_dashboard.cmd`), go to **Model Performance** and find the
-   default tree's confusion matrix.
-2. Without looking at this guide, calculate its precision and recall from the four numbers.
-3. Then answer question 36 out loud in under 30 seconds, using your own numbers.
+**45. Which model performed best?**
+
+The nine-input forest won validation (F1 0.921) and caught the most test attacks among
+the trained models (725). It also raised 678 false alarms. The three-input forest had the
+highest test F1 (0.583) and the fewest false alarms (96) among the four models.
+
+**46. What do we know about missed attacks?**
+
+The default tree caught 450 of 451 `portsweep` records but 0 of 245 `nmap`, 0 of 50
+`guess_passwd` and 0 of 14 `buffer_overflow` records. These counts describe this test set.
+They cannot tell us why a particular row was missed.
+
+**47. Where did many false alarms occur?**
+
+Among the tree's 137 false alarms, 78 had service `ftp_data`. For the nine-input forest,
+472 had service `eco_i` and 189 had `ecr_i`. Grouping errors by service does not show
+that the service caused the prediction.
+
+## Frontend
+
+**48. Why use React and Vite?**
+
+React divides the interface into reusable components and updates them when data changes.
+Vite builds the files that the local Python server sends to the browser.
+
+**49. How does the 3-D view work?**
+
+`fieldLayout3d.js` projects the three measurements onto a flat screen. SVG draws
+the marks. The chart displays bytes sent, bytes received and duration even when a
+nine-input model supplies the labels. Choose **Flat** for the two-axis alternative.
+
+**50. Why use logarithmic axes?**
+
+Values range from zero to very large numbers. With a linear scale, many small values
+would crowd together. On the positive part of a log scale, each major step multiplies by
+ten. Zero needs its own band because it has no logarithm.
+
+**51. How can someone use the chart without a mouse?**
+
+Focus it with **Tab**. Arrow keys move between records, **Shift + arrows** turn the view,
+and **0** resets it. Choose **Flat** if that is easier. The dashboard also respects reduced
+motion preferences. Automated checks alone cannot establish full accessibility.
+
+**52. Why do results survive navigation but disappear on refresh?**
+
+React keeps the current file and results in the open page's memory. Visiting another
+view keeps that state. Reloading starts a fresh page on the route in the address bar.
+
+## Backend
+
+**53. Why use a local Python server?**
+
+The saved scikit-learn models run in Python. The same predictor handles the command
+line, Streamlit and the React dashboard's API, reducing the chance of inconsistent labels.
+
+**54. What does `127.0.0.1` mean?**
+
+It is this computer's loopback address. The server listens there and checks the host
+and the origin of prediction requests against allowed local addresses. This is a local
+teaching application without a login system.
+
+**55. What happens to an upload?**
+
+The Python API reads the bytes in memory, decodes UTF-8, checks required fields and uses
+the chosen model. It returns the answer without writing an upload file. Saving a download
+creates a separate file on the user's computer.
+
+**56. What limits does the prediction server set?**
+
+The upload limit is 20 MiB (20 × 1,024 × 1,024 bytes) and 100,000 physical lines
+including the header. Two requests can hold analysis slots at once. A third waits up to
+60 seconds for a slot. Reading the body has a separate 60-second deadline.
+
+## API integration
+
+**57. What is an API request here?**
+
+It is a message from the browser to Python. For the original tree the page sends
+`POST /api/predict?model=dt_3` with raw CSV bytes and type `text/csv`. Python returns
+JSON containing rows, labels, counts and CSV text for downloads on success.
+
+**58. How can a request succeed but the CSV fail?**
+
+Python can finish checking a file and reject its contents. The HTTP status is then 200,
+but the JSON contains `ok: false` and a message. An unknown model ID returns 400 and an
+unavailable model returns 503. The page checks the answer before showing results.
+
+**59. How does the page handle a slow response?**
+
+It assigns numbers to file choices and prediction requests. An old reply is ignored when
+a newer choice has taken its place. Downloads stay unavailable until the result matches
+the selected file and model.
+
+**60. How do we check a download?**
+
+The browser tests run the command-line predictor and compare its output byte for byte
+with the dashboard download for compatible examples. For invalid input the tests compare
+the error message. See [the journey tests](../frontend/browser/journey.spec.js).
+
+## Project-specific
+
+**61. Why group rows 2 and 6 in Alerts?**
+
+Both have zero duration and zero bytes in both directions. The tree gives identical
+inputs the same label. Python groups by the parsed input values, so a different ID or
+different spelling of zero does not create another pattern.
+
+**62. Which model is right about row 4?**
+
+The row has 4 seconds, 0 bytes sent and 15 returned. The tree flags it and the three-input
+forest labels it Normal. The example has no true label. Disagreement alone cannot tell
+us which model is correct or how close either is to changing its answer.
+
+**63. What if a three-input CSV is submitted to a nine-input model?**
+
+Python reports the first missing required column, `protocol_type` for this example.
+Use the nine-input classroom file or choose a compatible model. The three-feature
+tree stays the classroom default so the original demonstration remains reproducible.
+
+## Difficult examiner questions
+
+**64. Why are 56.7% of training rows attacks but only 6.1% of test rows?**
+
+The split keeps each distinct duration and byte-count triple together. The all-zero
+group alone contains 45,449 attacks and 3,183 normal records. It went to training.
+Four attack types have no test examples, so we cannot measure their detection here.
+
+**65. Did you tune on the test or change the winner when validation and test disagreed?**
+
+Tree settings were fixed. Training-only validation selected forest settings and the
+winning family. An earlier single-split experiment had already displayed test scores.
+The five-fold comparison kept the selection rule separate from those scores. Uneven
+folds and a different test mix limit how far the validation ranking carries over.
+
+**66. Would you deploy this on a modern network? What would you test next?**
+
+No. It reads saved CSVs and misses many attacks on old simulated traffic. We could
+evaluate the frozen models on an independent dataset such as `KDDTest+` after checking
+schema and category compatibility. New inputs or alert thresholds would need fresh
+training-only validation and a separate final evaluation.
+
+## Practice exercise
+
+1. Run `.\start_dashboard.cmd` from the project folder and open **Model Performance**.
+2. Inspect the default tree's confusion matrix. Calculate precision and recall from the
+   four counts without looking at this guide.
+3. Answer question 44 aloud in under 30 seconds. Explain which denominator changed.

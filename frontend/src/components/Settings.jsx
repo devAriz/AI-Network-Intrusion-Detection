@@ -28,8 +28,9 @@ export default function Settings({ file, model, onDataset, onModel, onShowScores
           options={DATASETS.map((dataset) => [dataset.id, dataset.name])}
         />
         <p className="setting-note">
-          <span className={`origin is-${file.kind}`}>{info.origin}.</span>{" "}
-          <strong>{file.fileName}</strong>: {info.description}
+          <span className={`origin is-${file.kind}`}>{info.origin}</span>
+          <span aria-hidden="true"> · </span><strong>{file.fileName}</strong>
+          <span className="setting-description"> · {info.description}</span>
         </p>
       </div>
       <div className="setting">
@@ -45,7 +46,7 @@ export default function Settings({ file, model, onDataset, onModel, onShowScores
         />
         <p className="setting-note">
           {model.id === DEFAULT_MODEL_ID && "The original Stage 3 model, used by default. "}
-          Reads {model.inputs.length} inputs<span className="setting-inputs">: {model.inputs.join(", ")}</span>.{" "}
+          <span className="setting-inputs">Reads {model.inputs.length} inputs. </span>
           <button type="button" className="text-button" onClick={onShowScores}>
             Test scores
           </button>

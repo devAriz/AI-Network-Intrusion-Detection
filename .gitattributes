@@ -1,0 +1,6 @@
+# Keep the exact reference bytes used for the Overview's SHA-256 check.
+artifacts/stage3/evaluation.json text eol=crlf
+artifacts/stage6/evaluation.json text eol=crlf
+artifacts/**/*.joblib binary
+documentation/*.pptx binary
+start_dashboard.cmd text eol=crlf

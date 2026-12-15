@@ -18,19 +18,19 @@ export const DATASETS = [
     id: "demo_3",
     name: "Classroom demo, 3 columns",
     origin: "Made-up demo data",
-    description: "7 records written for class, 3 columns only.",
+    description: "7 classroom records",
   },
   {
     id: "demo_9",
     name: "Classroom demo, 9 columns",
     origin: "Made-up demo data",
-    description: "the same 7 records with all 9 columns.",
+    description: "Same 7 rows with extra inputs",
   },
   {
     id: "sample",
     name: "Held-out sample, 400 real records",
-    origin: "Real recorded data",
-    description: "NSL-KDD test records no model trained on; true labels hidden.",
+    origin: "NSL-KDD sample",
+    description: "Unseen in training, labels hidden",
   },
 ];
 

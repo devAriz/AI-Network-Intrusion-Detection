@@ -1,157 +1,295 @@
 # Handoff for Claude Opus 5.5
 
-**15 December 2026 · Work stopped by request.** This checkpoint restores a working six-page React build and preserves unfinished code. It does not represent final completion. Start with [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md) for observed results, limitations and recovery hashes. Use the working tree as the source of truth. No Claude process was started by Codex.
+**16 December 2026, Pakistan time. Work stopped on the user's instruction.** This is
+a development checkpoint for the AI-Based Network Intrusion Detection System. The user
+requested a handoff before final release. No replacement workflow has been started.
+Resume only on the user's instruction. Read [current progress](PROJECT_PROGRESS.md)
+and [the project guide](AGENTS.md) before editing. The historical notes lower down in
+the tracker are evidence from earlier sessions.
 
-## First action after the user transfers control
+## Start with this task
 
-Inspect Git status and the two handoff files. Confirm that the local working tree has no newer changes to preserve. Start the dashboard with the commands below and rerun the existing route smoke test. **The next development task is to add the active dataset section to Attack Statistics.**
+**Resolve the intermittent count-up check in `frontend/browser/motion-check.mjs`.**
+The second visual pass finished with every motion check except “the count was still
+moving right after loading”. Its first observation was already 4. A standalone rerun
+without any code change observed 0 and passed all 14. Both ended at exactly 4.
+The earlier baseline observed 3. This indicates a timing-sensitive observation.
+The cause has not been established conclusively.
 
-1. Read `frontend/src/stats.js`, `alerts.js`, `App.jsx`, `overview.js`, both analysis state hooks and `components/AttacksPage.jsx`. The helper module is saved work in progress. It has no imports from a page yet. It passed a syntax check only.
-2. In `App.jsx`, pass `overview={overview}` and `analyze={analyze}` alongside the existing `state={attacks}` to `AttacksPage`. Preserve the historical attack model selector. Use `trafficSource` to identify the current source and `trafficDistributions` for duration, bytes sent and bytes received. Test these helpers before relying on them. Never use an incompatible Overview result or a pending, stale, failed or cleared upload.
-3. Show the source filename and actual model, counts, percentages, accessible distribution charts and a choice of Overview or current successful analysis. Show only genuine comparison data. A matching filename alone proves nothing. Compare every header and record before reusing saved demo data. Otherwise request predictions from Python for other compatible models or state which results are available.
-4. Retain the historical NSL-KDD ground-truth section separately. The classifier has only two labels. Do not assign attack names, confidence, severity, IPs, geography or relationships to uploaded connections.
-5. Add Node tests for bin boundaries, preserved row numbers, source changes, incompatible pairs and stale data. Include a Playwright upload → model switch → statistics → alerts → reset test. Check that every distribution sums to the file size. The tree/forest demo should change from 4/7 to 3/7 flagged. Test the 400-row sample and export against Python too.
-6. Rebuild, inspect desktop and phone screenshots, run the relevant regressions, update progress and review only intended staged changes. Commit and push each verified milestone to the configured GitHub repository. Never force-push.
+1. Read `frontend/src/components/CountUp.jsx`, `frontend/src/motion.js` and the first
+   section of `frontend/browser/motion-check.mjs`. The default animation lasts 500 ms.
+   Compare `.verification/astra/motion2.log` with `motion-handoff.log` on this machine.
+2. Reproduce on the current production build with motion allowed. Capture the sequence
+   before page scripts run, for example with a Playwright initialization script and a
+   DOM observer on the Suspicious counter. A controlled browser clock is another option.
+   Check for intermediate movement and the correct final value. If the component itself
+   skips animation unexpectedly, fix the component. Do not merely drop the assertion,
+   lengthen an arbitrary wait or hide the failure with retries.
+3. Verify normal and reduced motion separately. Recheck model switching (4 to 3), row
+   selection, loading and exact totals. Run the complete suites described below on the
+   same build. Preserve failures as well as passes in the progress log. Review and push
+   the verified milestone before moving to the remaining items.
 
-## Working agreements
+## Source of truth and recovery
 
-- Keep this a first-semester defensive prototype for offline CSV analysis. No capture, scanning, simulated attacks, external monitoring, paid service or fabricated data. Use plain language for students. Keep all uploads in memory on loopback.
-- The initial project guide, audit notes and the old CLAUDE.md describe different stages. Do not run `run-build.ps1`, launch another coding workflow or follow its old pauses. Preserve the technical checks. Work only after the user transfers control. The original Phase 10 instruction in AGENTS.md specifically requires four independent GPT-6.3 Astra reviewers. The pre-existing Opus continuation brief proposed Opus reviewers. A handoff alone does not certify or replace the required reviews. Keep the gate pending unless the user explicitly changes it.
-- Use one implementation lead. Inspect before editing. Preserve existing datasets, original model files, student material, uncommitted work and checkpoint archives. Keep credentials, uploads, scratch files and installed environments out of Git. Do not reset, clean, overwrite checkpoints or change Windows security settings.
-- Training, inference and validation are separate. Uploads must use the existing `predict_csv.py` implementation. Never unpickle models from an upload. Use only trusted project bundles. Do not optimize on the held-out set. New experiments belong in separate folders.
-- The remote is `https://github.com/devAriz/AI-Network-Intrusion-Detection.git`. Its main branch was verified at `5386bcb` before this handoff. Use `git log -1` and `git ls-remote origin refs/heads/main` to identify and compare the new checkpoint. Historical read-only audits do not count as final sign-off.
+- The configured remote is [devAriz/AI-Network-Intrusion-Detection](https://github.com/devAriz/AI-Network-Intrusion-Detection)
+  on `main`. This handoff follows `3d82814ecc59cd181f4f181012d37bb96b307b06`.
+  Local and remote HEAD matched that parent before the checkpoint. The current commit
+  can be identified by its subject **Checkpoint dashboard refinements and Opus handoff**
+  and the commands below. A commit cannot contain its own SHA.
+- `5386bcb` preserved the interrupted project. `fe0b2a8` restored the build and saved
+  the first handoff. `59aa545` integrated active traffic statistics. `cc4ab11` added
+  the 3-D view. `2e17d49` finished the six pages. `e3b2812` added the launcher,
+  accessibility and motion checks and fixed Windows port sharing. `3d82814` delivered
+  the guides, 14 editable slides and a tested demo sequence. No earlier commit was
+  rewritten. Inspect exact historical filenames with `git diff --name-status 5386bcb 3d82814`.
+- Existing recovery files, including `.checkpoints/before-takeover.zip`, are local.
+  The original 101 files were backed up before the major refactor. See the tracker
+  for hashes. Extract backups to a separate location. Never replace the working project
+  with an older snapshot. Retrieve the prior handoff with `git show 3d82814:OPUS_HANDOFF.md`.
+- Preserve uncommitted changes, uploads, training assets, the frozen `app_stage5_baseline.py`
+  and user files. Keep test runs and experimental training in unique scratch directories.
+  Git ignores raw/prepared data, held-out CSVs, environments, built assets, ZIPs and
+  verification logs. A Git clone alone cannot reproduce every test until the omitted
+  data is restored. Check [the installation guide](documentation/INSTALLATION_GUIDE.md)
+  for the separate clone and package instructions.
+- Do not run `run-build.ps1` or a legacy automated workflow. The original master request
+  and current `AGENTS.md` require GPT-6.3 Astra for the four independent Phase 10 reviews.
+  Previous notes proposing Opus reviewers are historical. Transfer of this document does
+  not constitute those reviews. Apply the user's latest explicit model instructions.
 
-## Resume commands
+## What is implemented
 
-Run PowerShell from the root of **AI-Based Network Intrusion Detection System**. Use the existing .venv312 on this computer. No activation is required.
+| Area | Current behavior and important files |
+|---|---|
+| Preparation and training | `prepare_data.py` and `prepare_extended.py` derive three and nine features from NSL-KDD. `pipeline_files.py` protects writes. `train_model.py` groups identical predictor triples, seed 42. `train_compare.py` compares four models and the training-majority baseline using five training-only validation folds. `validation_sensitivity.py` checks how averaging folds affects selection. |
+| Local inference | `serve_dashboard.py` serves Vite's production files and a loopback API at `127.0.0.1:8765`. `model_catalog.py` chooses trusted bundles. `predict_csv.py` owns validation and prediction for the CLI and server. Uploads stay in memory. `app.py` is the retained Streamlit alternative. |
+| Overview | `export_overview_data.py` generates `frontend/src/data/overview.json` from saved evaluations and predictions. `verify_overview_data.py` checks it. An SVG projection of sent bytes, received bytes and duration uses logarithmic scales and distinct zero bands. It supports keyboard, drag, touch, zoom, reset, selection, a crowded-point picker, changed labels, and a flat fallback. No WebGL dependency. |
+| Analyze CSV | Drop or browse, use examples and templates, preview, receive useful validation errors, retry, switch models, inspect rows, search, filter, page and download all or matching predictions. New uploads always call Python. |
+| Alerts and Attack Statistics | Cards, groups, table, filters, row detail and exports use the successful analysis. Active distributions and comparisons stay separate from historical true attack names. Only labelled test data supports attack-type statistics. |
+| Performance and About | Interactive metrics, matrix, baseline, false alarms and misses, feature importance, scores export, methods, objectives, sources, architecture and limitations. Global importance cannot establish the reason for one label. |
+| Student materials | [Documentation index](documentation/README.md) links the eight guides and the existing [14-slide presentation](documentation/AI_Network_Intrusion_Detection.pptx). The revised guides provide a 30-second introduction, three-minute demo, seven-minute talk and 66 questions. Group roles are suggestions. No identities or contributions were invented. |
+
+### Design and data boundaries
+
+- Keep the application offline and defensive. No live capture, scanning, attack
+  generation, fabricated relationships, severity, certainty or attack names for uploads.
+  The only predicted labels are **Normal** and **Suspicious**. A flag needs review.
+- Maintain separate Overview and Analyze model selections. The Overview uses saved
+  examples. Alerts and statistics must never reuse an incompatible, pending, failed or
+  cleared upload as a new model result. A browser refresh clears in-memory uploads.
+  The Python CLI is the reference for CSV downloads. Keep the local single-command
+  launch and exclusive port. Health alone does not test inference.
+- Retain the midnight surface, mint actions, blue rings for Normal, amber diamonds for
+  Suspicious, consistent typography, keyboard focus and reduced motion. The updated
+  drawing box follows the viewport and uses ResizeObserver so pointer coordinates still
+  match the drawing. The smaller first screen keeps the controls, model and source visible.
+- Preserve the recorded evaluation. Training has 100,778 rows including 57,098 attacks.
+  Testing has 25,195 rows including 1,532 attacks. No identical three-input triple crosses
+  the split. The 48,632 all-zero records are all in training. That grouping creates a
+  major change in class balance. It does not eliminate every form of evaluation bias.
+  The historical test scores had already been seen in earlier work. Do not tune on them.
+- The default three-input tree achieves 96.03% accuracy yet misses 862 attacks. It catches
+  670, including 450 of 451 portsweep and 0 of 245 nmap. The nine-input forest won
+  validation. The three-input forest has the highest held-out F1 among these saved models.
+  Training-majority predicts Suspicious for every row. See the full five-row metrics and
+  sensitivity results in [the progress log](PROJECT_PROGRESS.md#verified-ml-figures).
+- The seven-row classroom file is unlabelled. The original tree flags 2, 4, 6 and 7.
+  The three-input forest flags 2, 6 and 7. The nine-input models reject that file.
+  On the nine-input classroom file, tree 3, forest 3, tree 9 and forest 9 flag 4, 3, 4
+  and 4 rows respectively. On the 400-row sample the counts are 17, 17, 23 and 25.
+  Model disagreement cannot establish which answer is right without a true label.
+
+## Files in this checkpoint
+
+All paths below are relative to the project root. No data, model, evaluation, lockfile,
+existing slide deck or dependency changed in this handoff.
+
+| Change | Files | Purpose |
+|---|---|---|
+| Added | `.gitattributes` | Preserve CRLF for both evaluation files and the Windows launcher. Treat model bundles and PowerPoint as binary. The Overview compares the raw evaluation hash. |
+| Modified | `frontend/src/components/OverviewPage.jsx`, `frontend/src/components/Settings.jsx`, `frontend/src/overview.js` | Explain review flags on the opening screen, shorten provenance and model notes, retain dataset and file identity. |
+| Modified | `frontend/src/components/PredictionCube.jsx`, `frontend/src/useWidth.js`, `frontend/src/cube.css`, `frontend/src/dashboard.css` | Size the chart for classroom displays, improve contrast, keyboard hints, field selection and responsive spacing. |
+| Modified | `frontend/src/api.js` | Point server recovery guidance to `.\start_dashboard.cmd` instead of a specific broken environment. |
+| Added | `frontend/browser/interaction.spec.js` | Six new Edge tests covering uploads, search, paging, exports, stale states, touch, error recovery and comparisons to saved results. |
+| Added | `package_submission.py`, `tests/test_packaging.py` | Build a repeatable ZIP from a reviewed allowlist. Check trusted inputs, archive entries, contents and SHA-256 inventory. Preserve other existing output files. Six tests. |
+| Added | `documentation/README.md` | Index for students and examiners. |
+| Modified | `documentation/INSTALLATION_GUIDE.md`, `documentation/DEMO_SCRIPT.md`, `documentation/PRESENTATION_GUIDE.md`, `documentation/VIVA_GUIDE.md` | Correct the forest demo count, explain disagreement without guessing, separate clone and ZIP setup, give presentation timings and organize 66 answers under 13 topics. |
+| Modified | `PROJECT_PROGRESS.md`, `OPUS_HANDOFF.md` | Status, evidence, remaining work and restart plan. |
+
+## Actual verification and open issues
+
+The [current checklist](PROJECT_PROGRESS.md) records measured outcomes, timings and log
+paths. Distinguish the incoming revision from tests run after the layout changed.
+
+- **Incoming build** — Vite passed, Node 33/33, Python 32/32, Stage 3 22/22, Stage 6
+  27/27, Overview 38/38. All 48 browser tests passed in 4.9 minutes, including 28 axe
+  checks. The suite covers 12 example/model combinations, CLI bytes or matching errors,
+  rejected inputs, backend outage and retry, response ordering, navigation, charts,
+  keyboard and fallback behavior. All 14 motion checks passed on the first pass.
+- **Revised build** — Vite production build and 33 Node tests passed. The Overview and
+  page specifications passed 9/9 in 17.9 seconds. The new interaction spec passed 6/6
+  separately in 1.1 minutes. It compared the nine-input forest's 400-row results and
+  filtered downloads with Python, including the 14 flagged TCP rows. It also checked the
+  visible chooser, pending downloads, refresh, model compatibility, 18 historical types,
+  all five matrices, scores export and emulated touch at 390 × 844. No console or page
+  errors in that run. The nine targeted tests overlap the original 48. Do not add all
+  three figures together or claim a combined 54-test run.
+- **Visual evidence** — Both capture passes reported no page overflow or console errors.
+  Eight states at 1920 × 1080, 1536 × 864, 1366 × 768, 1280 × 720, 768 × 1024 and
+  390 × 844 were captured. See `.verification/screens/astra1/` and `astra2/`. Selected
+  screenshots were inspected, including the default 1280 × 720 cube, 1366 × 768 sample
+  and 390 × 844 phone. At 390 px the sample's “383 of 400 records” wraps unevenly. Check
+  that and dense axis labels without reducing legibility. Motion passed 13/14 then
+  14/14 unchanged. See the first task. No complete accessibility rerun after the edits.
+- **Document checks** — The question numbers are consecutive from 1 to 66. All 44 local
+  link paths resolved. Ten PowerShell blocks parsed without syntax errors. This check
+  does not verify heading anchors or prove the setup commands work. The original 14
+  slides were rendered read-only in PowerPoint 16 under `.verification/guide/original/`.
+  No slide changes were applied. Render script and original scratch copy are local.
+- **Packaging** — Six isolated packaging tests passed. A dry run validated 129 named
+  project files and `NIDS/SHA256SUMS.txt`. An earlier scratch package was extracted
+  and rebuilt byte-identically. The last local verification archive was
+  `.verification/astra/handoff-dry-run.zip` with SHA-256
+  `e741ba57cf32d9aadeed3b24c953046971154b253afda47080ee29fa8c0ea984`.
+  This is a scratch snapshot only. No final submission ZIP has been published, and no
+  fresh installation or launch from that extraction has been verified. Rerun packaging
+  after further edits. Do not include scratch directories in the distribution.
+
+## Remaining work in order
+
+1. **Testing and visual QA** — Resolve the motion observation. Complete a manual
+   desktop, projector, tablet and phone pass on all six pages. Include keyboard and
+   touch focus, flat and 3-D views, crowded points, reduced motion, responsive tables,
+   filter exports, backend errors and browser console. Check the final build with the
+   full suites together. Keep the exact seven-row and 400-row expectations above.
+2. **University material corrections** — Inspect `documentation/PROJECT_REPORT.md`,
+   `SYSTEM_ARCHITECTURE.md`, `FINAL_TEST_REPORT.md` and the deck against code. Report
+   tree depth 6 (51 leaves), distinguish probability averaging from hard voting, verify
+   true negatives and class counts, and remove unsupported causes for missed attacks.
+   In `serve_dashboard.py` ordinary rejected CSV content returns HTTP 200 with
+   `ok: false` and an error. HTTP 400 covers request problems such as an unknown model.
+   Document the four-column training checker separately from the prediction schema.
+   The report and test guide quote earlier totals. Reconcile the observed npm 11.20.0
+   on this run with older 12.2.1 references. Use recorded results and dates.
+3. **Slides and guides** — Check slide 1 for the group-name prompt. Never invent names.
+   Check slides 3, 5 and 14 for absolute leakage claims, slide 6 for depth and forest
+   wording, slide 9 for causal guesses, slide 10 for pipeline and download claims, and
+   slide 12 for stale test counts. Preserve editability. Render and inspect all slides
+   again. Rehearse the revised demo, verify the 30-second, three-minute and seven-minute
+   guides and beginner answers, and confirm suggested group responsibilities. Make the
+   root README current, retire the legacy runner directions and remove references to
+   files excluded from the student package. Recheck frontend README and doc links.
+4. **Installation and package** — Check a fresh Git clone's evaluation hashes and the
+   guide's scratch training instructions. Test a fresh ZIP extraction in a short path
+   with a new environment and locked Node dependencies. Verify the launcher from the
+   extracted root, all Python verifiers, CLI parity, browser and Streamlit flows there.
+   Check redistribution terms and retain citations for
+   [NSL-KDD](https://www.unb.ca/cic/datasets/nsl.html) and Tavallaee et al. (2009).
+   Ensure no private CSVs, credentials, personal configuration, installed packages,
+   logs, local scratch files or obsolete AI workflows are included. Update the explicit
+   packaging list for any new source. Preserve previous archives with a different path.
+5. **Phase 10** — Freeze one candidate commit and its evidence. Follow `AGENTS.md` for
+   four separate, independent GPT-6.3 Astra read-only reviewers in parallel, covering
+   software engineering, ML, professional UI/UX and the university examiner. Require a
+   verdict, severity, evidence, proposed fixes and untested areas from each. Fix issues,
+   retest and obtain affected re-reviews. Record all four outcomes in the final test
+   report and the progress log. None of the implementation agents or previous audits
+   count as these final reviews. All four remain pending.
+6. **Delivery** — After the final corrections, rebuild and check the actual clean ZIP,
+   commit and push reviewed source milestones and verify the remote. Give the user
+   a concise summary, URL and exact Windows command, features, real results, limits,
+   four verdicts, archive and document locations, a simple architecture explanation and
+   the first viva practice exercise. Keep the current project's limitations visible.
+
+## Windows PowerShell restart commands
+
+Use the folder containing `start_dashboard.cmd`. On this computer the working
+environment is `.venv312` with Python 3.12.14. The old Python 3.15 environment had
+native-module policy failures. Leave it and Windows policy intact. Node 26.12.1,
+npm 11.20.0 and Microsoft Edge were used here. If this is another computer, follow
+[INSTALLATION_GUIDE.md](documentation/INSTALLATION_GUIDE.md) first.
+
+### Inspect before editing and start the production dashboard
 
 ```powershell
-git status --short --branch
-git log -3 --oneline --decorate
+git status --short --branch -uall
+git log -8 --oneline --decorate
 git diff --stat
 git diff --cached --stat
 git remote -v
+git rev-parse HEAD
 git ls-remote --symref origin HEAD
-$py = ".\.venv312\Scripts\python.exe"
-& $py --version
-& $py -m pip check
-& $py -c "import sklearn.tree, sklearn.ensemble, pandas, streamlit, predict_csv, model_catalog; print([predict_csv.load_model(m['model_path']).name for m in model_catalog.MODELS])"
+Get-Content AGENTS.md,PROJECT_PROGRESS.md,OPUS_HANDOFF.md -Encoding UTF8
+.\.venv312\Scripts\python.exe -m pip check
 npm.cmd --prefix frontend run build
-& $py serve_dashboard.py --no-browser
+.\start_dashboard.cmd --no-browser
 ```
 
-Open http://127.0.0.1:8765/ manually. The server stays in this terminal until Ctrl+C. To launch with an automatic browser instead, run `.\.venv312\Scripts\python.exe serve_dashboard.py`. No separate .cmd launcher exists. The server can rebuild stale assets. Restart it after Python or model changes. It loads each model when first needed, so health alone cannot prove inference works.
+The normal one-command launcher is `.\start_dashboard.cmd`. With `--no-browser` open
+[http://127.0.0.1:8765/](http://127.0.0.1:8765/) manually. Leave that terminal open.
+Use Ctrl+C to stop it before running another copy, including an extracted package.
 
-Use a second PowerShell terminal from the root while the server runs.
+### Run tests in a second root terminal
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:8765/api/health
-node --test frontend/tests/analyze.test.js
+$py = (Resolve-Path .\.venv312\Scripts\python.exe).Path
+$work = (New-Item -ItemType Directory -Path (Join-Path .verification ([guid]::NewGuid().ToString('N')))).FullName
+& $py check_csv.py data\practice_traffic.csv
+& $py check_csv.py data\practice_missing_column.csv
+$LASTEXITCODE
+& $py predict_csv.py data\example_unlabeled.csv "$work\tree.csv"
+& $py predict_csv.py data\example_unlabeled.csv "$work\forest.csv" --model artifacts\stage6\rf_3features.joblib
+& $py -m unittest discover -s tests -v
+& $py verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3
+& $py verify_stage6.py
+& $py verify_overview_data.py
 Push-Location frontend
 try {
-    .\node_modules\.bin\playwright.cmd test routes.spec.js
+    node browser\motion-check.mjs
+    npm.cmd test
+    npm.cmd run test:browser -- browser/interaction.spec.js
+    npm.cmd run test:browser
+    node browser\capture.mjs ("review-" + (Get-Date -Format yyyyMMdd-HHmmss))
 } finally {
     Pop-Location
 }
 ```
 
-The Playwright config uses installed Microsoft Edge and assumes the server is already running. It does not start a second copy. The first smoke run passed with a harmless Node colour-environment warning. The accessibility library is installed but no full axe audit has run. Optional development server with API proxy in another terminal is `npm.cmd --prefix frontend run dev`. Streamlit can be run separately with `.\.venv312\Scripts\python.exe -m streamlit run app.py`.
+The intentionally incomplete practice file should exit 1 and name `bytes_received`.
+Check each result separately. A later successful command does not prove earlier tests
+passed. The Playwright configuration targets installed Edge and an existing server.
+For the optional training-only experiment run
+`& $py validation_sensitivity.py data\prepared\nsl_kdd_train_extended.csv`.
+Regenerate Overview JSON only from verified changed sources via `export_overview_data.py`.
 
-### Recheck data, inference and training without overwriting the originals
+### Test a release candidate separately, then create the deliverable
 
-These commands assume the existing local dataset and artifacts. The scratch folder is unique per run. Stop if a command fails unexpectedly. The missing-column practice check intentionally exits 1.
-
-```powershell
-$py = ".\.venv312\Scripts\python.exe"
-$work = ".verification\resume-" + (Get-Date -Format "yyyyMMdd-HHmmss")
-New-Item -ItemType Directory -Path $work -Force | Out-Null
-& $py check_csv.py data\practice_traffic.csv
-& $py check_csv.py data\practice_missing_column.csv
-$LASTEXITCODE
-(Get-Content data\practice_traffic.csv) -replace 'bytes_sent', ' bytes_sent ' | Set-Content -LiteralPath "$work\padded.csv" -Encoding ascii
-& $py check_csv.py "$work\padded.csv"
-& $py prepare_data.py data\raw\KDDTrain+.txt "$work\basic.csv"
-& $py check_csv.py "$work\basic.csv"
-& $py prepare_extended.py data\raw\KDDTrain+.txt "$work\basic.csv" "$work\extended.csv"
-Get-FileHash "$work\basic.csv","$work\extended.csv",data\prepared\*.csv
-& $py train_model.py "$work\basic.csv" "$work\tree1" --seed 42
-& $py train_model.py "$work\basic.csv" "$work\tree2" --seed 42
-Get-FileHash "$work\tree1\heldout_predictions.csv","$work\tree2\heldout_predictions.csv",artifacts\stage3\heldout_predictions.csv
-& $py verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3
-& $py predict_csv.py data\example_unlabeled.csv "$work\tree.csv"
-& $py predict_csv.py data\example_unlabeled.csv "$work\forest.csv" --model artifacts\stage6\rf_3features.joblib
-& $py -m unittest discover -s tests -v
-& $py verify_stage6.py
-& $py verify_overview_data.py
-& $py train_compare.py data\prepared\nsl_kdd_train_extended.csv "$work\comparison"
-& $py verify_stage6.py "$work\comparison"
-Get-FileHash "$work\comparison\heldout_predictions.csv",artifacts\stage6\heldout_predictions.csv
-& $py validation_sensitivity.py data\prepared\nsl_kdd_train_extended.csv
-```
-
-The full comparison and cold native imports may take several minutes. The saved test count and SHA checks are in PROJECT_PROGRESS.md. Only regenerate `frontend/src/data/overview.json` with `& $py export_overview_data.py` when inputs change, then rerun its verifier, inspect the diff and rebuild. Never hand-edit the JSON to match expected scores.
-
-### Another computer or a clean clone
-
-The installed environment references a local base Python and cannot be copied. Use Python 3.12 with pip, a current Node.js compatible with the locked Vite build, npm and Microsoft Edge for browser tests. Local versions tested here were Python 3.12.14, scikit-learn 1.9.1, pandas 3.1.1, Streamlit 1.67.0, Node 26.12.1 and npm 11.20.0. In a **new** clone only, run:
+Run from the root after stopping the first server. A new scratch extraction keeps the
+working project's data, models and dependencies untouched.
 
 ```powershell
-py -3.12 -m venv .venv312
-$py = ".\.venv312\Scripts\python.exe"
-& $py -m pip install -r requirements.txt
+$py = (Resolve-Path .\.venv312\Scripts\python.exe).Path
+$trial = Join-Path $env:TEMP ("nids-" + [guid]::NewGuid().ToString('N').Substring(0,8))
+New-Item -ItemType Directory -Path $trial | Out-Null
+& $py package_submission.py --output "$trial\candidate.zip"
+& $py package_submission.py --verify --output "$trial\candidate.zip"
+Expand-Archive -LiteralPath "$trial\candidate.zip" -DestinationPath $trial
+Set-Location "$trial\NIDS"
+& $py -m venv .venv312
+.\.venv312\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv312\Scripts\python.exe -m pip check
 npm.cmd --prefix frontend ci
 npm.cmd --prefix frontend run build
-& $py serve_dashboard.py --no-browser
+.\start_dashboard.cmd --no-browser
 ```
 
-For a full verifier run in a new clone, the Git ignore rules omit raw/prepared data and held-out CSVs. Obtain KDDTrain+.txt using README Stage 2 and verify SHA-256 `1B86D2F957B33082081BBA410FE129B475EFEBCC13C9014C3F447C8271AADF95`. Generate the two prepared CSVs under the paths in README. Train Stage 3 in a scratch folder and verify its held-out CSV hash before copying **only the missing CSV** to `artifacts/stage3/heldout_predictions.csv`. Repeat for Stage 6 after Stage 3 is available. The expected hashes are below. Do not replace saved bundles or evaluations. This clean-clone procedure still needs its own end-to-end test.
-
-| Prediction CSV | SHA-256 of both original and rerun |
-|---|---|
-| Stage 3 | `5E079F10F6401765A22FFA5BA9CC90DD4E24D1C6414BB769629076D657FF1C43` |
-| Stage 6 | `739E424A225DD91BF8DCC710A36EC69B1C925049E86518FDF1BF1EA216B4031B` |
-
-## Source map and changes
-
-The original archive predates Git. Most backend work is already in the interrupted commit `5386bcb`. The new checkpoint contains the two missing page implementations, stylesheet, browser test and config, unfinished statistics helpers, suggested group roles and the two handoff documents. Files are grouped here to distinguish code already in use from work in progress.
-
-| Area | Created or changed | Purpose and state |
-|---|---|---|
-| Workflow | `AGENTS.md`, `.gitignore`, `PROJECT_PROGRESS.md`, `OPUS_HANDOFF.md` | Current guidance, exclusions, evidence and handoff. Git and the interrupted checkpoint were supplied during recovery. The earlier handoff draft has a local backup. |
-| Data | `prepare_data.py`, `prepare_extended.py`, new `pipeline_files.py` | Strict input checks, no input/output aliasing and staged writes with rollback. Original raw and prepared data preserved. |
-| Training | `train_model.py`, `train_compare.py`, new `validation_sensitivity.py` | Validate data, protect output sets, fit categories using training data, preserve grouped seed-42 comparison, and diagnose fold weighting without changing winners. |
-| Verification | `verify_stage3.py`, `verify_stage6.py` | Recompute split membership, counts, input hashes, source rows, model settings, feature order, predictions, baseline and metrics. Stage 6 accepts an optional comparison directory. |
-| Inference | `predict_csv.py`, `serve_dashboard.py`, `app.py` | Validate model metadata, share CSV parsing and writing, isolate missing model/example errors, handle cleared uploads and missing saved results. The original Stage 5 app remains unchanged. |
-| React data | `export_overview_data.py`, `verify_overview_data.py`, `frontend/src/data/overview.json`, `frontend/src/overview.js` | Export real demo predictions, attack summaries, baseline, training totals, folds, settings, top inputs and error breakdowns. Verify the exported values. |
-| Dependencies | `frontend/package.json`, `frontend/package-lock.json` | Added Playwright and axe as development tools. Python requirements unchanged. |
-| App shell | `frontend/public/favicon.svg`, `frontend/src/main.jsx`, `App.jsx`, `views.js`, `components/Masthead.jsx`, new `dashboard.css` | Real six-page navigation, page focus and skip link, active route, local processing cue, responsive dark layout. Paths here and below are relative to frontend/src unless otherwise specified. |
-| Overview | `components/OverviewPage.jsx`, `Breakdown.jsx`, `PredictionField.jsx` | Dashboard intro, direct Analyze access, proportion bar, chart picker focus and keyboard changes. Existing SVG log plot remains. |
-| Analysis | `components/AnalyzePage.jsx`, `components/AlertsPage.jsx`, `useAnalyzeState.js`, `useAlertsState.js`, `alerts.js`, `api.js`, `download.js`, new `analyze.css` | Search, coherent selected row after filtering, clear and retry, consistent server column positions, full and filtered exports and status handling. |
-| New pages | `components/PerformancePage.jsx`, `components/AboutPage.jsx` | Baseline and model comparison, metric highlighting, confusion matrix, false alarms, missed cases, scores download, method and input guide, top inputs and limits. |
-| Draft | New `frontend/src/stats.js` | Unconnected helpers for traffic sources, input filters and distributions. No corresponding new page or tests yet. |
-| Tests | New `tests/test_api.py`, `test_prediction.py`, `test_preparation.py`, `test_streamlit.py` under tests, `frontend/tests/analyze.test.js`, `frontend/playwright.config.js`, `frontend/browser/routes.spec.js` | See the evidence table in PROJECT_PROGRESS.md. |
-| Student material | New `documentation/GROUP_RESPONSIBILITIES.md` | Suggested roles only. Its references to the report and viva guide are pending. No names or actual contributions were invented. |
-
-### Architecture and design decisions
-
-- CLI, Streamlit and HTTP inference share `predict_csv.py`. React sends CSV bytes to the local `POST /api/predict?model=<id>`. The model ID resolves via `model_catalog.py`. The server does not accept model uploads. Full prediction and alert CSVs come from Python. Subset downloads use the server's rows and labels with CSV escaping.
-- The React Overview uses precomputed predictions for bundled examples. Analyze CSV and Alerts share the current inference state. Request identifiers guard against late responses. Refresh clears in-memory files and restores initial page state while keeping the hash route. Attack Statistics currently reads the saved historical benchmark only. Model Performance and About read exported evaluation data.
-- Blue circles mean Normal, amber diamonds mean Suspicious. Mint marks controls and focus against midnight surfaces. The UI uses the locally bundled Atkinson Hyperlegible Next font. The SVG uses true byte coordinates with logarithmic decades and dedicated zero lanes. Preserve this quantitative option even after adding depth. No made-up live feed, locations or connections.
-- The original 3-input tree remains the default for the classroom demo. The 9-input forest won validation. The 3-input forest achieved the highest held-out F1. Keep the distinctions visible. The baseline always flags Suspicious because that was the training majority. The test rows come from KDDTrain+, not KDDTest+. Feature importance is global, not an explanation for one prediction.
-- The README's earlier single-split history matters. Report the original comparison honestly. Keep future experimental evaluation separate from the historical test data.
-
-## Remaining master requirements
-
-1. **Visual design and motion.** Finish a distinctive scientific analytics interface with readable laptop/projector typography, restrained depth, consistent icons, controls, tooltips and responsive navigation. The first Overview screenshot shows a dense mobile header, wrapped navigation and a truncated model name. Keep labels legible, shorten the first-screen controls and bring the data forward. Add meaningful counter, chart, page, selection, model-change and loading feedback. Respect reduced motion and lower-powered devices.
-2. **Signature Overview.** Build a genuine dimensional prediction view from the selected records. Keep the accurate 2D alternative and a graceful fallback. Provide hover/focus and touch details, keyboard movement, reset, useful zoom, duplicate/overlap selection and visible changed labels. Keep counts, dataset/model choices, provenance, linked inspector, demo labels and direct Analyze access. Recheck existing picker focus on dense samples.
-3. **Finish all six views.** Analyze needs a downloadable template matching the chosen inputs and clear preview behavior. Verify drag/drop, browsing, required-column guidance, loaders, invalid-file recovery, search, filters, pagination, model switching, clear and downloads. Alerts still needs a searchable table with selectable details and traffic filters alongside existing cards, grouping, ordering, source and exports. Attack Statistics needs the current-file work described above. Show feature importance on Performance as well as About. Expand About with the problem, objectives, interactive architecture diagram, future work and source details. Remove obsolete placeholder code only after confirming it has no consumers. Update stale README and package wording.
-4. **Integration.** Verify on every transition that model, file, results, alerts, statistics and download contents agree. Never relabel an old result as a new model. Preserve the analysis when changing pages, handle cleared state and explain refresh. Make missing APIs and optional resources recoverable. Keep Python authoritative.
-5. **QA.** The single browser smoke run is limited. Add real CSV upload and export comparisons to the CLI for every compatible model and all demos. Include empty files, duplicate/missing headers, negatives, invalid numbers, unsupported categories, incorrect model/file combinations, unavailable backend, retry, rapid changes, zero alerts, chart selection, grouping, paging, search, keyboard, reduced motion and browser errors. Test every control and dropdown. Run axe and manual contrast/focus checks. Inspect all pages at 1920×1080, 1536×864, 1366×768, 1280×720, 768×1024 and 390×844 in at least two improvement passes. Retest production assets. Earlier screenshots cover only Overview at two sizes.
-6. **University materials.** In `documentation/`, finish `PROJECT_REPORT.md` with abstract, introduction, problem, objectives, scope, technologies, dataset, methodology, implementation, results, limitations, future work, conclusion and references. Write `VIVA_GUIDE.md`, `PRESENTATION_GUIDE.md`, `DEMO_SCRIPT.md`, `SYSTEM_ARCHITECTURE.md`, `INSTALLATION_GUIDE.md` and `FINAL_TEST_REPORT.md`. Recheck the existing group plan. Cover key files/functions, a 30-second introduction, 3-minute demo and 7-minute talk. Supply 60+ accurate viva Q&As across beginner programming, Python, ML, defensive cybersecurity, data preparation, trees, forests, metrics, frontend, backend, integration, project choices and difficult examiner questions. Include upload flow, model disagreements, missing data, misleading accuracy and offline limits.
-7. **Presentation and packaging.** The planned 13-slide `documentation/AI_Network_Intrusion_Detection.pptx` was not authored. Create 12–15 editable slides and inspect the render. Verify a one-command Windows start from the root, document another-computer setup, package source, manifests, trusted models, allowed samples, required evidence, tests, docs and deck. Include NSL-KDD attribution and the Tavallaee et al. 2009 paper. Exclude secrets, private traffic, installed dependencies, environments, logs and local config. Test the extracted ZIP separately. The recovery ZIPs are not submission packages.
-8. **Final review.** Before sign-off, follow the four independent review roles and model requirement in AGENTS.md. Give reviewers the same candidate and test evidence. Record each verdict, severity, evidence, fixes and untested areas, then repair, rerun and obtain affected re-reviews. All four final reviews remain pending. Do not declare completion based on the production build alone.
-9. **Final delivery.** Report the launch command, URL, implemented features, actual results, limitations, review verdicts, ZIP and documentation paths, plain-language architecture and first viva practice exercise. Keep each claim tied to verified evidence.
-
-## Recovery details
-
-The original pre-handoff draft of this file and the earlier progress notes are retained locally in `.checkpoints/`. The ignored `.venv312/`, `.verification/`, existing data and model files remain intact. The temporary Edge session and the Python test server were closed. No background development or review is running.
+Re-run the second-terminal checks **from the extracted NIDS folder**. Stop that server
+and return to the original project root. For the finished submission only, run
+`.\.venv312\Scripts\python.exe package_submission.py` followed by
+`.\.venv312\Scripts\python.exe package_submission.py --verify`. The target is
+`submission\AI_Network_Intrusion_Detection_System.zip`. If another file already exists,
+choose a fresh `--output` name. The ZIP stays out of Git. Stage only reviewed project
+files, check `git diff --cached --check` and `git diff --cached --stat`, commit and push
+`git push origin main`. Never force-push or discard other work.

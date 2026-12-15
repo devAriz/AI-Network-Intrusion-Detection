@@ -4,7 +4,7 @@ import {
   AXES, clampView, DEFAULT_VIEW, farSides, layoutCube, makeProjector, rowsNearPoint, ZOOM_LIMITS,
 } from "../fieldLayout3d.js";
 import { COLUMN_LABELS, formatCell, formatCount, listInWords } from "../overview.js";
-import useWidth from "../useWidth.js";
+import { useElementSize } from "../useWidth.js";
 import MarkPicker from "./MarkPicker.jsx";
 import "../cube.css";
 
@@ -145,8 +145,7 @@ function Frame({ cube, project, sides, center, width }) {
 export default function PredictionCube({ file, result, selectedRow, onSelect, change }) {
   const boxRef = useRef(null);
   const stageRef = useRef(null);
-  const width = useWidth(boxRef);
-  const height = Math.round(Math.min(460, Math.max(300, width * 0.6)));
+  const { width, height } = useElementSize(boxRef);
   const base = useId().replace(/:/g, "");
   const markId = `cube${base}`;
   const amber = `cubeamber${base}`;
@@ -336,7 +335,8 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
                 onPointerCancel={() => { drag.current = null; }} onPointerLeave={() => setHover(null)}>
                 <defs>
                   <radialGradient id={`${base}glow`} cx="50%" cy="38%" r="70%">
-                    <stop offset="0" stopColor="#24406a" stopOpacity="0.55" />
+                    <stop offset="0" stopColor="#1c5788" stopOpacity="0.58" />
+                    <stop offset="0.65" stopColor="#142f4c" stopOpacity="0.4" />
                     <stop offset="1" stopColor="#0b1119" stopOpacity="0" />
                   </radialGradient>
                   <linearGradient id={amber} x1="0" y1="0" x2="1" y2="1">
@@ -449,13 +449,13 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
       </div>
       <div className="field-caption">
         <p>
-          <strong>Drag to turn the cube; select a mark or a table row to inspect it.</strong> Left to
-          right is bytes sent, bottom to top bytes received, front to back duration. Each grid line is
-          ten times the one before, and zero sits in the shaded band at the start of each axis.
+          <strong>Drag to turn. Select a mark or a table row to inspect it.</strong> Each step above zero
+          multiplies the value by ten. Shaded bands separate zero from positive values.
           {small && cube.groups.map((rows) => (
             <span key={rows.join("-")}> Rows {listInWords(rows.map(String))} have identical values, so they sit side by side.</span>
           ))}
         </p>
+        <p className="cube-key-help">Use the arrow keys to select a record, Shift + arrows to turn, + or − to zoom and 0 to reset.</p>
         {!small && (
           <p>
             All {formatCount(file.total)} records are drawn at {formatCount(cube.distinct)} distinct points.
