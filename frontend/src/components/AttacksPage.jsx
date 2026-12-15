@@ -3,7 +3,20 @@ import { ATTACK_STATS, formatCount, getModel, HELDOUT_SET, listInWords, MODELS }
 import {
   ATTACK_INFO, CATEGORY_INFO, categoriesFor, FEW_RECORDS, findType, neverCaught, TOTAL_ATTACKS,
 } from "../attacks.js";
+import { pickSource, trafficSources } from "../stats.js";
 import { ShapeIcon } from "./Breakdown.jsx";
+import TrafficStats from "./TrafficStats.jsx";
+
+// "On this page" links move focus as well as scrolling, without changing the page address
+// (the address holds the current page, #/attacks).
+function jumpTo(event, id) {
+  event.preventDefault();
+  const target = document.getElementById(id);
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
+  if (target && !target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+  target?.focus({ preventScroll: true });
+}
 
 const NUMBER_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 const inWords = (n) => NUMBER_WORDS[n] ?? formatCount(n);
@@ -195,8 +208,10 @@ function AbsentNote() {
   );
 }
 
-export default function AttacksPage({ state }) {
+export default function AttacksPage({ state, overview, analyze, comparison }) {
   const model = getModel(state.modelId);
+  const sources = trafficSources(overview, analyze);
+  const source = pickSource(sources, state.source);
   // On narrow screens the details panel sits below the table, so bring it into view.
   function select(name) {
     state.actions.setSelected(name);
@@ -211,10 +226,24 @@ export default function AttacksPage({ state }) {
       <header className="analyze-head">
         <h2 className="page-title">Attack Statistics</h2>
         <p className="lede">
-          Which kinds of attack each model catches and which it misses, measured on the{" "}
-          {formatCount(HELDOUT_SET.records)} labelled held-out records ({formatCount(TOTAL_ATTACKS)} of
-          them attacks) that no model trained on. These numbers describe the models, not a file you
-          upload.
+          Two kinds of numbers. First, what a model flagged in the data you are looking at. Second,
+          which kinds of attack each model catches and misses on {formatCount(HELDOUT_SET.records)}{" "}
+          labelled test records, where the true answers are known.
+        </p>
+        <nav className="page-jump" aria-label="On this page">
+          <a href="#traffic-title" onClick={(event) => jumpTo(event, "traffic-title")}>Predictions in your data</a>
+          <a href="#history-title" onClick={(event) => jumpTo(event, "history-title")}>Known attack types in test data</a>
+        </nav>
+      </header>
+
+      <TrafficStats sources={sources} source={source} onSource={state.actions.setSource} comparison={comparison} />
+
+      <header className="history-head">
+        <h3 id="history-title" className="page-subtitle" tabIndex={-1}>Known attack types in labelled test data</h3>
+        <p className="lede">
+          Measured on the {formatCount(HELDOUT_SET.records)} held-out NSL-KDD records
+          ({formatCount(TOTAL_ATTACKS)} of them attacks) that no model trained on. Each test record
+          came with its true attack name, so these numbers describe the models, not your file.
         </p>
       </header>
 

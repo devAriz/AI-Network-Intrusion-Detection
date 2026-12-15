@@ -1,78 +1,149 @@
-import { describeColumns, inputText } from "./alerts.js";
+// Statistics about the data on screen now: the current Analyze CSV results or the Overview's
+// example file. Everything here only counts labels that Python already gave; nothing here
+// runs a model or guesses an attack type (the models only answer Normal or Suspicious).
+import { describeColumns, inputText, stripLikePython } from "./alerts.js";
+import { getResult, LABELS, MODELS } from "./overview.js";
 
-// These three numeric measurements are shared by all four models.
+// These three measurements are read by all four models, so every source has them.
 export const TRAFFIC_COLUMNS = ["duration_seconds", "bytes_sent", "bytes_received"];
 
-export const ALERT_FILTERS = [
-  { id: "all", label: "All alerts" },
-  { id: "empty", label: "No bytes either way" },
-  { id: "no-reply", label: "No bytes received" },
-  { id: "reply", label: "Some bytes received" },
-  { id: "instant", label: "Zero duration" },
-  { id: "lasting", label: "Positive duration" },
-];
+// The ranges each measurement is counted in. Zero always has its own range, because "no
+// bytes at all" or "no time at all" means something different from "a few". Every other
+// range includes its lower bound and excludes its upper bound.
+export const RANGES = {
+  duration_seconds: {
+    bounds: [1, 10, 60],
+    labels: ["0 s", "Under 1 s", "1 s to under 10 s", "10 s to under 60 s", "60 s or more"],
+  },
+  bytes_sent: {
+    bounds: [100, 1000, 10000],
+    labels: ["0 bytes", "1 to 99", "100 to 999", "1,000 to 9,999", "10,000 or more"],
+  },
+  bytes_received: {
+    bounds: [100, 1000, 10000],
+    labels: ["0 bytes", "1 to 99", "100 to 999", "1,000 to 9,999", "10,000 or more"],
+  },
+};
 
-function inputPositions(columns) {
-  return Object.fromEntries(columns.inputs.map(({ name, index }) => [name, index]));
+// Which range a value falls in: 0 for zero, then one range per bound, then the open top.
+export function binIndex(value, bounds) {
+  if (value === 0) return 0;
+  const index = bounds.findIndex((bound) => value < bound);
+  return index === -1 ? bounds.length + 1 : index + 1;
 }
 
-// Filter only the already matched alerts, keeping their original CSV row numbers.
-export function filterAlerts(result, rows, columns, filter) {
-  if (filter === "all") return rows;
-  const positions = inputPositions(columns);
-  return rows.filter((row) => {
-    const cells = result.rows[row - 1];
-    const value = (name) => Number(inputText(cells, positions[name]));
-    switch (filter) {
-      case "empty": return value("bytes_sent") === 0 && value("bytes_received") === 0;
-      case "no-reply": return value("bytes_received") === 0;
-      case "reply": return value("bytes_received") > 0;
-      case "instant": return value("duration_seconds") === 0;
-      case "lasting": return value("duration_seconds") > 0;
-      default: return true;
-    }
-  });
+// The Analyze results count only when they belong to the file and model selected now and
+// nothing is running or failed. A pending, stale, failed or cleared analysis is never used.
+export function analysisReady(analyze) {
+  return Boolean(analyze?.current && analyze.result && !analyze.running && !analyze.error);
 }
 
-// Keep zeros separate. All other bins include the lower bound and exclude the upper.
-const BYTE_BINS = ["0", "1–99", "100–999", "1,000–9,999", "10,000+"];
-const TIME_BINS = ["0", "Over 0 to <1", "1 to <10", "10 to <60", "60+"];
-
-export function trafficDistributions(file, result) {
-  const positions = file ? null : inputPositions(describeColumns(result));
-  return TRAFFIC_COLUMNS.map((name) => {
-    const seconds = name === "duration_seconds";
-    const bins = (seconds ? TIME_BINS : BYTE_BINS).map((label) => ({ label, Normal: 0, Suspicious: 0 }));
-    const [small, medium, large] = seconds ? [1, 10, 60] : [100, 1000, 10000];
-    result.predictions.forEach((prediction, index) => {
-      const value = Number(file ? file.records[index].values[name]
-        : inputText(result.rows[index], positions[name]));
-      const bin = value === 0 ? 0 : value < small ? 1 : value < medium ? 2 : value < large ? 3 : 4;
-      bins[bin][prediction] += 1;
+/**
+ * The data sources that can be described right now, best first:
+ * - "analysis": the current Analyze CSV results (from the local Python server);
+ * - "overview": the Overview's example file with its chosen model, if that model can read it.
+ * Each source gives its file name, the model that labelled it, its labels in row order and
+ * a way to read a measurement of a row, exactly as Python read it (spaces stripped).
+ */
+export function trafficSources(overview, analyze) {
+  const sources = [];
+  if (analysisReady(analyze)) {
+    const { result } = analyze;
+    const at = Object.fromEntries(describeColumns(result).inputs.map(({ name, index }) => [name, index]));
+    sources.push({
+      id: "analysis",
+      key: `analysis:${result.analysisId}`,
+      fileName: result.fileName,
+      model: result.model,
+      predictions: result.predictions,
+      counts: result.counts,
+      shares: result.shares,
+      value: (row, column) => Number(inputText(result.rows[row - 1], at[column])),
     });
-    return { name, bins };
+  }
+  if (overview?.result?.ok) {
+    const { file, model, result } = overview;
+    sources.push({
+      id: "overview",
+      key: `overview:${file.id}:${model.id}`,
+      datasetId: file.id,
+      fileName: file.fileName,
+      model: { id: model.id, name: model.name },
+      predictions: result.predictions,
+      counts: result.counts,
+      shares: result.shares,
+      value: (row, column) => Number(stripLikePython(file.records[row - 1].values[column])),
+    });
+  }
+  return sources;
+}
+
+// The chosen source if it is available, otherwise the best one there is (or null).
+export function pickSource(sources, choice) {
+  return sources.find((source) => source.id === choice) ?? sources[0] ?? null;
+}
+
+/**
+ * For each measurement, how many records fall in each range and how many of those the
+ * model flagged. Every record is counted exactly once per measurement, so each
+ * measurement's ranges add up to the number of records.
+ */
+export function trafficDistributions(source) {
+  return TRAFFIC_COLUMNS.map((column) => {
+    const { bounds, labels } = RANGES[column];
+    const bins = labels.map((label) => ({ label, total: 0, Normal: 0, Suspicious: 0 }));
+    source.predictions.forEach((prediction, index) => {
+      const bin = bins[binIndex(source.value(index + 1, column), bounds)];
+      bin.total += 1;
+      bin[prediction] += 1;
+    });
+    return { column, bins, largest: Math.max(...bins.map((bin) => bin.total)) };
   });
 }
 
-// An uploaded file can have the same name as an example but different contents.
-// Check every field and row in order before using any saved comparison.
-export function sameRecords(file, result) {
-  if (file.total !== result.rows.length || !file.total) return false;
-  const names = Object.keys(file.records[0].values);
-  if (names.length !== result.header.length || names.some((name, i) => name !== result.header[i])) return false;
-  return result.rows.every((row, i) =>
-    row.length === names.length && names.every((name, j) => file.records[i].values[name] === row[j]));
+// What one model said about a source's file, in the shape the comparison table uses.
+function labelCounts(predictions) {
+  return {
+    ok: true,
+    predictions,
+    counts: Object.fromEntries(LABELS.map((label) => [label, predictions.filter((p) => p === label).length])),
+  };
 }
 
-// A pending replacement may leave the previous result in memory. It is never a source.
-export function trafficSource(overview, analyze, choice) {
-  const available = Boolean(analyze.current && analyze.result && !analyze.running && !analyze.error);
-  const useAnalysis = available && choice !== "overview";
-  const file = useAnalysis ? null : overview.file;
-  const result = useAnalysis ? analyze.result : overview.result;
-  return {
-    available, useAnalysis, file, result,
-    model: useAnalysis ? result.model : overview.model,
-    fileName: useAnalysis ? result.fileName : file.fileName,
-  };
+/**
+ * Every model's labels for the source's file, or why a model can't read it.
+ * - Overview files: the predictions saved in overview.json (made by predict_csv.py).
+ * - The current analysis: the source's own model, plus any answers fetched from Python
+ *   for the other models (`fetched`, keyed by model id). A model not asked yet is missing.
+ */
+export function modelResults(source, fetched = {}) {
+  const results = {};
+  for (const model of MODELS) {
+    if (model.id === source.model.id) {
+      results[model.id] = labelCounts(source.predictions);
+    } else if (source.id === "overview") {
+      const saved = getResult(source.datasetId, model.id);
+      results[model.id] = saved.ok ? labelCounts(saved.predictions) : { ok: false, error: saved.reason };
+    } else if (fetched[model.id]) {
+      const answer = fetched[model.id];
+      results[model.id] = answer.ok ? labelCounts(answer.predictions) : { ok: false, error: answer.error };
+    }
+  }
+  return results;
+}
+
+// How many records two models label the same way.
+export function agreement(a, b) {
+  return a.reduce((same, label, index) => same + (label === b[index] ? 1 : 0), 0);
+}
+
+// Rows (numbered from 1) where the models that could read the file don't all agree.
+export function disagreements(results) {
+  const lists = Object.values(results).filter((r) => r.ok).map((r) => r.predictions);
+  if (lists.length < 2) return [];
+  const rows = [];
+  lists[0].forEach((label, index) => {
+    if (lists.some((list) => list[index] !== label)) rows.push(index + 1);
+  });
+  return rows;
 }

@@ -15,6 +15,17 @@
 - [ ] Complete browser journeys, accessibility checks and two full visual passes across the six specified sizes.
 - [ ] Finish launch/setup, project report, viva, demo, slides, test report, clean submission ZIP, extracted-package checks and independent Phase 10 review.
 
+## Claude Opus 5.5 session log (from 15 December 2026, 19:00)
+
+The user transferred control to Claude Opus 5.5 and authorized it to replace the Astra-only
+roles and stage pauses for this run (including four Opus reviewers at Phase 10). Codex and
+`run-build.ps1` are not used. Python commands below use `.\.venv312\Scripts\python.exe`.
+
+| # | Milestone | Files | Evidence (observed) |
+|---|---|---|---|
+| 0 | Recovered the handoff. Codex had staged its checkpoint but not committed it; the index stayed unchanged for 10+ minutes, so it was committed unmodified as `fe0b2a8` and pushed. | (Codex files) | `pip check`: no broken requirements. All four models load. Build OK. 10/10 Node tests. Route smoke test 1 passed. |
+| A | Attack Statistics now starts with **Predictions in your data**: the current analysis or the Overview example (never a pending, stale, failed, cleared or incompatible result), counts, three range charts (duration, bytes sent, bytes received) and an on-request comparison of all four models on the same file, run by Python. The labelled test-set section is kept separately and renamed. | `stats.js`, `stats.css`, `useFileComparison.js`, `components/TrafficStats.jsx`, `AttacksPage.jsx`, `useAttackState.js`, `App.jsx`, `overview.js` (JSON import attribute so Node can test it), `package.json` (test scripts, name), `tests/stats.test.js`, `browser/cli.js`, `browser/journey.spec.js`, `browser/capture.mjs` | Node: 17 passed, 0 failed. Playwright `journey.spec.js`: 5 passed (1.6 min): upload → model switch → statistics → alerts → clear; all 12 example/model pairs byte-identical to the CLI or showing the CLI's own error; 9 rejected files plus an unknown category show Python's message and recover; unreachable server + retry; held older answer never replaces newer model (interception asserted). |
+
 ## Observed acceptance results
 
 These are from actual runs in this working folder. The ignored `.verification/` folder holds local evidence, including `unittest.log`, `stage3.log`, `stage6.log`, `overview.log`, `retrain.log`, `verify-repeat.log`, `sensitivity.log` and `smoke.log`. GitHub clones do not contain this folder.

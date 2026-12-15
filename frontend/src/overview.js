@@ -1,7 +1,7 @@
 // Everything the Overview shows comes from data/overview.json. That file is written by
 // export_overview_data.py from the project's saved models, demo files and evaluation.json,
 // and checked by verify_overview_data.py. Nothing in the frontend runs a model.
-import data from "./data/overview.json";
+import data from "./data/overview.json" with { type: "json" };
 
 export const MODELS = data.models;
 export const DEFAULT_MODEL_ID = data.default_model;

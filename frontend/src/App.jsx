@@ -10,6 +10,7 @@ import useOverviewState from "./useOverviewState.js";
 import useAnalyzeState from "./useAnalyzeState.js";
 import useAlertsState from "./useAlertsState.js";
 import useAttackState from "./useAttackState.js";
+import useFileComparison from "./useFileComparison.js";
 import { viewFromHash } from "./views.js";
 
 export default function App() {
@@ -21,6 +22,8 @@ export default function App() {
   // Alerts shows the flagged rows of the Analyze CSV results, so both pages share one file.
   const alerts = useAlertsState(analyze.result);
   const attacks = useAttackState();
+  // The other models' labels for the current analysis, for Attack Statistics.
+  const fileComparison = useFileComparison(analyze);
   const [comparison, setComparison] = useState(overview.model.id);
 
   useEffect(() => {
@@ -41,7 +44,9 @@ export default function App() {
   if (view.id === "overview") page = <OverviewPage state={overview} />;
   else if (view.id === "analyze") page = <AnalyzePage state={analyze} />;
   else if (view.id === "alerts") page = <AlertsPage analyze={analyze} alerts={alerts} />;
-  else if (view.id === "attacks") page = <AttacksPage state={attacks} />;
+  else if (view.id === "attacks") {
+    page = <AttacksPage state={attacks} overview={overview} analyze={analyze} comparison={fileComparison} />;
+  }
   else if (view.id === "performance") page = <PerformancePage selected={comparison} onSelect={setComparison} />;
   else page = <AboutPage />;
 
