@@ -1,3 +1,4 @@
+import { useState } from "react";
 import Settings from "./Settings.jsx";
 import PredictionField from "./PredictionField.jsx";
 import Breakdown, { ChangeNote } from "./Breakdown.jsx";
@@ -5,11 +6,19 @@ import Inspector from "./Inspector.jsx";
 import Incompatible from "./Incompatible.jsx";
 import RecordExplorer from "./RecordExplorer.jsx";
 import TestScores from "./TestScores.jsx";
-import { ArrowUpRight, ChartScatter } from "lucide-react";
+import PredictionCube from "./PredictionCube.jsx";
+import FallbackBoundary from "./FallbackBoundary.jsx";
+import { ArrowUpRight, Box, ChartScatter, Grid2x2 } from "lucide-react";
 
 export default function OverviewPage({ state }) {
   const { file, model, result, visibleRows, selectedRow, suspiciousOnly, page, change, fallback,
-    hiddenByFilter, actions } = state;
+    hiddenByFilter, fieldMode, actions } = state;
+  const [cubeFailedFor, setCubeFailedFor] = useState(null); // the dataset whose 3-D view failed
+  const cube = fieldMode === "cube";
+  const flat = result.ok && (
+    <PredictionField key={file.id} file={file} result={result} selectedRow={selectedRow}
+      onSelect={actions.selectRow} change={change} />
+  );
 
   function showScores() {
     const scores = document.getElementById("test-scores");
@@ -38,18 +47,30 @@ export default function OverviewPage({ state }) {
       {result.ok ? (
         <div className="workbench">
           <div className="area-field">
-            <div className="field-heading"><h3 className="section-title"><ChartScatter aria-hidden="true" size={20} /> Prediction field</h3>
-              <span>{file.total} records</span></div>
+            <div className="field-heading">
+              <h3 className="section-title"><ChartScatter aria-hidden="true" size={20} /> Prediction field</h3>
+              <span className="field-count">{file.total} records</span>
+              <div className="segmented field-mode" role="group" aria-label="How to draw the field">
+                <button type="button" aria-pressed={cube} onClick={() => actions.setFieldMode("cube")}>
+                  <Box size={16} aria-hidden="true" /> 3-D
+                </button>
+                <button type="button" aria-pressed={!cube} onClick={() => actions.setFieldMode("flat")}>
+                  <Grid2x2 size={16} aria-hidden="true" /> Flat
+                </button>
+              </div>
+            </div>
             {/* Keyed by file: a new dataset starts a fresh field (and closes any open picker),
                 while a model switch keeps it, so changed marks can animate in place. */}
-            <PredictionField
-              key={file.id}
-              file={file}
-              result={result}
-              selectedRow={selectedRow}
-              onSelect={actions.selectRow}
-              change={change}
-            />
+            {cube ? (
+              <FallbackBoundary resetKey={file.id} fallback={flat}
+                onFail={() => setCubeFailedFor(file.id)}>
+                <PredictionCube key={file.id} file={file} result={result} selectedRow={selectedRow}
+                  onSelect={actions.selectRow} change={change} />
+              </FallbackBoundary>
+            ) : flat}
+            {cube && cubeFailedFor === file.id && (
+              <p className="hidden-note" role="status">The 3-D view couldn&apos;t be drawn in this browser, so the flat view is shown.</p>
+            )}
             <ChangeNote change={change} total={file.total} />
           </div>
           <div className="area-counts">

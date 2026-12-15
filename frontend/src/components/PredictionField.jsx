@@ -1,18 +1,8 @@
-import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { layoutField, rowsNear } from "../fieldLayout.js";
 import { formatCount, listInWords } from "../overview.js";
-
-function useWidth(ref) {
-  const [width, setWidth] = useState(0);
-  useLayoutEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    const observer = new ResizeObserver(([entry]) => setWidth(Math.floor(entry.contentRect.width)));
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [ref]);
-  return width;
-}
+import useWidth from "../useWidth.js";
+import MarkPicker from "./MarkPicker.jsx";
 
 // A diamond for Suspicious, so the two classes differ in shape as well as colour.
 const diamond = (r) => `M0 ${-r} L${r} 0 L0 ${r} L${-r} 0 Z`;
@@ -54,14 +44,10 @@ function Mark({ record, mark, prediction, layout, ids, selected, idHidden }) {
 export default function PredictionField({ file, result, selectedRow, onSelect, change }) {
   const boxRef = useRef(null);
   const fieldRef = useRef(null);
-  const pickerRef = useRef(null);
   const width = useWidth(boxRef);
   const base = useId().replace(/:/g, "");
   const ids = { mark: `mark${base}`, blur: `blur${base}`, amber: `amber${base}`, light: `light${base}`, shade: `shade${base}` };
   const [picker, setPicker] = useState(null); // { x, y, rows } when several marks share a spot
-  useLayoutEffect(() => {
-    if (picker) pickerRef.current?.querySelector("button")?.focus({ preventScroll: true });
-  }, [picker]);
   const pointerType = useRef("mouse"); // a finger gets a larger reach than a mouse pointer
 
   // A small file gets a compact field so the table still starts on a laptop's first screen;
@@ -300,40 +286,12 @@ export default function PredictionField({ file, result, selectedRow, onSelect, c
 
           </div>
             {picker && (
-              <div ref={pickerRef}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    setPicker(null);
-                    fieldRef.current?.focus();
-                  }
-                }}
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) setPicker(null);
-                }}
-                className="picker"
-                role="dialog"
-                aria-label={`${picker.rows.length} records at this spot`}
-                style={{
-                  left: Math.max(4, Math.min(picker.x + 12, layout.width - 260)),
-                  top: Math.max(4, Math.min(picker.y + 12, layout.height - 230)),
-                }}
-              >
-                <p className="picker-title">{picker.rows.length} records at this spot</p>
-                <ul>
-                  {picker.rows.map((row) => {
-                    const record = file.records[row - 1];
-                    return (
-                      <li key={row}>
-                        <button type="button" onClick={() => selectAndClose(row)}>
-                          <span className={`shape-icon is-${prediction(row).toLowerCase()}`} aria-hidden="true" />
-                          Row {row}
-                          {record.id ? `, ${record.id}` : ""}: {prediction(row)}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
+              <MarkPicker picker={picker} file={file} predictions={predictions} bounds={layout}
+                onPick={selectAndClose}
+                onClose={(returnFocus) => {
+                  setPicker(null);
+                  if (returnFocus) fieldRef.current?.focus();
+                }} />
             )}
           </>
         )}
