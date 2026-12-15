@@ -83,7 +83,29 @@ Incoming state: clean tree, local `main` = `origin/main` = `72612ad`. Python com
   readable where "100,000 s" … "1 s" used to overlap), 1366 × 768 sample (both byte axes
   fully labelled, duration every other decade), 1280 × 720 demo ("0" and "100 B" used to
   print on top of each other; now separate).
-- [ ] Deck corrections, final test report, fresh clone and ZIP checks, Phase 10.
+- [x] Committed and pushed as `8d9f8c4` (remote `main` confirmed at the same commit). The
+  commit used the repository's existing author identity (`devAriz`, GitHub no-reply
+  address) passed on the command line; no Git setting was changed.
+- [x] Fresh clone of `8d9f8c4` into a new temporary folder, following INSTALLATION_GUIDE
+  steps 5–6 with the existing `.venv312` Python (`clone-check.log`): saved evaluation and
+  model hashes match; KDDTrain+ checksum OK; training took about 6 minutes; both prepared
+  CSVs and both `heldout_predictions.csv` files **byte-identical** to the working project's
+  (`5E079F10…1C43`, `739E424A…031B`); `git status` empty after training; in the clone
+  22/22, 27/27, 38/38 and `Ran 39 tests` … `OK`.
+- [x] File-chooser test alone: `20 passed (2.1m)` with `--repeat-each=20`
+  (`filechooser-repeat.log`). Not reproduced; no retries added.
+- [x] Python and Node on this build (`python-node-final1.log`): `Ran 39 tests in 36.149s`
+  `OK`; Stage 1 7 rows exit 0 / missing `bytes_received` exit 1; 125973 rows; 22/22; Stage 4
+  3 Normal / 4 Suspicious; invalid demo exit 1 with the `-20` message; 27/27; 38/38;
+  Node `tests 39`, `pass 39`, `fail 0`.
+- [x] Slide deck: 15 run-level text edits (slides 3, 5, 6, 9, 10, 12, 14 and notes 5, 6, 9,
+  12) applied to a scratch copy, text compared before and after (exactly those 15 lines
+  differ), all 14 slides rendered in PowerPoint and inspected, then copied into
+  `documentation/`. Slide 1 still asks the group to add their own names.
+- [x] FINAL_TEST_REPORT rewritten with this session's numbers, both intermittent browser
+  timeouts and the new bugs; PROJECT_REPORT §9.5 updated. Its sentence "All of them passed
+  on the final build" must be re-confirmed by the last full run.
+- [ ] ZIP build and installation from the extracted ZIP; Phase 10 reviews; final full run.
 
 ## Current handoff • 16 December 2026, Pakistan time
 
