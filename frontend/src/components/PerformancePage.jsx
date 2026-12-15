@@ -1,0 +1,133 @@
+import { useState } from "react";
+import { ArrowRight, ChevronDown, Download } from "lucide-react";
+import { ATTACK_STATS, BENCHMARK, HELDOUT_SET, MODELS, formatCount as count } from "../overview.js";
+import saveTextFile from "../download.js";
+
+const percentage = (n) => (100 * n).toFixed(1) + "%";
+const score = (n) => n.toFixed(3);
+const baseline = {
+  id: "baseline", name: "Training majority", heldout: BENCHMARK.baseline,
+  validation_f1: BENCHMARK.baseline_validation_f1,
+};
+const rows = [...MODELS, baseline];
+const metrics = { recall: "Recall", precision: "Precision", f1: "F1", accuracy: "Accuracy" };
+const shortName = (m) => m.id === "baseline" ? "Majority baseline"
+  : m.name.split(",")[0] + " · " + m.inputs.length + " features";
+
+function downloadScores() {
+  const fields = [...Object.keys(metrics), "true_negatives", "false_positives", "false_negatives", "true_positives"];
+  const csv = [["model", "mean_validation_f1", ...fields.map((f) => "heldout_" + f)],
+    ...rows.map((m) => [m.id, m.validation_f1, ...fields.map((f) => m.heldout[f])])];
+  saveTextFile(csv.map((line) => line.join(",")).join("\r\n") + "\r\n", "nsl_kdd_model_comparison.csv");
+}
+
+function Matrix({ model }) {
+  const r = model.heldout;
+  return (
+    <section className="panel matrix" aria-labelledby="matrix-title">
+      <h3 className="section-title" id="matrix-title">Confusion matrix</h3>
+      <p>Rows show the true label. Columns show the prediction.</p>
+      <table>
+        <caption className="visually-hidden">Test outcomes for {shortName(model)}</caption>
+        <thead><tr><th scope="col">True label</th><th scope="col">Normal</th><th scope="col">Suspicious</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Normal</th>
+            <td><strong>{count(r.true_negatives)}</strong>Correct normal</td>
+            <td className="mistake"><strong>{count(r.false_positives)}</strong>False alarms</td>
+          </tr>
+          <tr><th scope="row">Suspicious</th>
+            <td className="mistake"><strong>{count(r.false_negatives)}</strong>Missed attacks</td>
+            <td><strong>{count(r.true_positives)}</strong>Caught attacks</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function Explain({ model }) {
+  const r = model.heldout;
+  const missed = ATTACK_STATS.types.map(t => ({ name: t.attack_type, n: t.total - t.caught[model.id] }))
+    .sort((a, b) => b.n - a.n);
+  const details = BENCHMARK.details[model.id];
+  const alarms = details?.false_alarms_by_service[0];
+  return (
+    <section className="panel readout">
+      <h3 className="section-title">What the scores mean</h3>
+      <p><b>Accuracy</b> counts every correct prediction. Normal records make up {percentage(HELDOUT_SET.normal / HELDOUT_SET.records)} of this test, so a high accuracy can hide many missed attacks.</p>
+      <p><b>Recall</b> measures attacks caught. This method caught {count(r.true_positives)} of {count(HELDOUT_SET.attacks)} ({percentage(r.recall)}).</p>
+      <p><b>Precision</b> measures how often a flag was correct. Of {count(r.true_positives + r.false_positives)} flags, {count(r.false_positives)} were false alarms.</p>
+      <p><b>F1</b> combines precision and recall. A low value for either pulls F1 down.</p>
+      {details ? <p className="detail-note">Most misses by type came from <b>{missed[0].name}</b> ({count(missed[0].n)}).
+        {alarms && <> The service with the most false alarms was <b>{alarms.service}</b> ({count(alarms.false_alarms)}).</>}</p>
+        : <p className="detail-note">The baseline always predicts {r.settings.predict}, the most common label in training. It flags every normal connection too.</p>}
+    </section>
+  );
+}
+
+export default function PerformancePage({ selected, onSelect }) {
+  const [metric, setMetric] = useState("recall");
+  const model = rows.find(m => m.id === selected);
+  const winner = MODELS.find(m => m.chosen_by_validation);
+  const train = BENCHMARK.training;
+  return (
+    <div className="performance">
+      <header className="intro">
+        <div><h2 className="page-title">Model Performance</h2>
+          <p className="lede">Four models and a baseline on the same {count(HELDOUT_SET.records)} held-out NSL-KDD records.</p>
+        </div>
+        <button className="button button-outline" onClick={downloadScores}><Download size={17} aria-hidden="true" /> Export scores</button>
+      </header>
+      <section className="panel comparison">
+        <div className="compare-head">
+          <h3 className="section-title">Compare test results</h3>
+          <div className="metric-choices" role="group" aria-label="Metric to highlight">
+            {Object.entries(metrics).map(([key, label]) => <button key={key} aria-pressed={metric === key}
+              onClick={() => setMetric(key)}>{label}</button>)}
+          </div>
+        </div>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison table">
+          <table className="table">
+            <caption className="visually-hidden">Select a model to inspect its test results. Only validation F1 comes from training.</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">Validation F1</th>
+              {Object.entries(metrics).map(([key, label]) => <th scope="col" key={key}>{label}</th>)}
+              <th scope="col">False alarms</th><th scope="col">Missed</th></tr></thead>
+            <tbody>{rows.map(m => (
+              <tr key={m.id} className={selected === m.id ? "is-selected" : ""} onClick={() => onSelect(m.id)}>
+                <th scope="row"><button aria-pressed={selected === m.id} onClick={() => onSelect(m.id)}>
+                  {shortName(m)}</button></th>
+                <td>{score(m.validation_f1)}</td>
+                {Object.keys(metrics).map(key => <td key={key} className={key === metric ? "comp-highlight" : ""}>
+                  {key === "f1" ? score(m.heldout[key]) : percentage(m.heldout[key])}
+                  {key === metric && <span style={{width: percentage(m.heldout[key])}} />}
+                </td>)}
+                <td>{count(m.heldout.false_positives)}</td><td>{count(m.heldout.false_negatives)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+        <p>The {shortName(winner).toLowerCase()} had the highest mean validation F1 ({score(winner.validation_f1)}). Its test F1 was {score(winner.heldout.f1)}. The test results did not determine the selection.</p>
+      </section>
+      <div className="compare-head detail-select">
+        <label htmlFor="inspect-model">Inspect results</label>
+        <div className="select-wrap">
+          <select id="inspect-model" value={selected} onChange={e => onSelect(e.target.value)}>
+            {rows.map(m => <option key={m.id} value={m.id}>{shortName(m)}</option>)}
+          </select><ChevronDown size={18} aria-hidden="true" />
+        </div>
+      </div>
+      <div className="duo" aria-live="polite"><Matrix model={model} /><Explain model={model} /></div>
+      <section className="panel split-note">
+        <h3 className="section-title">Why the results differ</h3>
+        <p>Records with the same duration and byte counts stayed together. This prevents identical three-value inputs appearing on both sides. Large groups also made the label balance uneven.</p>
+        {[["Training", train.Suspicious, train.total], ["Held-out test", HELDOUT_SET.attacks, HELDOUT_SET.records]].map(([label, n, total]) =>
+          <div className="split-line" key={label}><b>{label}</b>
+            <div className="distribution" aria-hidden="true"><span style={{ width: percentage(n / total) }} /></div>
+            <span>{count(n)} of {count(total)} Suspicious ({percentage(n / total)})</span>
+          </div>)}
+        <p>Validation used five parts of the training set. The largest had {count(Math.max(...BENCHMARK.fold_sizes))} records and the smallest had {count(Math.min(...BENCHMARK.fold_sizes))}. Each contributed one fifth of the selection score. Four attack types never appeared in the test set.</p>
+        <a href="#/attacks">Explore attack types <ArrowRight size={16} aria-hidden="true" /></a>
+      </section>
+    </div>
+  );
+}

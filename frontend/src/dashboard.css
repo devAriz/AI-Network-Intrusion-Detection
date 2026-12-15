@@ -1,0 +1,171 @@
+/* Shared layout for the offline dashboard. Blue and amber identify predictions.
+   Mint marks interface actions, selected tabs and the training charts. */
+:root {
+  --ink-0: #0a111b;
+  --ink-1: #101d2a;
+  --ink-2: #192938;
+  --rule: #2b3f51;
+  --edge: #61788e;
+  --paper: #f2f6fc;
+  --paper-2: #c3d0dd;
+  --paper-3: #a3b5c6;
+  --normal: #78b7ff;
+  --normal-wash: #68aefb26;
+  --suspicious: #f4b44f;
+  --suspicious-light: #ffc667;
+  --action: #79e4cf;
+  --subtle: #15313a;
+  --serif: var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+body {background:var(--ink-0)}
+.page {max-width:1380px;padding:0 clamp(18px, 4vw, 64px) 26px}
+.site-header {border-bottom:1px solid var(--rule)}
+.brand-line, .intro, .compare-head, .foot, .field-heading, .process li>div {
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap
+}
+.brand-line {padding:18px 0 9px}
+.brand-line h1 {font:750 23px/1.1 var(--sans);letter-spacing:-.7px}
+.brand, .offline, .page-links a, .field-heading h3, .panel a {
+  display:inline-flex;align-items:center;gap:9px;text-decoration:none
+}
+.brand {vertical-align:middle;gap:12px}
+.offline {font-size:14px;color:var(--paper-2)}
+.offline svg, .field-heading svg, .panel a, .process svg, .text-button {color:var(--action)}
+.page-links {display:flex;gap:clamp(14px, 2.7vw, 44px)}
+.page-links a {
+  color:var(--paper-2);font-weight:600;padding:12px 0 14px;
+  border-bottom:3px solid transparent;line-height:1.2;min-height:48px
+}
+.page-links a:hover {color:white}
+.page-links a[aria-current] {color:var(--action);border-bottom-color:currentColor}
+.flag-count {font-size:13px;padding:1px 7px;border-radius:12px;color:var(--suspicious);background:#3a3021}
+.skip {position:fixed;left:8px;top:-200px;padding:12px;background:var(--ink-2);z-index:100}
+.skip:focus {top:8px}
+main:focus {outline:none}
+.foot {padding-top:20px;margin-top:36px;border-top:1px solid var(--rule);color:var(--paper-3);font-size:14px}
+.intro, .analyze-head, .alerts-head, .attacks-head {padding:24px 0 0}
+.page-title {font:760 32px/1.17 var(--sans);letter-spacing:-.85px}
+.section-title {font:700 20px/1.3 var(--sans);letter-spacing:-.3px}
+.lede {color:var(--paper-2);margin-top:5px;max-width:84ch}
+a.button {text-decoration:none}
+.button.button-primary, .button.button-primary:not(:disabled):hover {
+  background:var(--action);border-color:var(--action);color:#0b242a;font-weight:750
+}
+.button.button-primary:not(:disabled):hover {background:#a3f5e8}
+.button.button-outline:hover, .panel a:hover {color:white}
+.button, .select-wrap select {min-height:44px}
+.settings {gap:14px 28px;padding:20px 0}
+.setting-note {overflow-wrap:anywhere}
+.workbench {column-gap:18px;row-gap:14px}
+.area-field, .breakdown, .area-inspector .inspector, .panel, .process li, .explorer, .scores {
+  background:var(--ink-1);border:1px solid var(--rule);border-radius:15px;padding:18px 20px;min-width:0
+}
+.area-field {display:flex;flex-direction:column;justify-content:center}
+.field-heading {margin-bottom:12px}
+.field-heading>span {font-size:14px;color:var(--paper-2)}
+.field-box {position:relative}
+.field-caption {font-size:14px;max-width:none;color:var(--paper-3);margin-top:12px}
+.field-caption strong {color:var(--paper-2)}
+.plate {fill:#0c1724}
+.grid {stroke:#b4d1fa22;stroke-dasharray:4 5}
+.selection .halo {stroke:var(--action)}
+.area-inspector .inspector {height:100%;margin:0}
+.area-inspector .section-title {font-size:18px}
+.area-inspector .inspector-head {margin-top:10px}
+.distribution {background:var(--normal);height:8px;border-radius:4px;overflow:hidden}
+.distribution span {display:block;background:var(--suspicious);height:100%}
+.breakdown .distribution {margin:14px 0 10px}
+.breakdown .counts {border:0}
+.breakdown .count {padding-top:0;padding-bottom:0}
+.breakdown .count-value {font-size:31px;line-height:1.2}
+.breakdown .count-of {font-size:14px}
+.breakdown .flag-note, .inspector-note {font-size:14px;color:var(--paper-3)}
+.explorer, .scores, .comparison, .split-note, .limits {margin-top:18px}
+.table th, .table td {padding-top:10px;padding-bottom:10px}
+.table tbody tr.is-selected {background:#193546}
+.table tr.is-selected .row-button {color:var(--action)}
+.compare-head {margin-bottom:14px}
+.comparison .table {white-space:nowrap;min-width:848px}
+.comparison th:not(:first-child), .comparison td {text-align:right}
+.comparison tbody th {background:transparent;text-align:left}
+.comparison th button, .metric-choices button {
+  font:inherit;color:var(--paper-2);background:none;border:0;cursor:pointer;font-weight:650
+}
+.comparison th button {padding:4px 0}
+.comparison th button:is(:hover,[aria-pressed=true]), .comp-highlight {color:var(--action)}
+.comparison td.comp-highlight {position:relative;font-weight:750}
+.comp-highlight span {position:absolute;bottom:2px;right:0;height:3px;background:var(--action);border-radius:4px}
+.metric-choices {display:flex;gap:2px;flex-wrap:wrap;background:var(--ink-0);padding:4px;border-radius:10px}
+.metric-choices button {font-size:15px;border-radius:7px;padding:7px 12px}
+.metric-choices button:hover {background:var(--ink-2)}
+.metric-choices button[aria-pressed=true] {background:var(--subtle);color:var(--action)}
+.detail-select {justify-content:flex-start;margin:24px 0 14px;font-weight:700}
+.detail-select .select-wrap {max-width:100%}
+.panel p, .process p, .dictionary dd {margin-top:10px;color:var(--paper-2)}
+.panel b {color:var(--paper)}
+.duo {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.matrix table {width:100%;border-spacing:5px;table-layout:fixed;margin-top:14px;font-size:15px}
+.matrix th {font-weight:600;color:var(--paper-2);padding:5px 0}
+.matrix th:first-child {width:24%;text-align:left}
+.matrix td {background:#15353c;border-radius:9px;text-align:center;padding:16px 4px;color:var(--paper-2)}
+.matrix td strong {color:var(--action);font-size:clamp(21px,2.5vw,32px);display:block;line-height:1.2}
+.matrix td.mistake {background:#322b23}
+.matrix td.mistake strong {color:var(--suspicious-light)}
+.detail-note {border-top:1px solid var(--rule);padding-top:12px}
+.split-line {margin:14px 0;display:grid;align-items:center;gap:12px;grid-template-columns:120px 1fr 305px}
+.split-line>span {text-align:right}
+.panel a {margin-top:14px;font-weight:650}
+.process {list-style:none;padding:0;margin:20px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.process li>div {color:var(--paper-3);font:14px var(--mono);margin-bottom:14px}
+.process p {font-size:15px}
+.readout h4 {margin:18px 0 8px}
+.importance li {display:grid;grid-template-columns:1fr auto;gap:6px;padding:5px 0}
+.importance li>div {grid-column:1/-1;background:var(--ink-2);border-radius:4px;overflow:hidden}
+.importance li>div span {display:block;background:var(--action);height:6px}
+.dictionary>div {margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
+.dictionary dd {margin-top:2px}
+.dictionary code, .importance code {color:var(--action);overflow-wrap:anywhere}
+@media(max-width:1070px){
+  .page-links {justify-content:space-between;gap:8px;font-size:15px}
+  .page-links a {gap:5px}
+  .page-links a svg {display:none}
+  .process {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:900px){
+  .duo {grid-template-columns:1fr}
+  .area-field {margin-top:0}
+  .page-links {display:grid;grid-template-columns:repeat(3,1fr);gap:3px 8px;padding-bottom:10px}
+  .page-links a {width:100%;border:0;border-radius:8px;justify-content:center;text-align:center;padding:7px 4px;min-height:42px}
+  .page-links a[aria-current] {background:var(--subtle)}
+  .split-line {grid-template-columns:110px 1fr}
+  .split-line>span {grid-column:1/-1;text-align:left}
+}
+@media(max-width:600px){
+  .page {padding:0 14px 20px}
+  .brand-line h1 {font-size:clamp(17px,4.9vw,21px)}
+  .brand-line {padding:15px 0 12px}
+  .brand img {width:32px;height:32px}
+  .brand {gap:8px}
+  .offline {display:none}
+  .page-links {font-size:14px;gap:3px}
+  .intro {padding-top:16px}
+  .page-title {font-size:27px}
+  .intro .button {width:100%}
+  .area-field, .breakdown, .area-inspector .inspector, .panel, .process li, .explorer, .scores {padding:14px}
+  .area-field {padding:14px 7px}
+  .field-caption, .field-heading {padding:0 6px}
+  .breakdown .count-of {display:block}
+  .field-heading h3 {font-size:18px}
+  .process {grid-template-columns:1fr}
+  .detail-select .select-wrap {width:100%}
+  .metric-choices {width:100%;gap:0;justify-content:space-between}
+  .metric-choices button {padding:8px 4px;font-size:14px;flex:auto}
+  .matrix table {font-size:13px;border-spacing:3px}
+  .matrix th:first-child {width:26%;overflow-wrap:anywhere}
+  .matrix td {padding:12px 2px}
+  .foot {gap:6px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .page-links a,.button,.metric-choices button {transition:color .16s,background-color .16s,border-color .16s}
+}
