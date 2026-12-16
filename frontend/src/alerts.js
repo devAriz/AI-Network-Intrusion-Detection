@@ -3,7 +3,7 @@
 // header, the same way predict_csv.py's error messages count them.
 
 export const ALERT_PAGE_SIZE = 18;
-const ID_COLUMN = /^(.*_)?id$/i; // e.g. connection_id or record_id, as in app.py
+const ID_COLUMN = /^(.*_)?id$/i; // e.g. connection_id or record_id
 
 // Python's strip() also removes a few control characters (U+001C to U+001F and U+0085) that
 // JavaScript's trim() keeps. Values are shown and ordered the way predict_csv.py reads them.

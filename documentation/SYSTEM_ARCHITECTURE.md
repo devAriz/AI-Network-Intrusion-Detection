@@ -190,7 +190,7 @@ appears automatically.
 
 | Layer | Tests | Count |
 |-------|-------|-------|
-| Python: preparation, prediction, API, Streamlit | `tests/test_*.py` (`unittest`) | see [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) |
+| Python: preparation, prediction, API, packaging | `tests/test_*.py` (`unittest`) | see [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) |
 | Saved results | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | 22, 27, 38 checks |
 | Page logic | `frontend/tests/*.test.js` (Node's test runner) | see the report |
 | Whole dashboard in Edge | `frontend/browser/*.spec.js` (Playwright), including an accessibility audit | see the report |

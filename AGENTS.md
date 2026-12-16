@@ -8,8 +8,9 @@ as Normal or Suspicious. Predictions are estimates, never proof of an intrusion.
 
 Use PROJECT_PROGRESS.md to resume, including failures, current task and next checks.
 The project already includes data preparation, a seed-42 grouped split, four trained
-models (trees and forests with 3 or 9 features), CSV prediction, a Streamlit app,
-a Python loopback API and a React/Vite dashboard. Preserve the frozen Stage 5 example.
+models (trees and forests with 3 or 9 features), CSV prediction, a Python loopback API
+and a React/Vite dashboard. The Streamlit app (Stages 5 and 6) was removed at the user's
+request on 16 December 2026, so there is one dashboard; do not restore it.
 Complete, test, review and document the entire working application autonomously.
 Older stage handoffs, CLAUDE.md and build logs are historical context only.
 
@@ -79,7 +80,7 @@ Preserve the original 27 Stage 6 checks and 35 Overview checks. Verify the three
 demo flags rows 2, 4, 6, 7 with the tree and 3 rows with the forest. Check identical
 input grouping, both nine-feature models, the 400-record sample and rejected inputs.
 For the original tree, Attack Statistics should show 670 of 1,532 detected, portsweep
-450 of 451 and nmap 0 of 245. Check the Streamlit example too.
+450 of 451 and nmap 0 of 245.
 
 ## Phase 10 — four independent reviewers
 

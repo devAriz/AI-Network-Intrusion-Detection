@@ -48,7 +48,7 @@ export const COLUMN_LABELS = {
 };
 export const MEASUREMENTS = Object.keys(COLUMN_LABELS);
 
-// What each input column means and what predict_csv.py accepts in it (as in app.py).
+// What each input column means and what predict_csv.py accepts in it.
 export const COLUMN_HELP = {
   duration_seconds: ["how long the connection lasted, in seconds", "a number of 0 or more, e.g. 0, 2, 0.5"],
   bytes_sent: ["bytes from the side that started the connection", "a whole number of 0 or more"],
@@ -122,7 +122,7 @@ export function getResult(datasetId, modelId) {
     LABELS.map((label) => [label, predictions.filter((p) => p === label).length]),
   );
   // Shares are formatted by Python (e.g. "57.1%"), because Python and JavaScript round
-  // halves differently and the Streamlit app shows Python's version.
+  // halves differently and the server's API uses Python's version too.
   return { ok: true, predictions, counts, shares: dataset.shares[modelId] };
 }
 

@@ -45,8 +45,8 @@ npm.cmd --prefix frontend run build
 
 `pip check` should report **No broken requirements found.** The
 [Python requirements](../requirements.txt) pin scikit-learn 1.9.1 and the packages it
-needs (NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0), plus Streamlit 1.67.0,
-pandas 3.1.1 and Altair 6.3.0. The saved models were made with exactly these versions. `npm.cmd ci` reinstalls the web packages from the
+needs (NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0), plus pandas 3.1.1.
+The saved models were made with exactly these versions. `npm.cmd ci` reinstalls the web packages from the
 [lock file](../frontend/package-lock.json). The build creates `frontend\dist`.
 Keep the supplied local model files. Loading a model from an unknown source can run code.
 
@@ -74,12 +74,9 @@ Use **Ctrl+C** in the server window to stop it.
 **Optional launch modes.** Stop the first server before trying another command on its port.
 To start the same built page without opening a browser, run
 `.\.venv312\Scripts\python.exe serve_dashboard.py --no-browser --no-build`.
-To try the earlier Streamlit interface, run the following command and use its classroom demo.
-Keep `app_stage5_baseline.py` unchanged as the original Stage 5 example.
-
-```powershell
-.\.venv312\Scripts\python.exe -m streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
-```
+This is the project's only dashboard. An earlier Streamlit version was removed on
+16 December 2026; its code is in the Git history (see README.md, "Stage 5: the first
+dashboard (retired)").
 
 ## 4. Check the command line independently
 

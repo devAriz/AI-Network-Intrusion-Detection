@@ -217,10 +217,48 @@ Re-review (the same four agents, resumed after a usage-limit stop):
   `Verified 130 project files`, SHA-256 `8844758b…4428`, 7,229,660 bytes. Its manifest
   differs from the checked candidate in exactly one file, `documentation/FINAL_TEST_REPORT.md`.
 
+Superseded by Milestone 4 below (the Streamlit part no longer applies).
+
+### Milestone 4 — one dashboard (16 December 2026, about 11:30 to 13:00)
+
+The user asked for the project to be simpler: one dashboard instead of two. React stays (all
+six views, the 3-D field, browser tests, the slides' screenshots); Streamlit goes.
+
+- [x] **A Codex session was editing the folder at the same time** (from 11:40: a Git bundle
+  `.checkpoints/before-ml-67f8dde.bundle`, `data/raw/KDDTest+.txt`, then 30 changed or new
+  files for two new 16- and 40-feature models, nothing committed; `predict_csv.py` briefly
+  imported a module that didn't exist yet). The user chose to drop that upgrade and paused
+  Codex. Its work is saved unchanged on the local branch **`codex-ml-upgrade-wip`**
+  (`73f2f6e`, not pushed); `main` went back to `67f8dde`, clean.
+- [x] Codex's training script (`ml_train.py`, 27 planned candidates) kept running after the
+  pause. Claude Code's permission check refused stopping it, so it was left alone. It writes
+  only to `artifacts/ml_v1/candidates/`, which Git ignores on `main`; those files, the
+  bundle and `KDDTest+.txt` stay on disk, untouched.
+- [x] Removed `app.py`, `app_stage5_baseline.py`, `tests/test_streamlit.py`,
+  `.streamlit/config.toml` (an empty `.streamlit` folder remains: Windows refused to delete
+  it; Git and the ZIP ignore it). Streamlit and Altair left `requirements.txt`; pandas stays
+  (`predict_csv.py`, `train_compare.py`). The packager's list and fingerprints, and
+  `verify_overview_data.py` check 2 (now against `model_catalog.py`, the server's list) were
+  updated; comments in six code files no longer point at `app.py`.
+- [x] Documents: README (Stage 5 section is now a short history with `git show 67f8dde:...`),
+  installation guide, report, viva guide (new follow-up under Q48), architecture,
+  presentation guide, group roles, CLAUDE.md and AGENTS.md ("do not restore it"). Historical
+  test records were left as they were.
+- [x] Observed (`python-node-onedash.log`): `Ran 38 tests in 126.389s` `OK` (44 minus the 6
+  Streamlit tests; slow because the training script shared the CPU); 22/22, 27/27, 38/38
+  including `[PASS] model names and ids match MODELS in model_catalog.py`; Node 40/40. The
+  rebuilt page is byte-identical to the tested build (0 of the built files changed).
+- [x] Slides: slide 10 and its notes no longer list a Streamlit app; slide 12 and its notes
+  say 38 Python tests. Rendered (`deck-render7`); deck SHA-256 `82EF4C67…BFE0`.
+- [x] Browser suite on the current code (server restarted first): `54 passed (10.6m)`; JSON:
+  54 expected, 0 unexpected, 0 flaky, 0 skipped, 0 annotations (`browser-onedash.log/.json`).
+  Slow because the training script still shared the CPU; it had finished by 14:51.
+- [x] While the session waited at the usage limit, Claude Code stopped the dashboard server
+  for low memory (about 2 GB free afterwards). Not restarted: waiting for the user.
+- [x] Test report §10 added; summary, §1 and the project report §9.5 updated.
+
 Still to do:
-- [ ] Launcher, live Streamlit and browser suite from the extracted ZIP
-  (`%TEMP%\nz-1f86b3\x\NIDS`): each needs a server; waiting for the user's go-ahead because
-  Claude Code stopped the dashboard server for low memory.
+- [ ] Commit, ZIP from a clean clone of that commit, test report §8, push, final ZIP.
 - [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
 
 ## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)

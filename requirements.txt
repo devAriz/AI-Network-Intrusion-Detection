@@ -6,8 +6,5 @@ numpy==2.5.5
 scipy==1.18.1
 joblib==1.6.0
 threadpoolctl==3.8.0
-# Stage 5 dashboard. Streamlit also installs pandas, altair and its own helpers.
-streamlit==1.67.0
-# Stage 6 uses these two directly (they were already installed with Streamlit).
+# Stage 6 trains and predicts with named columns, which uses pandas.
 pandas==3.1.1
-altair==6.3.0

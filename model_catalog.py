@@ -2,8 +2,7 @@
 
 Both export_overview_data.py (the Overview's saved predictions) and serve_dashboard.py
 (the local API behind the Analyze CSV page) read this list, so they always agree.
-The names match MODELS in app.py (the Streamlit dashboard); verify_overview_data.py
-checks that.
+verify_overview_data.py checks that the Overview's saved data still matches it.
 """
 
 MODELS = [

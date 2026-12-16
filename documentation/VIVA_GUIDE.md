@@ -25,7 +25,6 @@ test you would check. See the [report](PROJECT_REPORT.md) for the full method an
 | `predict_csv.py` | `decode_upload`, `read_rows`, `parse_value`, `load_model`, `validate_model`, `predict` | Shared checks and predictions |
 | `model_catalog.py` | `MODELS`, `EXAMPLES` | Allowed model and example IDs |
 | `serve_dashboard.py` | `DashboardHandler.do_POST`, `analyze`, `LocalServer` | Local server and API |
-| `app.py` | `analyze`, `page_analyze` | Streamlit interface |
 | `export_overview_data.py` | `build`, `attack_stats` | Saved data for the dashboard |
 | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | Run the [verification commands](INSTALLATION_GUIDE.md#6-run-the-tests) | Compare results, models and displayed data |
 | `frontend/src/App.jsx` and `useAnalyzeState.js` | Navigation, `run` and `clearFile` | Shared analysis and late replies |
@@ -322,6 +321,12 @@ that the service caused the prediction.
 React divides the interface into reusable components and updates them when data changes.
 Vite builds the files that the local Python server sends to the browser.
 
+*Follow-up: didn't you have a Streamlit dashboard?* Yes. Stages 5 and 6 first used
+Streamlit, which turns a Python script into a web page. The React version replaced it so we
+could build the interactive 3-D view, keyboard access and tested page logic. We then removed
+the Streamlit version, so there is one dashboard to run, test and explain. Both used the same
+`predict_csv.py`, so no result changed.
+
 **49. How does the 3-D view work?**
 
 `fieldLayout3d.js` projects the three measurements onto a flat screen. SVG draws
@@ -350,7 +355,7 @@ view keeps that state. Reloading starts a fresh page on the route in the address
 **53. Why use a local Python server?**
 
 The saved scikit-learn models run in Python. The same predictor handles the command
-line, Streamlit and the React dashboard's API, reducing the chance of inconsistent labels.
+line and the React dashboard's API, reducing the chance of inconsistent labels.
 
 **54. What does `127.0.0.1` mean?**
 

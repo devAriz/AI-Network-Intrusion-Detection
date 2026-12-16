@@ -1,7 +1,7 @@
 # Final test report
 
 **Date:** 16 December 2026 · **Computer:** Windows 11 Pro · **Python** 3.12.14
-(scikit-learn 1.9.1 with NumPy 2.5.5 and SciPy 1.18.1, pandas 3.1.1, Streamlit 1.67.0) · **Node.js** 26.12.1 with npm 12.2.1
+(scikit-learn 1.9.1 with NumPy 2.5.5 and SciPy 1.18.1, pandas 3.1.1) · **Node.js** 26.12.1 with npm 12.2.1
 (installed separately; Node's bundled npm is 11.20.0) · **Browser** Microsoft Edge through
 Playwright 1.66.0
 
@@ -13,7 +13,7 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 
 | Suite | Command | Result |
 |-------|---------|--------|
-| Python unit and integration tests | `.\.venv312\Scripts\python.exe -m unittest discover -s tests` | `Ran 44 tests in 31.818s` · `OK` |
+| Python unit and integration tests | `.\.venv312\Scripts\python.exe -m unittest discover -s tests` | `Ran 38 tests in 126.389s` · `OK` (after the Streamlit dashboard and its 6 tests were removed; see [section 10](#10-one-dashboard-removing-streamlit)) |
 | Stage 1 checks | `check_csv.py` on the two practice files | 7 rows, exit 0; missing `bytes_received`, exit 1 |
 | Stage 2 check | `check_csv.py data\prepared\nsl_kdd_train.csv` | `Number of data rows: 125973`, exit 0 |
 | Stage 3 verifier | `verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3` | `22 of 22 checks passed.` |
@@ -21,7 +21,7 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 | Stage 6 verifier | `verify_stage6.py` | `27 of 27 checks passed.` |
 | Dashboard data verifier | `verify_overview_data.py` | `38 of 38 checks passed.` |
 | Page-logic tests | `npm test` (in `frontend`) | `tests 40`, `pass 40`, `fail 0` |
-| Browser tests, incl. accessibility | `npm run test:browser` (in `frontend`, dashboard running) | Final build: `54 passed (5.2m)`; see [section 3](#3-browser-tests-playwright-microsoft-edge-reduced-motion) for every full run |
+| Browser tests, incl. accessibility | `npm run test:browser` (in `frontend`, dashboard running) | Final build: `54 passed (10.6m)` on the current code ([section 10](#10-one-dashboard-removing-streamlit)); see [section 3](#3-browser-tests-playwright-microsoft-edge-reduced-motion) for the earlier full runs |
 | Motion check | `node browser/motion-check.mjs` | 19 PASS, exit 0 (final build) |
 | Screenshots, 8 page states × 6 sizes | `node browser/capture.mjs opus2` | `No console errors or horizontal overflow.` (final build) |
 | Fresh clone from GitHub, training repeated | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) steps 5–6 (commit `8d9f8c4`) | Four regenerated files byte-identical; 22, 27, 38 checks and 39 tests pass in the clone |
@@ -30,14 +30,13 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 
 ## 1. Python (backend, data and models)
 
-`Ran 44 tests in 31.818s` · `OK`. What they cover:
+`Ran 38 tests in 126.389s` · `OK` (before the Streamlit dashboard was removed: `Ran 44 tests in 31.818s` · `OK`). What they cover:
 
 | File | Tests | Covers |
 |------|------:|--------|
 | `tests/test_preparation.py` | 8 | Conversion of NSL-KDD rows, exclusion reasons, exact integers, refusing to overwrite inputs, restoring the old files when a write fails, bad headers and missing fields |
 | `tests/test_prediction.py` | 10 | Reordered and extra columns, invalid CSVs (empty, duplicate headers, wrong field counts, null characters), encodings, negative and invalid numbers, unknown categories, bad model metadata, output protection, the classroom demo, the reordered held-out set, the Stage 3 verifier |
 | `tests/test_api.py` | 12 | Health, examples and unknown routes; Host/Origin/type/size rejections; no partial results on input errors; line limit and upload deadline; model errors vs CSV errors; downloads; all four models equal the CLI; **a second server on the same port is refused**; a busy server still answers 503 after reading a 1 MB upload; two `Content-Length` headers are refused; an unexpected error gives a general 500 that hides its details; a browser that closes during the reply causes no traceback and no second reply |
-| `tests/test_streamlit.py` | 6 | All Streamlit views and the demo, upload removal, navigation, every model equals the shared predictor, unavailable models and missing files |
 | `tests/test_packaging.py` | 8 | The ZIP holds only the named files with exact hashes; unrelated output is kept; a missing or changed input never produces an archive; unsafe or duplicate paths are refused; verification rejects extra entries, links and changed bytes; **every file tracked by Git is either packaged or listed as development-only**; **the project's own reference files still match the hashes the packager expects** |
 
 Stage checks (observed output):
@@ -236,3 +235,27 @@ The reviewers did not run the test suites or a browser: their tools blocked Pyth
 them, and all were asked not to while the final runs were in progress. They checked the code,
 documents, screenshots and the logs of the runs reported here, and recounted numbers from the
 saved data where they could.
+
+## 10. One dashboard: removing Streamlit
+
+On 16 December 2026 the older Streamlit dashboard (`app.py`, `app_stage5_baseline.py`, its
+settings and its 6 tests) was removed, so the project has one dashboard to run, test and
+explain: the React one. Both always used the same `predict_csv.py` and saved models, so no
+prediction or score changed. `verify_overview_data.py` check 2 now compares the model names
+with `model_catalog.py` (the list the server uses) instead of `app.py`, so it still has 38
+checks. The four reviewers in section 9 saw the project before this change.
+
+Results after the change, on the current code:
+
+| Suite | Result |
+|-------|--------|
+| Python tests | `Ran 38 tests in 126.389s` · `OK` (44 minus the 6 Streamlit tests) |
+| Verifiers | `22 of 22`, `27 of 27`, `38 of 38 checks passed.`, including `[PASS] model names and ids match MODELS in model_catalog.py (the list the server uses)` |
+| Page-logic tests | `tests 40`, `pass 40`, `fail 0` |
+| Web page build | Rebuilt; **0 of the built files changed** (only code comments were edited), so the page is byte-identical to the one in sections 3–5 |
+| Browser tests | Server restarted on the current code: `54 passed (10.6m)`; the JSON report shows 0 unexpected, 0 flaky, 0 skipped and no second click |
+| Slides | Slides 10 and 12 and their notes changed (no Streamlit app; 38 Python tests); rendered and checked |
+
+The Python and browser runs took longer than before (126 s instead of about 32 s; 10.6 instead
+of 5.2 minutes) because a separate model-training program, not part of the submission, was
+using the processor at the same time. It had stopped before the ZIP in section 8 was checked.
