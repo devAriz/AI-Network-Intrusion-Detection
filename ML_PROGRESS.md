@@ -29,6 +29,12 @@ below as selection constraints.
   is `582a7eb6a2e9fe5f7fdf99a5b8178698b0e3f0e3c3e97b047ab3cb472008db5c`.
   The manifest pins both bundles, trial records, all validation scores, the
   original four hashes, training sources and evaluation cohorts.
+- [x] 17 December, step 1. Added `pre_evaluation.json` beside the untouched freeze.
+  The evaluator now checks the scoring and partition source hashes before loading
+  models. Python hashes normalize CRLF to LF. Evidence and model hashes use raw bytes.
+  Added `verify_ml.py` so saved results can be checked without repeating inference.
+  It checks the archive digest, rows, labels, rules, original matrices and any
+  exported metrics. Pin the new archive hash immediately after the single run.
 - [ ] Next action is one final scoring pass with the frozen manifest. Use the
   resulting score cache for reporting, never to select another trial or cutoff.
 - [ ] Explain, verify, integrate, document, review and package.
