@@ -189,8 +189,22 @@ Re-review (the same four agents, resumed after a usage-limit stop):
 - [x] The dashboard server was stopped by Claude Code while the session was idle, because
   the computer was low on memory (2.3 GB free of 16 GB afterwards). It was not restarted.
 
+- [x] Committed and pushed `268c172` (`ff10059..268c172`).
+- [x] **ZIP build from a clean clone of `268c172` failed:** `ERROR: Changed reference file:
+  .streamlit/config.toml`. The SE-7 change had not updated the packager's fingerprint of that
+  file, and the packaging tests use a temporary project, so nothing noticed. My check script
+  did not stop there and ran its setup and test steps in the project folder instead of an
+  extracted copy (same venv, same pinned packages, `npm ci` from the same lock, rebuild of
+  unchanged source; `git status` clean afterwards). Those results are not counted as a ZIP
+  check. The script now stops at the first failed step.
+- [x] Fix: new fingerprint `15afdbbf…7d83`; new test `ReferenceFileTests` checks every
+  reference file present in the real folder. With the old fingerprint it fails (`1`
+  failure); with the new one `Ran 8 tests` `OK`; full suite `Ran 44 tests in 31.818s` `OK`
+  (`python-final3.log`); the packager then printed `Verified 130 project files`. Slide 12
+  now says 44 Python tests; final deck SHA-256 `7C110CEB…4785` (`deck-render6`).
+
 Still to do:
-- [ ] Commit and push this milestone.
+- [ ] Commit and push the packaging fix.
 - [ ] Build the ZIP from a clean clone of that commit (plus the five large data files Git
   doesn't track), verify, extract and test it, and fill in FINAL_TEST_REPORT §8.
 - [ ] Launcher and browser suite from the extracted ZIP: needs a dashboard server; waiting
