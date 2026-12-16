@@ -20,11 +20,9 @@ DEFAULT_OUTPUT = ROOT / "submission" / "AI_Network_Intrusion_Detection_System.zi
 MANIFEST = "SHA256SUMS.txt"
 
 # These files should match the original classroom example, even after experiments.
-# Allow Git to switch line endings in the small examples and Streamlit settings.
+# Allow Git to switch line endings in these small example files.
 # The ZIP and its manifest always use the actual bytes, including line endings.
 REFERENCE_TEXT = {
-    # Updated on 16 December 2026 for the reviewed 20 MB Streamlit upload limit.
-    ".streamlit/config.toml": "15afdbbf7be2baeb532ff08da1c3fe3a16a138dc661eaf4d68c186c93db07d83",
     "data/demo_heldout_sample.csv": "af440cc537b8a114b479424352d42d7cd3f807673305a7712769d3efcb6e77b9",
     "data/example_extended.csv": "b76e5d3f2932baf3e5df8eed3100561aeb659b3e9662ed9e35c5eeafb2079ce4",
     "data/example_invalid.csv": "54bd115a4aab93a7d14d17236c64b88ab6fd9bfbf944dc707311177e0a3951e9",
@@ -52,14 +50,14 @@ REFERENCE_BYTES = {
 SOURCE_FILES = {
     "": """
         .gitattributes .gitignore README.md requirements.txt start_dashboard.cmd
-        app.py app_stage5_baseline.py check_csv.py export_overview_data.py
+        check_csv.py export_overview_data.py
         make_demo_data.py model_catalog.py package_submission.py pipeline_files.py
         predict_csv.py prepare_data.py prepare_extended.py serve_dashboard.py
         train_compare.py train_model.py validation_sensitivity.py
         verify_overview_data.py verify_stage3.py verify_stage6.py
     """,
     "tests/": """
-        test_api.py test_packaging.py test_prediction.py test_preparation.py test_streamlit.py
+        test_api.py test_packaging.py test_prediction.py test_preparation.py
     """,
     "documentation/": """
         README.md DEMO_SCRIPT.md FINAL_TEST_REPORT.md GROUP_RESPONSIBILITIES.md

@@ -16,8 +16,7 @@ export const CATEGORY_INFO = {
     meaning: "someone with an account trying to become administrator" },
 };
 
-// What each attack is, not why a model missed it (that was not tested). The first ten are the
-// explanations in app.py (ATTACK_EXPLANATIONS).
+// What each attack is, not why a model missed it (that was not tested).
 export const ATTACK_INFO = {
   warezclient: "Downloading illegally shared files from an FTP server.",
   nmap: "A network scan with the nmap tool.",

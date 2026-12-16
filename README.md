@@ -45,13 +45,14 @@ records it never saw during training. See "Stage 3: training and evaluation" bel
 **Stage 4 (complete):** use the saved tree to label every row of a new, *unlabeled*
 CSV as Normal or Suspicious. See "Stage 4: predicting on a new CSV" below.
 
-**Stage 5 (complete):** a local web dashboard (built with Streamlit) where you upload
-a CSV and see each row's prediction and the totals. It is kept unchanged as
-`app_stage5_baseline.py`. See "Stage 5: the first dashboard" below.
+**Stage 5 (complete, later replaced):** a first local web dashboard, built with Streamlit,
+where you upload a CSV and see each row's prediction and the totals. The React dashboard
+below replaced it. See "Stage 5: the first dashboard (retired)" below.
 
 **Stage 6 (complete):** a fair comparison of the decision tree with a random forest
 and a baseline (with and without six extra documented fields), plus a six-view
-presentation dashboard. See "Stage 6: model comparison and presentation dashboard" below.
+presentation dashboard, now the React dashboard. See "Stage 6: model comparison and
+presentation dashboard" below.
 
 **React Overview (approved):** a redesigned Overview page built with React and Vite in the
 `frontend` folder: a "Prediction field" of every record, a breakdown, a record inspector
@@ -59,8 +60,7 @@ and explorer, and the held-out test scores. See "Overview prototype (React)" bel
 
 **Analyze CSV in React (approved):** upload your own CSV (or try an example) and
 label every row with any of the four trained models, through a local Python API that runs
-`predict_csv.py`. See "Analyze CSV page and the local API" below. The Streamlit app still
-works as before.
+`predict_csv.py`. See "Analyze CSV page and the local API" below.
 
 **Alerts in React (approved):** every record the model flagged Suspicious in the
 analyzed file, as cards you can order, group by identical values, and download. See
@@ -78,6 +78,11 @@ traffic filters; Analyze CSV offers a template and a preview of the download; Mo
 Performance shows feature importance; About the Model explains the problem, objectives and
 architecture. See "The finished dashboard" below and the `documentation` folder.
 
+**One dashboard (16 December 2026):** the older Streamlit dashboard was removed, so the
+project has one dashboard to run, test and explain: the React one, started with
+`.\start_dashboard.cmd`. It covers the same six views with the same checks
+(`predict_csv.py`) and the same saved models.
+
 ## Files
 
 | File | What it is |
@@ -88,14 +93,14 @@ architecture. See "The finished dashboard" below and the `documentation` folder.
 | `package_submission.py` | Builds the submission ZIP from a reviewed list of files and checks it. |
 | `pipeline_files.py` | Safe file writing shared by the preparation scripts (restores the old files if a write fails). |
 | `validation_sensitivity.py` | A training-only experiment: how combining the five validation folds affects which forest wins. |
-| `tests/` | Python tests (`unittest`) for preparation, prediction, the local API, Streamlit and packaging. |
+| `tests/` | Python tests (`unittest`) for preparation, prediction, the local API and packaging. |
 | `check_csv.py` | Stage 1 script. It checks a CSV's columns, shows a preview and counts the rows. |
 | `data/practice_traffic.csv` | A good practice file with all required columns. |
 | `data/practice_missing_column.csv` | A broken practice file with `bytes_received` missing, used to demonstrate the error. |
 | `prepare_data.py` | Stage 2 script. It converts the raw public dataset into our 4-column CSV. |
 | `data/raw/KDDTrain+.txt` | The raw NSL-KDD input. You download it yourself (see below), and the script never changes it. |
 | `data/prepared/nsl_kdd_train.csv` | The prepared, labeled CSV created by `prepare_data.py`. |
-| `requirements.txt` | Pinned dependency list (scikit-learn from Stage 3, Streamlit from Stage 5, pandas and altair from Stage 6). |
+| `requirements.txt` | Pinned dependency list (scikit-learn and the libraries it uses from Stage 3, pandas from Stage 6). |
 | `train_model.py` | Stage 3 script. It splits the data, trains the model, compares it with a baseline and saves the results. |
 | `verify_stage3.py` | Stage 3 checker. It independently re-checks everything `train_model.py` saved. |
 | `artifacts/stage3/` | Saved model (`model.joblib`), results (`evaluation.json`) and held-out predictions (`heldout_predictions.csv`). |
@@ -103,9 +108,6 @@ architecture. See "The finished dashboard" below and the `documentation` folder.
 | `predict_csv.py` | Stage 4 script. It reads an unlabeled CSV and adds a `prediction` column. |
 | `data/example_unlabeled.csv` | A small made-up unlabeled example for Stage 4 (no `label` column). |
 | `predictions.csv` | The output of the Stage 4 example command (re-created each time you run it; not in the submission ZIP). |
-| `app.py` | Stage 6 presentation dashboard (six views). It reuses `predict_csv.py` and the saved models. |
-| `app_stage5_baseline.py` | The working Stage 5 dashboard, frozen unchanged as a baseline. |
-| `.streamlit/config.toml` | Dashboard settings: local-only access, no usage statistics, dark theme. |
 | `prepare_extended.py` | Stage 6 script. Adds the six extra documented basic fields to the prepared data. |
 | `data/prepared/nsl_kdd_train_extended.csv` | The prepared data with all nine basic fields, label and attack name. |
 | `train_compare.py` | Stage 6 script. Compares baseline, decision tree and random forest fairly. |
@@ -516,82 +518,26 @@ file and never damages a `predictions.csv` from an earlier run.
   accepted and simply compared with the tree's thresholds. The model never saw one.
 - Don't use it to make decisions about a real network. It is a learning exercise.
 
-## Stage 5: the first dashboard
+## Stage 5: the first dashboard (retired)
 
-> **Note:** Stage 6 replaced `app.py` with the six-view dashboard. This section describes the
-> Stage 5 version, which is kept unchanged as `app_stage5_baseline.py`. To run it, use
-> `.\.venv\Scripts\python.exe -m streamlit run app_stage5_baseline.py`.
+A *dashboard* is a web page that shows results at a glance. Stage 5 built the first one with
+**Streamlit**, a Python library that turns a script into a page in your browser: one page
+where you upload a CSV and see the totals and each row's prediction. Stage 6 grew it to six
+views.
 
-A *dashboard* is a web page that shows results at a glance. We build it with
-**Streamlit**, a Python library that turns a script into a page in your browser. The settings
-file `.streamlit/config.toml` makes the app reachable only from your own computer
-(`localhost`) and turns off Streamlit's usage statistics, so your CSV stays on your machine.
-All the checking and predicting
-is done by the same code as Stage 4 (`predict_csv.py`), so the dashboard and the command line
-always give the same answers and the same error messages.
+The React dashboard later rebuilt all six views, adding the 3-D Prediction field, the local
+API and browser tests (see "The finished dashboard" below). Keeping both meant two programs
+to install, test and explain that did the same job, so the Streamlit version was removed on
+16 December 2026. Both always used the same checks and predictions (`predict_csv.py`), so
+nothing about the results changed.
 
-### One-time setup
-
-Streamlit (version 1.67.0) is listed in `requirements.txt`. If you set up `.venv` before
-Stage 5, install it once:
+The Streamlit code stays in the project's Git history. With the Git repository (not the
+submission ZIP), you can read it without changing your folder:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+git show 67f8dde:app_stage5_baseline.py   # Stage 5: the one-page dashboard
+git show 67f8dde:app.py                   # Stage 6: the six-view Streamlit dashboard
 ```
-
-### Launch the app
-
-From the project folder:
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
-
-Always launch it from the project folder. Streamlit reads `.streamlit\config.toml` from the
-folder you are in, and that file keeps the app local-only.
-
-Your browser opens at `http://localhost:8501`. If it doesn't, copy that address into
-the browser yourself. The terminal keeps running while the app is open. To stop the app,
-click in the terminal and press **Ctrl+C**.
-
-The first time, Streamlit may ask for an email address. Just press **Enter** to skip it.
-
-### What you see
-
-- An upload box for a CSV file, and a tick box that loads `data/example_unlabeled.csv` for you.
-- **Totals:** Records, Normal and Suspicious.
-- **A table** of every row in the original order, with a `prediction` column. Suspicious rows
-  are shaded red (for files up to 5,000 rows). The row numbers on the left (`data row`) count from 1 after the header,
-  the same way the error messages do.
-- A **Show only Suspicious rows** tick box, and a **Download predictions as CSV** button
-  (the same format as `predictions.csv` from Stage 4).
-- If a file is invalid, a red error box names the problem. For a bad value it names the row
-  and column, and no totals or table are shown.
-
-### Classroom demo (about 5 minutes)
-
-1. **Start:** run the launch command above and show the empty page in the browser.
-2. **Upload good data:** drag `data\example_unlabeled.csv` onto the upload box, or click
-   **Browse files**. Point out the totals: **7 records, 3 Normal, 4 Suspicious**.
-3. **Explain one row:** row 2 (`c02`) is 0 seconds with 0 bytes either way, which the model
-   calls Suspicious. In the training data that pattern was mostly SYN-flood attempts. Row 6 is
-   the same record repeated and gets the same answer.
-4. **Filter:** tick **Show only Suspicious rows**. Four rows remain: c02, c04, c06, c07.
-5. **Show an error:** remove the file (click the **×** next to its name), then upload
-   `data\example_invalid.csv`. The red box says
-   `data row 2, column 'bytes_sent' has '-20'`, so the app refuses to guess.
-6. **Be honest about limits:** read out the note at the bottom of the page. The model is a
-   learning exercise trained on 1998 simulated data and catches only 44% of held-out attacks.
-7. **Stop:** press **Ctrl+C** in the terminal.
-
-### How it was tested
-
-Streamlit's built-in tester (`AppTest`) ran the app without a browser. It uploaded
-`data/example_unlabeled.csv` and confirmed the page showed Records 7, Normal 3, Suspicious 4,
-with the same predictions as the Stage 4 command. It then uploaded invalid files (a text
-value, a negative value, a missing column, a non-UTF-8 file) and confirmed that each one
-showed an error naming the problem and showed no totals. The real server was also started
-and answered its health check.
 
 ## Stage 6: model comparison and presentation dashboard
 
@@ -710,60 +656,27 @@ Without `--model`, it uses the original Stage 3 tree exactly as before.
 
 ### The presentation dashboard
 
-Launch it from the project folder:
+Stage 6 first built this as a six-view Streamlit app. It is now the React dashboard: start it
+from the project folder with
 
 ```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
+.\start_dashboard.cmd
 ```
 
-It opens at `http://localhost:8501`. Stop it with **Ctrl+C** in the terminal.
-
-Use the sidebar to switch between the six **views** and to pick the **model**. The default is
-the original Stage 3 tree. The 9-feature models need a file with all nine columns, such as
-`data/example_extended.csv` or `data/demo_heldout_sample.csv`.
-
-- **Overview:** held-out benchmark cards and, after loading data, analyzed records, flagged records, flagged share and a Normal vs Suspicious
-  chart. **Load Demo Data** loads the seven-row example that fits the chosen model. The
-  second button loads 400 real held-out records.
-- **Analyze CSV:** the expected columns for the chosen model, file upload and checking (errors
-  name the row and column), a results table with a Show filter and a search box, and CSV export.
-- **Alerts:** a card for each flagged row with its measurements, then a full table and an export.
-- **Model Performance:** the comparison table above, read from
-  `artifacts/stage6/evaluation.json`, a precision/recall/F1 chart, a confusion matrix for any
-  model, and what that model missed in plain language.
-- **Attack Statistics:** detected and missed records by known attack type in the labeled
-  held-out set. The models still predict only Normal or Suspicious.
-- **About the Model:** project workflow, inputs for the selected model, dataset source and limits.
-
-### Two-minute classroom demo
-
-| Time | Do | Say |
-|------|----|-----|
-| 0:00 | Launch the app and show **Overview**. Click **Load Demo Data**. | "Seven made-up connections: 7 analyzed, **4 flagged**, 57.1%." |
-| 0:20 | Open **Alerts**. | "Row 2 is zero seconds and zero bytes. In training, that pattern was mostly SYN-flood attacks." |
-| 0:40 | Open **Analyze CSV** and upload `data\example_invalid.csv`. | "The app refuses bad data and names the cell: data row 2, column `bytes_sent`, value `-20`." |
-| 1:00 | Back on **Overview**, click **Load real held-out sample**. | "400 real records the model never trained on. Only a few are flagged." |
-| 1:20 | Open **Model Performance**. | "The forest with nine fields looked best in validation and catches more attacks, but it raised 678 false alarms, mostly ping traffic. Better validation scores don't guarantee better results on our held-out test." |
-| 1:45 | Point at **What the model missed**. | "Attacks like illegal FTP downloads were mostly missed. We did not test why. This is a learning project on 1998 data." |
+and open **http://127.0.0.1:8765** (see "The finished dashboard" below). Stop it with
+**Ctrl+C**. The six views are the same: **Overview**, **Analyze CSV**, **Alerts**, **Attack
+Statistics**, **Model Performance** and **About the Model**. The default model is the
+original Stage 3 tree. The 9-feature models need a file with all nine columns, such as
+`data/example_extended.csv` or `data/demo_heldout_sample.csv`. The classroom demo, minute by
+minute, is in [documentation/DEMO_SCRIPT.md](documentation/DEMO_SCRIPT.md).
 
 ### How it was tested
 
-- **Dashboard tests (Streamlit AppTest):**
-  - All six views render without a user-uploaded CSV.
-  - **Load Demo Data** with the original model shows 7 / 4 / 57.1% / 3.
-  - The table, filters, search, alert cards and exports work.
-  - For **every** model, the dashboard's predictions on its seven-row demo and on the 400 real
-    records equal `predict_csv.py --model ...` output row by row.
-  - `data\example_invalid.csv` shows the row 2 / `bytes_sent` error with no totals.
-  - A three-column file with a 9-feature model, and a misspelled `service`, both give clear
-    errors.
-  - Every number on Model Performance matches `evaluation.json`.
-- **Other checks:**
-  - `verify_stage6.py` passes 27 of 27. That includes checks that no triple is in both training
+- `verify_stage6.py` passes 27 of 27. That includes checks that no triple is in both training
   and held-out, and that each validation fold keeps triples whole.
-  - The Stage 3, 4 and 5 checks still pass.
-  - The Stage 5 baseline app passes its original checks.
-  - The real server answers its health check and listens only on `127.0.0.1`.
+- The Stage 3 and 4 checks still pass.
+- The dashboard's own tests (Python, page logic and browser) are described in "The finished
+  dashboard" below and in [documentation/FINAL_TEST_REPORT.md](documentation/FINAL_TEST_REPORT.md).
 
 ## Overview prototype (React)
 
@@ -815,8 +728,7 @@ Analyze CSV page and the local prediction API it uses.
 It opens **http://127.0.0.1:8765**. Stop it with **Ctrl+C** in the terminal.
 - **First run, or after a change to the page:** it builds the page first. That needs Node.js
   and npm (see the setup above).
-- **Who can reach it:** like the Streamlit app, it only accepts connections from this
-  computer.
+- **Who can reach it:** it only accepts connections from this computer.
 
 For development with instant reloads, `cd frontend; npm run dev` serves the page at
 http://127.0.0.1:5173. Keep `serve_dashboard.py` running in a second terminal, because the
@@ -915,7 +827,7 @@ The open page updates by itself.
   - The two pairs that can't work must give `predict_csv.py`'s own message.
   - It compares every held-out number with `evaluation.json`.
   - It checks that each file is described correctly: made-up demo or real held-out records.
-  - It checks that the model names match `app.py`.
+  - It checks that the model names match `model_catalog.py`, the list the server uses.
   - Since the Attack Statistics page, it also recounts every held-out attack by type from
     `artifacts/stage6/heldout_predictions.csv` (5 more checks; see "Attack Statistics page
     (React)").
@@ -1011,13 +923,11 @@ Browser (React page)  --CSV bytes-->  serve_dashboard.py  -->  predict_csv.read_
 - **Where your file goes.** The file goes from your browser to that local server and
   nowhere else. The server checks and labels it in memory and never saves it to disk.
 - **Same code as the CLI.** It uses `predict_csv.py`'s own checks and the same saved model
-  files. That's why the page, the command line and the Streamlit app give identical
-  answers and error messages.
+  files. That's why the page and the command line give identical answers and error
+  messages.
 - **Pages from other websites can't use the API.** The server answers only requests
   addressed to `127.0.0.1` or `localhost` that come from this dashboard. It accepts a file
   only as `text/csv` and refuses files over 20 MB.
-- **The Streamlit app has the same 20 MB limit**, set in `.streamlit/config.toml` (Streamlit's
-  own default is 200 MB). It keeps only the last two analysed files in memory.
 
 ### How it was tested
 
@@ -1156,7 +1066,7 @@ and model, so they always agree. Start the dashboard as above
   - **Elsewhere:**
     - the choices survive a visit to the Overview;
     - at phone width the page tabs sit in tidy rows with no sideways scrolling, and the
-      "Views in Streamlit" menu opens fully on screen;
+      "Views in Streamlit" menu (since removed) opened fully on screen;
     - requests go only to 127.0.0.1, and the console shows no errors.
 - **Existing checks still pass:**
   - Analyze CSV: 41 of 41;
@@ -1288,7 +1198,7 @@ the models, not a file you upload, so it needs no server and works with `npm run
   - that the choices survive a visit to the Overview;
   - at 1366×768, that the tabs stay beside the title and the first table rows are on the
     first screen; at 1280×720, that the tabs still fit beside the title on the Overview;
-  - at 11 widths from 390 to 1366 px, that the "Views in Streamlit" menu opens fully on
+  - at 11 widths from 390 to 1366 px, that the "Views in Streamlit" menu (since removed) opened fully on
     screen and neither the page nor the table scrolls sideways;
   - at phone width, that the four tabs sit in two rows. Each bar has its count under it,
     and screen readers get it too. Each type's name is its row's header;

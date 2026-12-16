@@ -43,9 +43,8 @@ ATTACK_CATEGORIES = {
     "buffer_overflow": "U2R", "loadmodule": "U2R", "perl": "U2R", "rootkit": "U2R",
 }
 
-# The same four models, names and demo files as MODELS in app.py (the Streamlit dashboard),
-# shared with the Analyze CSV API through model_catalog.py. verify_overview_data.py checks
-# that the names still match app.py.
+# The four models, their names and demo files, shared with the Analyze CSV API through
+# model_catalog.py. verify_overview_data.py checks that overview.json still matches it.
 from model_catalog import DEFAULT_MODEL, MODELS
 DEFAULT_DATASET = "demo_3"      # the Overview opens on the original seven-row classroom demo
 
@@ -73,7 +72,7 @@ def sha256_of(path):
 
 
 def shares_of(predictions):
-    """Each label's share, formatted exactly as the Streamlit app does (e.g. 57.1%).
+    """Each label's share, formatted by Python as the server's API does (e.g. 57.1%).
 
     Python and JavaScript round halves differently (4.25% becomes 4.2% here but 4.3% in
     JavaScript), so the prototype shows these strings instead of rounding by itself.

@@ -10,7 +10,6 @@ with artifacts\stage6\evaluation.json, checks that each file is described correc
 Exit status is 0 only if all pass.
 """
 
-import ast
 import csv
 import hashlib
 import json
@@ -85,19 +84,10 @@ def cli_predictions(input_path, model_path, folder):
     return predictions
 
 
-def streamlit_models():
-    """Return {display name: family} from MODELS in app.py, without running the app."""
-    with open(os.path.join(PROJECT_FOLDER, "app.py"), encoding="utf-8") as f:
-        tree = ast.parse(f.read())
-    for node in tree.body:
-        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "MODELS":
-            names = [key.value for key in node.value.keys]
-            families = []
-            for value in node.value.values:
-                fields = {k.value: v for k, v in zip(value.keys, value.values)}
-                families.append(fields["family"].value)
-            return dict(zip(names, families))
-    return {}
+def catalog_models():
+    """Return {display name: id} from MODELS in model_catalog.py, the list the server uses."""
+    from model_catalog import MODELS
+    return {model["name"]: model["id"] for model in MODELS}
 
 
 def run_checks():
@@ -112,10 +102,10 @@ def run_checks():
     check(data["sources"]["evaluation_sha256"] == current_hash,
           "overview.json was exported from the current evaluation.json")
 
-    # 2. Same models and names as the Streamlit app, each with the right demo file
+    # 2. Same models and names as the server's list, each with the right demo file
     models = {m["id"]: m for m in data["models"]}
-    check({m["name"]: m["id"] for m in data["models"]} == streamlit_models(),
-          "model names and families match MODELS in app.py")
+    check({m["name"]: m["id"] for m in data["models"]} == catalog_models(),
+          "model names and ids match MODELS in model_catalog.py (the list the server uses)")
     check({key: m["demo_dataset"] for key, m in models.items()} == EXPECTED_DEMO and
           all(m.get("inputs") == evaluation["heldout_results"][key]["features"]
               for key, m in models.items()),

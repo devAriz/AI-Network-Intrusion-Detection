@@ -22,20 +22,21 @@ Build one stage at a time. Do not start a later stage early.
 4. **Stage 4 (done): CSV prediction.** `predict_csv.py` loads
    `artifacts/stage3/model.joblib` and appends a `prediction` column to an unlabeled CSV
    (example: `data/example_unlabeled.csv`). See STAGE_4_HANDOFF.md for its checks.
-5. **Stage 5 (done): local Streamlit dashboard.** Frozen unchanged as
-   `app_stage5_baseline.py` (it still passes its checks). Invalid demo file:
+5. **Stage 5 (done, retired): local Streamlit dashboard.** The user had it removed on
+   16 December 2026 so the project has one dashboard (the React one); it is in the Git
+   history (`git show 67f8dde:app_stage5_baseline.py`). Do not restore it. Invalid demo file:
    `data/example_invalid.csv`.
 6. **Stage 6 (awaiting review): model comparison + presentation dashboard.**
    `prepare_extended.py` adds the six other documented basic fields;
    `train_compare.py` compares baseline / decision tree / random forest with 3 and 9 features
    (same held-out set as Stage 3; grouped 5-fold CV on training for selection) into
    `artifacts/stage6/`; `verify_stage6.py` re-checks it. `predict_csv.py --model` accepts
-   Stage 6 bundles; the default model and 3-column behaviour are unchanged. `app.py` is now the
-   six-view dark dashboard (Overview, Analyze CSV, Alerts, Attack Statistics, Model
-   Performance, About the Model).
+   Stage 6 bundles; the default model and 3-column behaviour are unchanged. Its six-view
+   Streamlit dashboard (`app.py`) was replaced by the React dashboard and removed with
+   Stage 5 (16 December 2026).
 7. **Overview redesign (approved by the user):** a React/Vite Overview in
    `frontend/` ("Prediction field" by bytes sent/received, breakdown, inspector, record
-   explorer, held-out test scores; the other five views link to Streamlit). It shows data from
+   explorer, held-out test scores; the other five views first linked to Streamlit). It shows data from
    `frontend/src/data/overview.json`, written by `export_overview_data.py` (same code as
    `predict_csv.py`; all 12 dataset/model pairs, with the CLI's message for the 2 that can't
    work) and checked by `verify_overview_data.py`. The Overview itself runs no model.
@@ -127,7 +128,7 @@ Plus the held-out comparison and error tests in STAGE_4_HANDOFF.md (expect 0 mis
 
 ```powershell
 .\.venv\Scripts\python.exe verify_stage6.py                      # 27 of 27 checks passed, exit 0
-.\.venv\Scripts\python.exe -m streamlit run app.py               # Load Demo Data: 7 analyzed, 4 flagged, 57.1%, 3 Normal
+.\start_dashboard.cmd                                              # Overview opens on the demo: 4 of 7 Suspicious (57.1%)
 ```
 
 ## Overview prototype checks

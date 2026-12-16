@@ -88,7 +88,7 @@ simulated traffic and are not meant to protect a real network.
 | Language | Python 3.12.14 | Readable; the standard for teaching ML |
 | ML | scikit-learn 1.9.1 [4] (with NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0) | Well-documented trees and forests; saves models with joblib |
 | Data handling | pandas 3.1.1 | Tables for training and comparison |
-| First dashboard | Streamlit 1.67.0, altair 6.3.0 | A working dashboard in pure Python (Stages 5–6, still available) |
+| First dashboard (removed) | Streamlit 1.67.0, altair 6.3.0 | A first dashboard in pure Python (Stages 5–6). The React dashboard replaced it; it was removed on 16 December 2026 so there is one dashboard to run, test and explain |
 | Local server | Python standard library (`http.server`) | No extra dependencies; easy to audit |
 | Web page | React 19.3.1, Vite 8.3.8, lucide-react 1.72.0 | Component-based interface; fast production build |
 | Font | Atkinson Hyperlegible Next (bundled locally) | Designed for readability; works offline |
@@ -207,7 +207,7 @@ CSV file -> React page -> POST /api/predict?model=<id> -> serve_dashboard.py
 | Preparation | `prepare_data.py`, `prepare_extended.py`, `pipeline_files.py` | Dataset to clean CSVs, safe writes |
 | Training | `train_model.py`, `train_compare.py` | Grouped split, tree, baseline, comparison with cross-validation |
 | Verification | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | Recompute every saved number (22, 27 and 38 checks) |
-| Prediction | `predict_csv.py` | One shared code path for the CLI, Streamlit and the server; validates model bundles |
+| Prediction | `predict_csv.py` | One shared code path for the CLI and the server; validates model bundles |
 | Catalogue | `model_catalog.py` | The only models and example files the server will use |
 | Server | `serve_dashboard.py` | Local API and page server with host/origin checks and limits |
 | Dashboard | `frontend/src/` | Six React views |
@@ -308,10 +308,10 @@ the four models flag 17, 17, 23 and 25 records.
 
 ### 9.5 Testing
 
-The project has 44 Python tests, 22 + 27 + 38 verifier checks that recompute the saved
+The project has 38 Python tests, 22 + 27 + 38 verifier checks that recompute the saved
 numbers, 40 page-logic tests, 54 browser tests (including 28 accessibility audits) and 19
-motion checks. All of them passed on the final build; the last full browser run gave
-`54 passed (5.2m)`. Earlier in the session, one full browser run found a real fault (a first
+motion checks. All of them passed on the final build; the last full browser run, after the
+Streamlit dashboard was removed, gave `54 passed (10.6m)`. Earlier in the session, one full browser run found a real fault (a first
 attempt at a bug fix that broke a fallback; it was undone), and in two other runs one test
 timed out (a different test each time) and then passed when run again on its own; the cause
 of the timeouts was not found. The file-chooser test may click a second time if the browser

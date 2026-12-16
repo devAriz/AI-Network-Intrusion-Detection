@@ -17,7 +17,7 @@ The API, used by the Analyze CSV and Alerts pages (answers are JSON unless noted
          predict_csv.py rejects, {"ok": false, "error": "<predict_csv.py's message>"}
 
 Every check and prediction is done by predict_csv.py, the same code as the command line,
-so the page, the CLI and the Streamlit app give the same answers and error messages.
+so the page and the command line give the same answers and error messages.
 Uploaded files are handled in memory and never written to disk. The server only listens
 on 127.0.0.1, so no other computer can reach it.
 """
@@ -135,7 +135,7 @@ def analyze(data, model_id):
         "input_columns": [positions[name] for name in model.features],
         "patterns": patterns,
         "counts": counts,
-        # Formatted the way the Streamlit app and the Overview do (Python rounding).
+        # Formatted the way the Overview's saved data is (Python rounding).
         "shares": {label: f"{counts[label] / total:.1%}" for label in predict_csv.LABELS},
         "csv": output_csv(header, rows, predictions),
         "alerts_csv": output_csv(header, alert_rows, ["Suspicious"] * len(alert_rows)),
