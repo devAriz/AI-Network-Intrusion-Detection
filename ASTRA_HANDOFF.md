@@ -146,3 +146,13 @@ All run after the changes, copied from the real runs (logs in `.verification/opu
 - `ML_PROGRESS.md` still lists "Explain, verify, integrate, document, review and package"
   as open; the integration and documentation parts are done up to the pending test.
 - No independent `architect-reviewer` pass was run on the Task 4 diff.
+
+## Final evaluation result
+
+On 17 December 2026, after commit `f2a4c30`, all six models passed the training
+preflight. The single locked scoring run saved `artifacts/ml_v1/scores.npz`
+with SHA-256 `a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765`.
+The selection, thresholds and freeze are unchanged. KDDTest+ is the only clean
+test and covers the four originals and `ml_compact`. The 25,195-row comparison
+is retrospective and also includes `ml_full`. Sections 6 and 8 above describe
+the earlier handoff. Use `verify_ml.py` and `ml_export.py` on the cache only.

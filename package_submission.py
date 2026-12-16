@@ -32,6 +32,7 @@ REFERENCE_TEXT = {
 }
 # The Overview checks the exact evaluation bytes. .gitattributes preserves them.
 REFERENCE_BYTES = {
+    "artifacts/ml_v1/scores.npz": "a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765",
     "data/raw/KDDTest+.txt": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
     "artifacts/ml_v1/freeze.json": "582a7eb6a2e9fe5f7fdf99a5b8178698b0e3f0e3c3e97b047ab3cb472008db5c",
     "artifacts/ml_v1/pre_evaluation.json": "e63be160e2462be20744fcadb0dd4e4f415656d57d6ea80874a75472d49d6a48",
