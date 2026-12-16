@@ -443,6 +443,44 @@ evaluate the frozen models on an independent dataset such as `KDDTest+` after ch
 schema and category compatibility. New inputs or alert thresholds would need fresh
 training-only validation and a separate final evaluation.
 
+## Model upgrade (final test pending)
+
+**67. What did the upgrade change?**
+
+It added two separate models; the original four are unchanged. The compact model reads 16
+NSL-KDD fields and the full model 40. Both are random forests. Their final test on
+`KDDTest+` has not been run, so the answer to "how accurate are they?" is
+[final test result pending].
+
+**68. How were they chosen without the test set?**
+
+27 fixed candidates (trees, forests, extra trees, gradient boosting, logistic regression,
+with three outside boosters as benchmarks only) were scored with grouped 4-fold
+cross-validation on the training rows, seed 2026. Rows with the same duration and byte
+counts stay in one fold. A rule written beforehand picked the winner: meet all five targets
+first, then prefer higher recall, F2, fewer false alarms and higher precision.
+
+**69. What is the threshold and how was it set?**
+
+A record is flagged when the forest's score is at or above the threshold: 0.20 for the
+compact model and 0.17 for the full one. Every value from 0.01 to 0.99 was tried on the
+pooled out-of-fold scores, using the rule above. The test data played no part.
+
+**70. Your validation says 99.9% recall. Why not report that?**
+
+It is an optimistic, training-only estimate: the same out-of-fold scores chose the
+threshold and measured it. One fold also had a 5.7% false-alarm rate, which pooling hides.
+A second partition (seed 2027) gave similar figures without choosing again, but that only
+changes the random fold assignment. The honest test figure is [final test result pending].
+
+**71. What does "frozen" mean, and why does only `KDDTest+` count?**
+
+Before any scoring, `artifacts/ml_v1/freeze.json` fixed the model files, thresholds, trial
+records and data fingerprints, so nothing can be tuned after seeing a test score.
+`KDDTest+` has never been used except to check its fingerprint, so it is the only clean
+test. The 25,195-row held-out set was looked at while the inputs were being chosen, so
+its result will be reported only as retrospective: [final test result pending].
+
 ## Practice exercise
 
 1. Run `.\start_dashboard.cmd` from the project folder and open **Model Performance**.
