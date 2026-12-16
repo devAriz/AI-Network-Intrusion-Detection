@@ -25,7 +25,9 @@ npm.cmd --version
 ```
 
 Use Node 20.19 or later in the 20.x series, or Node 22.12 or newer. The recorded setup
-used Python 3.12.14, Node 26.12.1 and npm 12.2.1. (That npm was installed separately;
+used Python 3.12.14, Node 26.12.1 and npm 12.2.1; the Python checks were repeated with
+Python 3.12.10 from python.org (the installer that `winget install Python.Python.3.12`
+downloads), with the same results. (That npm was installed separately;
 Node 26.12.1 itself comes with npm 11.20.0, so `npm.cmd --version` may print either.)
 If a command is missing, install the corresponding tool and open a new PowerShell window.
 
@@ -75,8 +77,8 @@ Use **Ctrl+C** in the server window to stop it.
 To start the same built page without opening a browser, run
 `.\.venv312\Scripts\python.exe serve_dashboard.py --no-browser --no-build`.
 This is the project's only dashboard. An earlier Streamlit version was removed on
-16 December 2026; its code is in the Git history (see README.md, "Stage 5: the first
-dashboard (retired)").
+16 December 2026; its code is in the Git history (see
+[the development history](DEVELOPMENT_HISTORY.md#stage-5-the-first-dashboard-retired)).
 
 ## 4. Check the command line independently
 

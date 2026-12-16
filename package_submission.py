@@ -60,7 +60,7 @@ SOURCE_FILES = {
         test_api.py test_packaging.py test_prediction.py test_preparation.py
     """,
     "documentation/": """
-        README.md DEMO_SCRIPT.md FINAL_TEST_REPORT.md GROUP_RESPONSIBILITIES.md
+        README.md DEMO_SCRIPT.md DEVELOPMENT_HISTORY.md FINAL_TEST_REPORT.md GROUP_RESPONSIBILITIES.md
         INSTALLATION_GUIDE.md PRESENTATION_GUIDE.md PROJECT_REPORT.md
         SYSTEM_ARCHITECTURE.md VIVA_GUIDE.md AI_Network_Intrusion_Detection.pptx
     """,

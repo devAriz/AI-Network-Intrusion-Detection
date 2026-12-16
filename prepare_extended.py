@@ -1,7 +1,7 @@
 r"""Stage 6: add the other documented "basic" connection fields to the prepared data.
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe prepare_extended.py data\raw\KDDTrain+.txt data\prepared\nsl_kdd_train.csv data\prepared\nsl_kdd_train_extended.csv
+    .\.venv312\Scripts\python.exe prepare_extended.py data\raw\KDDTrain+.txt data\prepared\nsl_kdd_train.csv data\prepared\nsl_kdd_train_extended.csv
 
 The KDD Cup 1999 task description lists nine "basic features of individual TCP
 connections". Stage 2 kept three of them. This script keeps all nine, plus the

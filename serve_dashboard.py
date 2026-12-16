@@ -1,7 +1,7 @@
 r"""Run the React dashboard together with its local prediction API.
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe serve_dashboard.py
+    .\.venv312\Scripts\python.exe serve_dashboard.py
 
 It builds the web page first if the frontend has changed (this needs Node.js), then
 serves the page and the API at http://127.0.0.1:8765 and opens it in your browser.

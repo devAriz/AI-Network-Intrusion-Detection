@@ -3,7 +3,8 @@
 **Date:** 16 December 2026 · **Computer:** Windows 11 Pro · **Python** 3.12.14
 (scikit-learn 1.9.1 with NumPy 2.5.5 and SciPy 1.18.1, pandas 3.1.1) · **Node.js** 26.12.1 with npm 12.2.1
 (installed separately; Node's bundled npm is 11.20.0) · **Browser** Microsoft Edge through
-Playwright 1.66.0
+Playwright 1.66.0. The Python checks were later repeated with Python 3.12.10 from python.org
+([section 11](#11-a-new-python-environment-and-a-shorter-readme)).
 
 Every result below was observed on this computer. The outputs are copied from the real runs,
 not predicted. When a run failed, the failure is reported here too. Local copies of the logs
@@ -260,3 +261,35 @@ Results after the change, on the current code:
 The Python and browser runs took longer than before (126 s instead of about 32 s; 10.6 instead
 of 5.2 minutes) because a separate model-training program, not part of the submission, was
 using the processor at the same time. It had stopped before the ZIP in section 8 was checked.
+
+## 11. A new Python environment and a shorter README
+
+On 16 December 2026 the project's Python environment, `.venv312`, was rebuilt. The earlier
+one was made from a copy of Python 3.12.14 inside another program's folder (the Codex
+runtime), so it could stop working if that program changed. The new one uses Python 3.12.10
+from python.org (installed with `winget install Python.Python.3.12`), exactly as the
+[installation guide](INSTALLATION_GUIDE.md) describes: `py -3.12 -m venv .venv312`, then
+`pip install -r requirements.txt`. The old environment was kept as a backup.
+
+The same day the README was shortened to a front page (results, quick start, the dataset,
+how to check everything, the files). Its stage-by-stage notes moved unchanged to
+[DEVELOPMENT_HISTORY.md](DEVELOPMENT_HISTORY.md), and the ZIP now includes that file. Usage
+hints and messages in the code that pointed to `.venv` or to old README section names were
+updated, and the packager lists the new file; nothing else in the code changed.
+
+Results with the new environment:
+
+| Check | Result |
+|-------|--------|
+| Packages | `pip check`: `No broken requirements found.`; scikit-learn 1.9.1, NumPy 2.5.5, SciPy 1.18.1, pandas 3.1.1, joblib 1.6.0, threadpoolctl 3.8.0 |
+| Stage 1 | 7 rows, exit 0; missing `bytes_received`, exit 1 |
+| Stage 4 and the invalid demo | `Normal: 3`, `Suspicious: 4`; the invalid file stops at `data row 2, column 'bytes_sent' has '-20'`, exit 1, and writes no file |
+| Verifiers | `22 of 22`, `27 of 27`, `38 of 38 checks passed.` |
+| Training repeated (Stage 3, seed 42) | Same confusion matrix `[[23526, 137], [862, 670]]`; `heldout_predictions.csv` byte-identical to the saved one (SHA-256 `5E079F10…1C43`) |
+| Python tests | `Ran 38 tests in 37.253s` · `OK` (after the README change) |
+| Page-logic tests | `tests 40`, `pass 40`, `fail 0` |
+| Links | All 87 relative links in the Markdown files lead to an existing file and heading |
+| Trial ZIP | `Verified 127 project files` (126 plus the development history) |
+
+Not repeated: the browser tests, because the dashboard server was not running; the page,
+models and API code did not change.

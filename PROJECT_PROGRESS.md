@@ -270,11 +270,39 @@ six views, the 3-D field, browser tests, the slides' screenshots); Streamlit goe
   7,212,014 bytes; its manifest differs from the checked one only in
   `documentation/FINAL_TEST_REPORT.md`.
 
+### Milestone 5 — own Python and a short README (16 December 2026, evening)
+
+The user asked for a status report, then for two of its recommendations: a Python
+environment that doesn't depend on Codex, and a short README. The user also said they will
+ask Codex to improve the model ("90% accuracy at least").
+
+- [x] Installed Python 3.12.10 from python.org (`winget install Python.Python.3.12 --scope
+  user`). The old `.venv312` (built on Python 3.12.14 inside Codex's runtime folder) was
+  renamed `.venv312-codex-backup`, not deleted; a new `.venv312` was made with
+  `py -3.12 -m venv` and `pip install -r requirements.txt` (`No broken requirements found.`).
+- [x] Observed with it (`.verification\opus\newpy.log`): Stage 1 both demos; demo 3/4;
+  invalid demo exit 1, no file; 22/22, 27/27, 38/38; Stage 3 retrained into
+  `.verification\newpy\stage3`: `heldout_predictions.csv` byte-identical (`5E079F10…1C43`);
+  `Ran 38 tests in 35.808s` `OK`.
+- [x] README cut from 1,276 to about 190 lines: results table (with accuracy next to
+  attacks caught), quick start, dataset, how the models were trained and tested, checks,
+  files. The stage notes moved verbatim to `documentation/DEVELOPMENT_HISTORY.md` (Stage 1
+  headings nested one level deeper, links adjusted); the packager lists it.
+- [x] Pointers updated: installation guide, architecture guide, documentation index, project
+  report (Python 3.12), code usage hints (`.venv` → `.venv312`) and two messages that named
+  old README sections, CLAUDE.md (old `.venv` commands, 35 → 38), AGENTS.md (same, plus a
+  note for Codex: accuracy is already 96.0%; the weak point is recall, 43.7%).
+- [x] After the changes: `Ran 38 tests in 37.253s` `OK`; 22/22, 27/27, 38/38; Node 40/40;
+  every relative Markdown link and anchor resolves; trial ZIP `Verified 127 project files`.
+  Test report §11 added. Browser suite not repeated (no server; page and API unchanged).
+
 Still to do:
-- [ ] Launcher and browser suite from the extracted ZIP (`%TEMP%\nz-0e8522\x\NIDS`): needs a
-  server; waiting for the user's go-ahead (the server was stopped for low memory).
 - [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
-- [ ] Decide what to do with the local branch `codex-ml-upgrade-wip` (keep, push or delete).
+- [ ] Rebuild and check the submission ZIP after the group's changes (and after any model
+  change); `submission\` still holds the ZIP from `93d0a4f`, with the long README.
+- [ ] Launcher and browser suite from the extracted ZIP: needs a server and the user's go-ahead.
+- [ ] Decide what to do with the local branch `codex-ml-upgrade-wip` (keep, push or delete),
+  and with `.venv312-codex-backup` and the unused `.venv` (Python 3.15).
 
 ## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)
 

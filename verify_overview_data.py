@@ -1,7 +1,7 @@
 r"""Check that frontend\src\data\overview.json still tells the truth.
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe verify_overview_data.py
+    .\.venv312\Scripts\python.exe verify_overview_data.py
 
 It runs the real prediction command (predict_csv.py --model ...) on every file and model
 the prototype shows, compares the answers row by row, compares every held-out number

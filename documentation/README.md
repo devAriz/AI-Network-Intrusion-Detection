@@ -28,6 +28,7 @@ for human review. The project cannot confirm an intrusion or protect a live netw
 | Present the 14 slides | [Editable PowerPoint](AI_Network_Intrusion_Detection.pptx) and [speaker guide](PRESENTATION_GUIDE.md) |
 | Prepare for the oral exam | [Viva questions and practice exercise](VIVA_GUIDE.md) |
 | Divide the talk and record each person's work | [Suggested group responsibilities](GROUP_RESPONSIBILITIES.md) |
+| See how each stage was built and checked, with the commands and outputs of the time | [Development history](DEVELOPMENT_HISTORY.md) |
 
 ## Check a result
 
