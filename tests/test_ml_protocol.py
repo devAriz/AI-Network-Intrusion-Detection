@@ -1,4 +1,5 @@
 """Small, deterministic controls for model selection and evaluation boundaries."""
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,7 +11,8 @@ from sklearn import metrics
 
 import ml_evaluate
 from ml_features import BASIC, COMPACT, FULL, RAW, SCHEMAS
-from ml_freeze import membership_check, select
+from ml_freeze import code_hash, membership_check, select
+from package_submission import REFERENCE_BYTES
 from ml_metrics import assessment, at_threshold, meets, operating_points
 from ml_train import fit_one, folds_for, plan
 
@@ -99,4 +101,30 @@ class ProtocolTests(unittest.TestCase):
                     ml_evaluate.run(root, "unused")
             self.assertEqual((root / "scores.npz").read_bytes(), b"preserve")
             load.assert_not_called()
+
+    def test_code_hash_normalizes_mixed_crlf_but_detects_edits(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("ml_freeze.ROOT", Path(tmp)):
+            source = Path(tmp) / "code.py"
+            expected = hashlib.sha256(b"x = 1\ny = 2\n").hexdigest()
+            for ending in (b"\r\n", b"\n"):
+                source.write_bytes(b"x = 1" + ending + b"y = 2\n")
+                self.assertEqual(code_hash(source.name), expected)
+            source.write_bytes(b"x = 3\r\ny = 2\n")
+            self.assertNotEqual(code_hash(source.name), expected)
+
+    def test_pre_evaluation_lock_rejects_drift_before_loading(self):
+        digest = REFERENCE_BYTES["artifacts/ml_v1/freeze.json"]
+        ml_evaluate.check_sources(ml_evaluate.STUDY, digest)
+        with patch("ml_evaluate.load_cohort") as load:
+            for target in ("ml_evaluate.py", "predict_csv.py", "model_catalog.py"):
+                with self.subTest(target=target), patch(
+                    "ml_evaluate.code_hash", side_effect=lambda n: "changed" if n == target else code_hash(n)
+                ):
+                    with self.assertRaisesRegex(ValueError, target):
+                        ml_evaluate.run(ml_evaluate.STUDY, digest, dry_run=True)
+            load.assert_not_called()
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / ml_evaluate.SOURCE_LOCK).write_bytes(b"{}")
+            with self.assertRaisesRegex(ValueError, "lock changed"):
+                ml_evaluate.check_sources(Path(tmp), digest)
 

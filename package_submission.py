@@ -34,6 +34,8 @@ REFERENCE_TEXT = {
 REFERENCE_BYTES = {
     "data/raw/KDDTest+.txt": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
     "artifacts/ml_v1/freeze.json": "582a7eb6a2e9fe5f7fdf99a5b8178698b0e3f0e3c3e97b047ab3cb472008db5c",
+    "artifacts/ml_v1/pre_evaluation.json": "e63be160e2462be20744fcadb0dd4e4f415656d57d6ea80874a75472d49d6a48",
+    "artifacts/ml_v1/history.json": "8ef16ec3eb498f56f74e98af7e31dab4ff459874523749a9b3a24e3f807282bb",
     "data/raw/KDDTrain+.txt": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
     "data/prepared/nsl_kdd_train.csv": "7905598e18887a900a3f2bd408deaa0fd293be512757266a19f394c2c580d460",
     "data/prepared/nsl_kdd_train_extended.csv": "0e281bd2e12afbea6651541b533b9966a66bd06865039aa78c56742f091e42f4",
@@ -59,17 +61,17 @@ SOURCE_FILES = {
         verify_overview_data.py verify_stage3.py verify_stage6.py
         ml_features.py ml_history.py ml_metrics.py ml_train.py ml_freeze.py
         ml_evaluate.py ml_reference.py ml_examples.py ml_export.py requirements-ml.txt
-        export_ml_catalog.py
+        export_ml_catalog.py verify_ml.py
     """,
     "artifacts/ml_v1/": """
-        history.json features.json plan.json trials.json validation.npz compact.joblib full.joblib
+        features.json plan.json trials.json validation.npz compact.joblib full.joblib
     """,
     # Training records only. The held-out 40-column sample (data/example_ml.csv) stays out
     # of the ZIP until the final evaluation: see DEVELOPMENT_ONLY.
     "data/": "example_ml_training.csv",
     "tests/": """
         test_api.py test_packaging.py test_prediction.py test_preparation.py
-        test_ml_protocol.py test_ml_inference.py test_ml_history.py
+        test_ml_protocol.py test_ml_inference.py test_ml_history.py test_verify_ml.py
     """,
     "documentation/": """
         README.md DEMO_SCRIPT.md DEVELOPMENT_HISTORY.md FINAL_TEST_REPORT.md GROUP_RESPONSIBILITIES.md

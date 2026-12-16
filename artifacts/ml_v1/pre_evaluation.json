@@ -1,0 +1,13 @@
+{
+    "date":  "2026-12-17",
+    "freeze_sha256":  "582a7eb6a2e9fe5f7fdf99a5b8178698b0e3f0e3c3e97b047ab3cb472008db5c",
+    "convention":  "SHA-256 of Python source bytes with CRLF replaced by LF. All other files use raw bytes.",
+    "code":  {
+                 "ml_evaluate.py":  "95c621407f7fdfe91b743faa27bdb80de35926365a4120f25ed0391469b2e570",
+                 "model_catalog.py":  "63a771f255eefc11d831dfd160ecc5c2ae443b9ac8e168387571a8ae7a4de314",
+                 "pipeline_files.py":  "04746598fbf2543472541177fd58dfed14fbd93a79af0ff70a7db169f89e7e4a",
+                 "predict_csv.py":  "b20c2b136d432c0a53cf00bf0872b8fb196cfd6ec07ddf279f24915e8b961c17",
+                 "prepare_data.py":  "b4e27dac469cb427a67921993e4a93d974a881f34c616f68aa2fc17e0beac24a",
+                 "train_model.py":  "8bdbdaac9f0e3bd117effc8d5d66f940667edc883efb42bc03ef0a74351a19f0"
+             }
+}

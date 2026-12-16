@@ -1,0 +1,106 @@
+"""Synthetic cache checks. No dataset or model files are opened."""
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+import pandas as pd
+
+import verify_ml
+from ml_features import sha256
+
+
+class VerifyMLTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.path = self.folder / "scores.npz"
+        self.digest = "a" * 64
+        self.pins = {"artifacts/ml_v1/freeze.json": self.digest}
+        self.enterContext(patch.object(verify_ml, "REFERENCE_BYTES", self.pins))
+        self.lock = {
+            "comparison": ["dt_3", "ml_compact", "ml_full"],
+            "independent": ["dt_3", "ml_compact"],
+            "recommended": "ml_compact",
+            "selected": {"compact": {"threshold": .2}, "full": {"threshold": .17}},
+        }
+        self.check_lock = self.enterContext(patch.object(verify_ml, "check_lock", return_value=self.lock))
+        frame = pd.DataFrame({"label": ["Normal", "Normal", "Suspicious", "Suspicious"]},
+                             index=[2, 5, 6, 8])
+        self.enterContext(patch.object(verify_ml, "partitions", return_value=(None, frame)))
+        self.enterContext(patch.object(verify_ml, "checked_frame", return_value=frame))
+        self.arrays = {"lock": np.array(self.digest)}
+        for cohort in ("comparison", "independent"):
+            self.arrays[cohort + "_row"] = frame.index.to_numpy()
+            self.arrays[cohort + "_truth"] = np.array([False, False, True, True])
+            self.arrays[cohort + "_dt_3"] = np.array([.5, 1., .5, 1.])
+            self.arrays[cohort + "_ml_compact"] = np.array([0., .19, .2, .5])
+        self.arrays["comparison_ml_full"] = np.array([0., .17, .17, .1])
+        history = {"models": {"dt_3": {"heldout": {"confusion_matrix": [[1, 1], [1, 1]]}}}}
+        (self.folder / "history.json").write_text(json.dumps(history), encoding="utf-8")
+        self.save(self.arrays)
+
+    def save(self, arrays):
+        np.savez_compressed(self.path, **arrays)
+        self.pins["artifacts/ml_v1/scores.npz"] = sha256(self.path)
+
+    def test_decisions_and_output(self):
+        results = verify_ml.verify(self.folder)
+        self.check_lock.assert_called_once_with(self.folder, self.digest)
+        self.assertEqual(results["comparison"]["dt_3"]["recall"], .5)
+        self.assertEqual(results["comparison"]["ml_full"]["fpr"], .5)
+        self.assertEqual(results["independent"]["ml_compact"]["accuracy"], 1.)
+        with patch.object(verify_ml, "verify", return_value=results), patch("sys.argv", ["verify_ml.py"]), \
+                patch("sys.stdout", new_callable=io.StringIO) as output:
+            self.assertEqual(verify_ml.main(), 0)
+        self.assertEqual(output.getvalue().count("both 90% YES"), 2)
+        self.assertEqual(output.getvalue().count("both 90% NO"), 3)
+
+    def test_digest_checked_before_opening_arrays(self):
+        self.path.write_bytes(b"changed")
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            verify_ml.verify(self.folder)
+
+    def test_malformed_cache_rejected_even_with_matching_digest(self):
+        rows = self.arrays["comparison_row"]
+        truth = self.arrays["comparison_truth"]
+        scores = self.arrays["comparison_dt_3"]
+        cases = [
+            ("lock", np.array("b" * 64)), ("lock", np.array([self.digest])),
+            ("independent_ml_full", scores), ("comparison_row", rows[::-1]),
+            ("comparison_row", rows.astype(float)), ("comparison_truth", ~truth),
+            ("comparison_truth", truth.astype(int)), ("comparison_dt_3", scores[:, None]),
+            ("comparison_dt_3", scores.astype(np.float32)),
+        ]
+        cases.extend(("comparison_dt_3", np.array([x, 1., .5, 1.]))
+                     for x in (np.nan, np.inf, -.01, 1.01))
+        for key, value in cases:
+            with self.subTest(key=key, value=value):
+                self.save({**self.arrays, key: value})
+                with self.assertRaises(ValueError):
+                    verify_ml.verify(self.folder)
+        self.save({k: v for k, v in self.arrays.items() if k != "independent_truth"})
+        with self.assertRaisesRegex(ValueError, "Missing"):
+            verify_ml.verify(self.folder)
+
+    def test_historical_confusion_must_match(self):
+        self.save({**self.arrays, "comparison_dt_3": np.array([0., 0., 1., 1.])})
+        with self.assertRaisesRegex(ValueError, "Historical"):
+            verify_ml.verify(self.folder)
+
+    def test_report_checked_when_present(self):
+        results = verify_ml.verify(self.folder)
+        report = {"freeze_sha256": self.digest, "scores_sha256": sha256(self.path),
+                  "recommended": "ml_compact"}
+        for cohort, models in results.items():
+            report[cohort] = {"rows": 4, "attacks": 2, "normal": 2,
+                              "models": {k: {"metrics": v} for k, v in models.items()}}
+        path = self.folder / "evaluation.json"
+        path.write_text(json.dumps(report), encoding="utf-8")
+        verify_ml.verify(self.folder)
+        report["independent"]["models"]["ml_compact"]["metrics"]["fpr"] = .5
+        path.write_text(json.dumps(report), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Wrong fpr"):
+            verify_ml.verify(self.folder)

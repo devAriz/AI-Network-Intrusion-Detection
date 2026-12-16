@@ -14,12 +14,31 @@ from ml_features import ROOT, TRAIN_SHA, TEST_SHA, checked_frame, partitions, sh
 from ml_freeze import STUDY, check, code_hash, read_json
 from ml_train import scores_for
 from model_catalog import MODELS, UPGRADED_MODELS
+from package_submission import REFERENCE_BYTES
 from predict_csv import load_model
+
+SOURCE_LOCK = "pre_evaluation.json"
+SOURCE_DIGEST = REFERENCE_BYTES["artifacts/ml_v1/" + SOURCE_LOCK]
+SCORING_FILES = {"ml_evaluate.py", "predict_csv.py", "model_catalog.py",
+                 "train_model.py", "prepare_data.py", "pipeline_files.py"}
+
+
+def check_sources(folder, digest):
+    """Bind scoring and seed-42 partition code to this exact frozen study."""
+    path = folder / SOURCE_LOCK
+    check(sha256(path) == SOURCE_DIGEST, "Pre-evaluation lock changed")
+    record = read_json(path)
+    check(record["freeze_sha256"] == digest and set(record["code"]) == SCORING_FILES,
+          "Pre-evaluation lock does not cover this study")
+    for name, expected in record["code"].items():
+        # Match ml_freeze's CRLF-to-LF convention only for Python sources.
+        check(code_hash(name) == expected, f"Scoring code changed: {name}")
 
 
 def check_lock(folder, digest):
     path = folder / "freeze.json"
     check(sha256(path) == digest, "Incorrect freeze digest")
+    check_sources(folder, digest)
     lock = read_json(path)
     check(lock["source_train"] == TRAIN_SHA and lock["source_test"] == TEST_SHA,
           "Dataset version changed")
@@ -94,7 +113,7 @@ def run(folder, digest, dry_run=False):
     arrays = {"lock": np.array(digest)}
     # A second launch cannot overwrite scores. Cache each vector immediately so
     # interrupted runs can resume without duplicate inference or partial reports.
-    work = folder / "work" / digest
+    work = folder / "work" / digest / SOURCE_DIGEST[:16]
     work.mkdir(exist_ok=True, parents=True)
     for cohort, frame in (("comparison", heldout), ("independent", test)):
         arrays[cohort + "_row"] = frame.index.to_numpy()
