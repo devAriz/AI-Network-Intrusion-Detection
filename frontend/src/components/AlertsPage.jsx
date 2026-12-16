@@ -217,14 +217,17 @@ function TrafficFilters({ counts, active, onToggle, onClear, disabled }) {
 // file, so they sit in their own note.
 function TrustNote({ model }) {
   const r = model.heldout;
+  const detected = r.true_positives ?? r.tp;
+  const falseAlarms = r.false_positives ?? r.fp;
+  const missed = r.false_negatives ?? r.fn;
   const attackShare = Math.round((100 * HELDOUT_SET.attacks) / HELDOUT_SET.records);
   return (
     <aside className="note trust-note" aria-label="How far to trust an alert">
       <strong>How far to trust an alert.</strong> When this model was tested on{" "}
       {formatCount(HELDOUT_SET.records)} held-out records it never trained on (about {attackShare}% of
-      them attacks), {formatCount(r.true_positives)} of the {formatCount(r.true_positives + r.false_positives)} records
-      it flagged were real attacks and {formatCount(r.false_positives)} were false alarms. It also
-      missed {formatCount(r.false_negatives)} of {formatCount(r.true_positives + r.false_negatives)} attacks,
+      them attacks), {formatCount(detected)} of the {formatCount(detected + falseAlarms)} records
+      it flagged were labelled attacks and {formatCount(falseAlarms)} were false alarms. It also
+      missed {formatCount(missed)} of {formatCount(detected + missed)} attacks,
       so a file with few or no alerts can still contain attacks. These figures describe the
       model, not this file.
     </aside>

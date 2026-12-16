@@ -33,8 +33,9 @@ export function filteredCsv(result, rowNumbers) {
 // fill an absent measurement with zero or with a value from another column.
 export function templateCsv(model, example) {
   const columns = ["connection_id", ...model.inputs];
-  const sample = example?.values ?? model.sample;
-  const values = [example?.id ?? sample.id ?? "example-1", ...model.inputs.map((name) => {
+  const sample = example?.values ?? model.sample ?? {};
+  const id = example?.id ?? sample.id ?? sample.record_id ?? "example-1";
+  const values = [id, ...model.inputs.map((name) => {
     if (sample[name] == null || String(sample[name]).trim() === "") {
       throw new Error(`The template is missing a value for ${name}.`);
     }

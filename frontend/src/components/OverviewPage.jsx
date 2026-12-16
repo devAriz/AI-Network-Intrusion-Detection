@@ -9,6 +9,7 @@ import TestScores from "./TestScores.jsx";
 import PredictionCube from "./PredictionCube.jsx";
 import FallbackBoundary from "./FallbackBoundary.jsx";
 import { ArrowRight, Box, ChartScatter, Grid2x2 } from "lucide-react";
+import "../expandedOverview.css";
 
 export default function OverviewPage({ state }) {
   const { file, model, result, visibleRows, selectedRow, suspiciousOnly, page, change, fallback,
@@ -28,7 +29,7 @@ export default function OverviewPage({ state }) {
   }
 
   return (
-    <div className="overview">
+    <div className={file.id === "expanded" ? "overview expanded-overview" : "overview"}>
       <div className="intro">
         <div>
           <h2 className="page-title">Traffic overview</h2>
@@ -99,6 +100,7 @@ export default function OverviewPage({ state }) {
       )}
 
       <RecordExplorer
+        key={file.id}
         file={file}
         result={result}
         model={model}

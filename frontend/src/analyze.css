@@ -38,6 +38,35 @@
   color: var(--action);
 }
 
+.recommended-example {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--rule);
+}
+
+.recommended-example .button {
+  max-width: 100%;
+  padding-block: 8px;
+  color: var(--action);
+  text-align: left;
+  white-space: normal;
+}
+
+.recommended-example svg {
+  flex-shrink: 0;
+}
+
+.recommended-example .button[aria-disabled="true"] {
+  color: var(--paper-3);
+  cursor: wait;
+}
+
+.recommended-example p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--paper-2);
+}
+
 .analyze .step,
 .analyze .needs-names code,
 .analyze .file-recovery .button {
@@ -127,6 +156,17 @@
 .wide-records .values dd,
 .card-fields .values dd {
   margin-top: 3px;
+}
+
+/* With several dozen columns, a long label needs the whole cell above its value. */
+.wide-records .alert-others > div,
+.card-fields .alert-others > div {
+  display: block;
+}
+
+.wide-records .alert-others dt,
+.card-fields .alert-others dt {
+  max-width: none;
 }
 
 /* In the right-hand file pane, open the list toward the middle of the page. */

@@ -57,7 +57,7 @@ function ModelComparison({ source, comparison }) {
   const complete = known.length === models.length;
   const split = complete ? disagreements(results) : [];
   const readable = known.filter((m) => results[m.id].ok).length;
-  const serverDown = Object.values(comparison.answers).some((a) => a.serverDown);
+  const serverDown = fromPython && Object.values(comparison.answers).some((a) => a.serverDown);
 
   return (
     <section className="model-compare" aria-labelledby="model-compare-title">
@@ -68,7 +68,9 @@ function ModelComparison({ source, comparison }) {
         <div className="compare-ask">
           <p>
             Python will check the other {upgraded ? "five" : "three"} models on the same {plural(total, "record", "records", formatCount)}.
-            {" "}If any columns are missing, you’ll see which models need them. The file stays on this computer.
+            {" "}If any columns are missing, you’ll see which models need them.
+            {upgraded && " The 16-column and 9-column models use different measurements."}
+            {" "}The file stays on this computer.
           </p>
           <button type="button" className="button button-outline" onClick={comparison.compare}>
             Compare all {count} models on this file

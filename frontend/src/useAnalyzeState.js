@@ -139,9 +139,17 @@ export default function useAnalyzeState() {
     await takeBytes(ticket, browserFile.name, bytes);
   }
 
-  async function loadExample(example) {
+  function selectModel(nextId) {
+    currentModel.current = nextId;
+    setModelId(nextId);
+  }
+
+  async function loadExample(example, nextModelId) {
     const name = example.file.split("/").pop();
     const ticket = beginFile(name);
+    // The shortcut changes both choices at once. Never rerun the previous
+    // upload just because the example needs a different model.
+    if (nextModelId) selectModel(nextModelId);
     const answer = await fetchExample(example.id);
     if (ticket !== fileTicket.current) return;
     if (!answer.ok) {
@@ -153,8 +161,7 @@ export default function useAnalyzeState() {
   }
 
   async function changeModel(nextId) {
-    currentModel.current = nextId;
-    setModelId(nextId);
+    selectModel(nextId);
     if (currentFile.current) {
       setError(null); // the old error was about the previous model
       await run(currentFile.current); // re-run the same file with the new model
