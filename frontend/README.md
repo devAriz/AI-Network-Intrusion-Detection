@@ -4,7 +4,7 @@ The web dashboard for the intrusion detection project. It has six views: **Overv
 **Analyze CSV**, **Alerts**, **Attack Statistics**, **Model Performance** and **About the
 Model**. The page never runs a model itself. Labels for your files come from the local Python
 server (`serve_dashboard.py`, one folder up), which uses the same code as the command-line
-program `predict_csv.py`. Every other number comes from `src/data/overview.json`.
+program `predict_csv.py`. The score tables read saved results.
 
 ## Run it (Windows PowerShell, from the project folder)
 
@@ -37,8 +37,13 @@ Microsoft Edge. They write only into `..\.verification\`.
 - **Your files** (Analyze CSV, Alerts, the first part of Attack Statistics): the local server
   runs `predict_csv.read_rows` and `predict` on the uploaded bytes in memory and sends back the
   exact CSV the command line would write.
-- **Everything else**: `src/data/overview.json`, written by `export_overview_data.py` and checked
-  by `verify_overview_data.py`, one folder up. Don't edit it by hand; run the export again.
+- **Original models** use `src/data/overview.json`, written by `export_overview_data.py`
+  and checked by `verify_overview_data.py`.
+- **Model Performance** reads `src/data/ml.json`, which `ml_export.py` produces from
+  the frozen score cache. It separates the clean KDDTest+ test from the retrospective
+  KDDTrain+ comparison. Only the latter includes `ml_full`.
+- **Training templates** for the wider models come from `src/data/ml_models.json`.
+  Use `export_ml_catalog.py --check` to compare them with the training example and models.
 
 ## Files
 
@@ -76,9 +81,9 @@ Microsoft Edge. They write only into `..\.verification\`.
 | `src/useAlertsState.js` | The layout, order, filters, search, page and selected alert. |
 | **Attack Statistics** | |
 | `src/components/AttacksPage.jsx` | The page: your data first, then known attack types in the labelled test data. |
-| `src/components/TrafficStats.jsx` + `src/stats.css` | "Predictions in your data": counts, value ranges and the four-model comparison. |
+| `src/components/TrafficStats.jsx` + `src/stats.css` | Counts, value ranges and comparisons of up to six models. |
 | `src/stats.js` | Which data to describe, the value ranges and model agreement. |
-| `src/useFileComparison.js` | Asks the server for the other three models' labels for the same file, on request. |
+| `src/useFileComparison.js` | Asks the server for the other models' labels for the same file, on request. |
 | `src/attacks.js` + `src/useAttackState.js` | Attack categories, descriptions, per-model totals, and the page's choices. |
 | **Model Performance and About** | |
 | `src/components/PerformancePage.jsx` | Comparison table, confusion matrix, score explanations, feature importance, split notes. |

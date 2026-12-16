@@ -17,15 +17,30 @@ person to review, not proof of an attack.
 | See how each stage was built and checked | [documentation/DEVELOPMENT_HISTORY.md](documentation/DEVELOPMENT_HISTORY.md) |
 
 The dashboard has six views: **Overview** (the records in an interactive 3-D field),
-**Analyze CSV** (label your own file with any of four models), **Alerts**, **Attack
+**Analyze CSV** (label your own file with any of six models), **Alerts**, **Attack
 Statistics**, **Model Performance** and **About the Model**. The same predictions are
 available from the command line (`predict_csv.py`); the dashboard's downloads are byte for
 byte the command line's output.
 
 ## Results
 
-The models were tested on 25,195 records that were held out of training: 23,663 normal
-connections and 1,532 attacks. (See [how the data was split](#how-the-models-were-trained-and-tested).)
+**No model reached both 90% recall and 90% accuracy.** On KDDTest+, the only
+clean test, the compact forest caught 10,336 of 12,833 attacks (80.54% recall)
+at 84.66% accuracy. It flagged 962 of 9,711 normal records (9.91%). The frozen
+plan included the four original models and this 16-input forest. The 40-input
+forest has no KDDTest+ score.
+
+Open **Model Performance** to switch between datasets or download both sets of
+scores. See [section 9.6 of the project report](documentation/PROJECT_REPORT.md#96-model-upgrade-and-final-evaluation)
+for every model, including precision, F1, confusion counts and the comparison with validation.
+
+### Original four models · retrospective
+
+These 25,195 records from KDDTrain+ include 23,663 normal connections and 1,532
+attacks. Mistakes on this split were studied before choosing the compact fields.
+The two newer models scored 63.45% recall and 93.90% accuracy (977 false alarms,
+4.13%) for the compact model, and 88.64% recall and 94.19% accuracy (1,289 false
+alarms, 5.45%) for the full model.
 
 | Model | Inputs | Accuracy | Attacks caught (of 1,532) | False alarms | Precision |
 |-------|-------:|---------:|--------------------------:|-------------:|----------:|
@@ -37,8 +52,8 @@ connections and 1,532 attacks. (See [how the data was split](#how-the-models-wer
 
 **Read this table carefully.** Most held-out records are normal, so a "model" that always
 answers Normal would already be 93.9% accurate while catching no attacks. The column that
-matters most is **attacks caught** (also called *recall*): the best model catches fewer than
-half. *Precision* is the share of flagged records that really were attacks. The
+matters most is **attacks caught** (also called *recall*). Each of the original four
+caught fewer than half here. *Precision* is the share of flagged records that really were attacks. The
 [project report](documentation/PROJECT_REPORT.md) explains why, and which attacks are missed.
 
 ## Quick start (Windows PowerShell)
@@ -84,7 +99,7 @@ nine columns, as in `data\example_extended.csv`.
 | Dataset page | https://www.unb.ca/cic/datasets/nsl.html |
 | Usage terms | From the CIC page: "You may redistribute, republish, and mirror the ISCX NSL-KDD dataset in any form. However, any use or redistribution of the data must include a citation to the NSL-KDD dataset and the paper referenced below." |
 | Required citation | M. Tavallaee, E. Bagheri, W. Lu, and A. Ghorbani, "A Detailed Analysis of the KDD CUP 99 Data Set," IEEE CISDA, 2009. |
-| File used | `KDDTrain+.txt`, all 125,973 records (no subset) |
+| Files used | `KDDTrain+.txt` (125,973 records) and the separate `KDDTest+.txt` (22,544 records) |
 
 The data is simulated military network traffic recorded in 1998: good for learning, but
 modern traffic looks different. CIC's page has no working download link, so we used a public
@@ -114,33 +129,27 @@ protocol, service, flag, land, wrong fragments and urgent packets.
 
 ## How the models were trained and tested
 
-- **Split (seed 42).** Records with exactly the same duration, bytes sent and bytes received
-  always stay together, either all in training or all in the test set, so the test never
-  contains a record the model has already seen. 100,778 records train the model; 25,195 test it.
-- **Choosing settings.** The two decision trees use the settings fixed in Stage 3. The
-  forests' settings were chosen with 5-fold cross-validation on the training records only.
-  Nothing was tuned on the test records.
-- **Limits.** One dataset, one split, 1998 simulated traffic. The test set has far fewer
-  attacks (6.1%) than training (56.7%), and four attack types appear only in training.
+- **Split (seed 42).** Within KDDTrain+, records with identical duration and byte counts
+  stayed together. We used 100,778 rows for training and 25,195 for retrospective comparison.
+- **Choosing settings.** Five grouped folds on the training records compared the original
+  forests. Four grouped folds compared the upgrades. The frozen compact and full forests
+  use thresholds of 0.20 and 0.17. We scored KDDTest+ once after freezing the selection.
+- **Limits.** The data represents simulated 1998 traffic. The proportion of attacks varies
+  substantially across the training, retrospective and clean datasets.
 
-To repeat the training and its checks (about five minutes in all):
-
-```powershell
-.\.venv312\Scripts\python.exe prepare_data.py data\raw\KDDTrain+.txt data\prepared\nsl_kdd_train.csv
-.\.venv312\Scripts\python.exe train_model.py data\prepared\nsl_kdd_train.csv artifacts\stage3 --seed 42
-.\.venv312\Scripts\python.exe verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3   # 22 of 22 checks passed
-.\.venv312\Scripts\python.exe prepare_extended.py data\raw\KDDTrain+.txt data\prepared\nsl_kdd_train.csv data\prepared\nsl_kdd_train_extended.csv
-.\.venv312\Scripts\python.exe train_compare.py data\prepared\nsl_kdd_train_extended.csv artifacts\stage6
-.\.venv312\Scripts\python.exe make_demo_data.py
-.\.venv312\Scripts\python.exe verify_stage6.py                                                    # 27 of 27 checks passed
-```
+Use the [installation guide](documentation/INSTALLATION_GUIDE.md#5-reproduce-the-training)
+for missing files in a Git clone. Keep the original bundles and score cache intact.
 
 ## Checking that everything works
 
 ```powershell
-.\.venv312\Scripts\python.exe -m unittest discover -s tests   # Ran 38 tests ... OK
+.\.venv312\Scripts\python.exe -m unittest discover -s tests
+.\.venv312\Scripts\python.exe verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3
+.\.venv312\Scripts\python.exe verify_stage6.py
 .\.venv312\Scripts\python.exe verify_overview_data.py         # 38 of 38 checks passed
-npm.cmd --prefix frontend test                                # 40 page-logic tests pass
+.\.venv312\Scripts\python.exe verify_ml.py                    # checks cached scores without inference
+.\.venv312\Scripts\python.exe export_ml_catalog.py --check
+npm.cmd --prefix frontend test
 ```
 
 The browser tests (`npm run test:browser` in `frontend`, with the dashboard running) check
@@ -155,6 +164,10 @@ every page in Microsoft Edge. All results, with the real output, are in the
 | `documentation/` | The project report, architecture, installation guide, test report, development history, demo script, presentation and viva guides, group roles and the 14-slide deck. |
 | `start_dashboard.cmd` | One-command start for the dashboard on Windows. |
 | `package_submission.py` | Builds the submission ZIP from a reviewed list of files and checks it. |
+| `artifacts/ml_v1/` | Frozen models, grouped validation, pre-evaluation source lock, one-time score cache and evaluation report. |
+| `verify_ml.py`, `ml_export.py` | Verify and report from the cache without running the models again. |
+| `MODEL_COMPARISON.csv` | Labelled training validation, retrospective and clean results. |
+| `data/example_ml_training.csv` | Wider example for both upgrades. See the [feature guide](documentation/FEATURE_GUIDE.md). |
 | `pipeline_files.py` | Safe file writing shared by the preparation scripts (restores the old files if a write fails). |
 | `validation_sensitivity.py` | A training-only experiment: how combining the five validation folds affects which forest wins. |
 | `tests/` | Python tests (`unittest`) for preparation, prediction, the local API and packaging. |

@@ -5,10 +5,11 @@ open PowerShell there. In a Git clone, open PowerShell in the repository folder.
 All commands start in the folder containing `start_dashboard.cmd` and `requirements.txt`.
 Run each block in order. Stop if a command fails unexpectedly.
 
-**To run the dashboard, complete steps 1–3.** The ZIP and the Git clone both include
-the four saved models, examples and dashboard data. Training is optional. The ZIP also
-includes the raw NSL-KDD file, both prepared CSVs and both sets of held-out predictions.
-A Git clone needs [step 5](#5-reproduce-the-training) before the full Python checks.
+**To run the dashboard, complete steps 1–3.** Both the ZIP and the Git clone include
+six saved models, five examples for **Analyze CSV** and the saved evaluation results.
+No training or dataset download is needed to use the dashboard. The ZIP also includes
+both raw NSL-KDD files, both prepared CSVs and the original held-out prediction files.
+A fresh Git clone needs [step 5](#5-reproduce-the-training) for the full Python checks.
 
 ## 1. Check the tools
 
@@ -59,7 +60,9 @@ Keep the supplied local model files. Loading a model from an unknown source can 
 ```
 
 The launcher checks `.venv312` first, then `.venv`, then the Python 3.12 launcher.
-It opens [the local dashboard](http://127.0.0.1:8765/). Keep the terminal open.
+It opens [the local dashboard](http://127.0.0.1:8765/). The React interface and Python
+server run on this computer. Python processes uploaded CSVs in memory. Only files you
+choose to download are saved. Keep the terminal open.
 After setup, this single command or a double-click on `start_dashboard.cmd` is enough.
 Use **Ctrl+C** in the server window to stop it.
 
@@ -72,6 +75,9 @@ Use **Ctrl+C** in the server window to stop it.
    Row 4 changes to Normal. Open **Alerts** and expect **three** alerts, rows **2, 6 and 7**.
 4. Select **Group by inputs**. Rows 2 and 6 have identical input values. A flag is a
    prediction that needs review. The example has no true labels to check accuracy against.
+5. Return to **Analyze CSV**. Try **Training example, 40 columns** with the 16-input
+   compact or 40-input expanded model. These 400 rows came from training. Use
+   **Model Performance** to see how well the models detected attacks on other records.
 
 **Optional launch modes.** Stop the first server before trying another command on its port.
 To start the same built page without opening a browser, run
@@ -105,35 +111,57 @@ Expect exit code `1` and `False` for the output check. A zero exit code means su
 
 ## 5. Reproduce the training
 
-**Skip to [step 6](#6-run-the-tests) for the supplied ZIP** unless you want to retrain.
-A fresh Git clone needs the missing CSVs for the full checks. These commands keep the
-original models and evaluations intact. Use one PowerShell window for all of step 5.
+**ZIP users can go straight to [step 6](#6-run-the-tests).** In a Git clone, get both
+raw files below to check the saved scores. For the full test suite, continue through
+the scratch run to restore the missing CSVs. Use one PowerShell window for step 5.
 
-### Get and verify the source
+The final evaluation ran once. Keep `artifacts\ml_v1` intact. Do not repeat model
+selection, change thresholds or run `ml_evaluate.py` again. The training commands
+below reproduce only the four original models in a separate folder.
+
+### Get and verify both source files
 
 The [University of New Brunswick dataset page](https://www.unb.ca/cic/datasets/nsl.html)
-describes NSL-KDD and its terms. It no longer hosts the download. This block uses the ZIP's
-copy if present, otherwise it fetches `KDDTrain+.txt` from the
-[jmnwong mirror](https://github.com/jmnwong/NSL-KDD-Dataset). A SHA-256 checksum is a
-fingerprint of the file's bytes. Stop if it differs. Keep citations to NSL-KDD and
+describes NSL-KDD and its terms. This block downloads only missing files from the
+[jmnwong mirror](https://github.com/jmnwong/NSL-KDD-Dataset). It checks both files
+against their recorded SHA-256 checksums, fingerprints of the exact file contents.
+Stop if either differs. Keep citations to NSL-KDD and
 Tavallaee et al. (2009) with any use or redistribution, as in the
 [report references](PROJECT_REPORT.md#references).
 
 ```powershell
 $python = (Resolve-Path .\.venv312\Scripts\python.exe).Path
-$raw = Join-Path (Get-Location) 'data\raw\KDDTrain+.txt'
-if (-not (Test-Path -LiteralPath $raw)) {
-    New-Item -ItemType Directory -Force -Path data\raw | Out-Null
-    $url = 'https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/master/KDDTrain%2B.txt'
-    Invoke-WebRequest -Uri $url -OutFile $raw -UseBasicParsing -ErrorAction Stop
+$rawDir = Join-Path (Get-Location) 'data\raw'
+New-Item -ItemType Directory -Force -Path $rawDir -ErrorAction Stop | Out-Null
+$sources = @(
+    @{
+        Name = 'KDDTrain+.txt'
+        Url = 'https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/master/KDDTrain%2B.txt'
+        Hash = '1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95'
+    }
+    @{
+        Name = 'KDDTest+.txt'
+        Url = 'https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/master/KDDTest%2B.txt'
+        Hash = 'fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84'
+    }
+)
+foreach ($source in $sources) {
+    $path = Join-Path $rawDir $source.Name
+    if (-not (Test-Path -LiteralPath $path)) {
+        Invoke-WebRequest -Uri $source.Url -OutFile $path -UseBasicParsing -ErrorAction Stop
+    }
+    if ((Get-FileHash -LiteralPath $path -Algorithm SHA256 -ErrorAction Stop).Hash -ne $source.Hash) {
+        throw "Unexpected checksum for $path. Stop and check the source."
+    }
+    Write-Output "Verified $path"
 }
-$expected = '1B86D2F957B33082081BBA410FE129B475EFEBCC13C9014C3F447C8271AADF95'
-if ((Get-FileHash -LiteralPath $raw -Algorithm SHA256).Hash -ne $expected) {
-    throw 'Unexpected KDDTrain+.txt checksum. Stop and check the source.'
-}
+$raw = Join-Path $rawDir 'KDDTrain+.txt'
 ```
 
-### Train in a separate folder
+For the saved scores alone, run the first two commands in [step 6](#6-run-the-tests)
+now. The original training scripts below read only `KDDTrain+.txt`.
+
+### Train the original models in a separate folder
 
 `train_compare.py` reads the Stage 3 model and held-out predictions under
 `artifacts\stage3` in its working folder. Run a copy of the scripts in a new folder so
@@ -167,7 +195,8 @@ $run
 ```
 
 Expected counts are 125,973 rows, 0 excluded, 67,343 Normal and 58,630 Suspicious.
-Seed 42 gives 100,778 training and 25,195 held-out rows. Compare the two hashes in order
+Seed 42 gives 100,778 training rows and 25,195 held-out rows for the retrospective
+comparison. Compare the two hashes in order
 with these reference values for the supplied prediction files.
 
 | File | SHA-256 |
@@ -193,17 +222,28 @@ foreach ($file in $files) {
 
 ## 6. Run the tests
 
-Run these from the project folder after completing step 5 for a Git clone. Some checks
-start Python more than once, so allow several minutes. Compare the output with the
+Run these from the project folder. The first command checks the locked files, row
+order and labels, then recomputes metrics from `artifacts\ml_v1\scores.npz` without
+running predictions. The second checks the dashboard catalogue against the compact
+and expanded models. Both leave the saved results unchanged.
+
+The remaining checks also need the prepared CSVs and original predictions from the
+ZIP or step 5. Allow several minutes and compare the output with the
 [final test report](FINAL_TEST_REPORT.md).
 
 ```powershell
+.\.venv312\Scripts\python.exe verify_ml.py
+.\.venv312\Scripts\python.exe export_ml_catalog.py --check
 .\.venv312\Scripts\python.exe verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3
 .\.venv312\Scripts\python.exe verify_stage6.py
 .\.venv312\Scripts\python.exe verify_overview_data.py
 .\.venv312\Scripts\python.exe -m unittest discover -s tests
 npm.cmd --prefix frontend test
 ```
+
+Expect six models in the retrospective comparison of 25,195 KDDTrain+ rows.
+KDDTest+ is the only clean test. It covers 22,544 rows and five models, the four
+originals and the compact model. The expanded model has no KDDTest+ score.
 
 For the browser and motion checks keep the dashboard from step 3 running in its own
 window. Use a second PowerShell window at the project folder.

@@ -316,6 +316,10 @@ page-logic tests and 54 browser tests after the removal of Streamlit. The
 [test report](FINAL_TEST_REPORT.md) records those historical runs, earlier failures,
 intermittent timeouts and the checks on a fresh clone.
 
+On 17 December 2026 the upgraded application passed 72 Python tests, the original
+87 verifier checks, 47 page-logic tests, 60 browser tests and 19 motion checks.
+The production build also passed.
+
 For the upgrade, `verify_ml.py` checked the saved score archive against its fingerprint,
 the planned model lists, the source rows and their labels. It recomputed the metrics
 and matched the original four confusion matrices. To repeat these checks in PowerShell
@@ -386,6 +390,12 @@ A second fold assignment (seed 2027) gave 99.9% recall, 99.27% accuracy and a 1.
 false-alarm rate for the same compact settings. We changed only the fold assignment.
 Grouping by the original triple still allows familiar attack types in multiple folds.
 
+In `MODEL_COMPARISON.csv`, the two “fixed sensitivity” rows report scores from
+the second fold assignment. Their timing and size columns describe the original
+2026-seed trials. We have no separate timing measurements for the 2027-seed
+check. Final evaluation rows leave the timing fields blank and give the sizes
+of the frozen files.
+
 #### Frozen choices
 
 Before the final run, `artifacts/ml_v1/freeze.json` recorded the model fingerprints,
@@ -399,8 +409,11 @@ nine inputs. “Both” asks whether recall and accuracy each reached 90%.
 #### KDDTest+ is the only clean test
 
 The 22,544 records include 12,833 attacks (56.92%) and 9,711 normal records. Always
-answering Normal gives 43.08% accuracy, zero recall and zero false alarms. The plan
-included the four originals and the recommended compact forest. **We did not evaluate
+answering Normal gives 43.08% accuracy, zero recall and zero false alarms. The
+training majority was Suspicious. Always giving that answer would catch every
+attack (100% recall) at 56.92% accuracy and flag all 9,711 normal records (100%
+false alarms). The plan included the four originals and the recommended compact
+forest. **We did not evaluate
 `ml_full` on KDDTest+.**
 
 | Model | Recall | Accuracy | Both ≥90%? | False alarms / 9,711 | Precision | F1 | TP | FN | TN |
@@ -415,6 +428,17 @@ included the four originals and the recommended compact forest. **We did not eva
 At the frozen threshold of 0.20 the compact forest caught 1,364 more attacks than
 the original three-input tree and raised 657 more false alarms. Its 9.91% false-alarm
 rate exceeded the 2% target. It missed 2,497 attacks.
+
+Here “clean” means we excluded KDDTest+ from model selection. Some input values
+recur. Of the 22,544 test rows, 9,953 matched a training row on the original three
+inputs and 836 matched on all 16 compact inputs. Among the other 21,708 records
+the compact forest achieved 79.40% recall and 84.19% accuracy. It flagged 943
+of 9,624 normal rows (9.80%).
+
+The compact forest caught 2,795 of 3,752 attacks of types absent from training
+(74.49%) and 7,541 of 9,081 attacks of familiar types (83.04%). These additional
+breakdowns use the same saved predictions. We kept every row in the main result
+and made no changes to the models or thresholds.
 
 #### KDDTrain+ retrospective comparison
 
@@ -483,9 +507,9 @@ carry co-author lines such as `Co-Authored-By: Claude Opus 5.5`.
 The development notes in the Git repository (`CLAUDE.md`, `AGENTS.md`, `PROJECT_PROGRESS.md`
 and `OPUS_HANDOFF.md`) describe how OpenAI models (GPT and Codex, called "Astra" in the
 notes) and Anthropic Claude models wrote, tested and reviewed code, tests and documents. The
-ZIP omits these development notes. They remain in the repository. Four AI reviewers
-carried out the historical reviews in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)
-before the model upgrade.
+ZIP omits these development notes. They remain in the repository.
+[FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) distinguishes the earlier reviews
+from the four independent AI reviews of the completed upgrade.
 
 > **To be completed by the group before submission.** State what each member ran,
 > checked, wrote, edited or presented and how the group checked the assistants' work.

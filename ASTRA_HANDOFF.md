@@ -1,5 +1,9 @@
 # Handoff to Astra: final evaluation of the frozen ML upgrade
 
+**Completed on 17 December 2026.** The original handoff below records the state
+before scoring. Do not repeat the evaluation. See the [final result](#final-evaluation-result)
+and the [verification report](documentation/FINAL_TEST_REPORT.md).
+
 Branch `codex/grouped-recall-20261216`, local only (not pushed, not merged).
 Written 16 December 2026 by Claude Opus 5.5 after taking over from GPT-6.3 Astra / Codex.
 Everything below was run in this session unless it says otherwise. **The final evaluation has

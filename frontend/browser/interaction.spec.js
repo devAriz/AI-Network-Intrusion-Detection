@@ -294,6 +294,10 @@ test("the clean and retrospective scores match the frozen report and export sepa
   await page.setViewportSize({ width: 390, height: 844 });
   await button(page, "KDDTest+ · clean test").click();
   await expect(panel.locator("[data-model=ml_full] td")).toHaveText("Not evaluated on KDDTest+");
+  await panel.scrollIntoViewIfNeeded();
+  await expect(page.getByText(/Swipe or scroll sideways to see false alarms/)).toBeVisible();
+  expect(await panel.evaluate((node) => node.scrollLeft)).toBe(0);
+  await expect(panel.locator("[data-model=ml_full] td span")).toBeInViewport({ ratio: 1 });
   await panel.focus();
   await panel.press("ArrowRight");
   await expect.poll(() => panel.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
@@ -302,6 +306,11 @@ test("the clean and retrospective scores match the frozen report and export sepa
 
 test("each metric, matrix and exported score matches the saved evaluation", async ({ page }) => {
   await page.goto("/#/performance");
+  await expect(button(page, "KDDTest+ · clean test")).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#inspect-model")).toHaveAccessibleName("Inspect KDDTrain+ retrospective results");
+  await expect(page.locator(".matrix")).toHaveAccessibleName("Confusion matrix · KDDTrain+ retrospective");
+  await expect(page.locator(".duo .readout")).toContainText("93.9% of the KDDTrain+ retrospective sample");
+  await expect(page.locator(".split-note")).toContainText("the four original models on five parts of the training set");
   const ids = [...MODELS.map((model) => model.id), "baseline"];
   const scores = evaluation.heldout_results;
   const validation = (id) => id === "baseline"

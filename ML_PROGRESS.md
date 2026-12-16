@@ -41,7 +41,11 @@ below as selection constraints.
   `ml_compact` and both thresholds unchanged.
 - [x] Step 3. Independently verified the score archive, both cohorts, row and
   label alignment and original confusion matrices with `verify_ml.py`.
-- [ ] Explain, verify, integrate, document, review and package.
+- [x] Step 4. Exported results from the single saved archive, displayed the two
+  datasets separately in Model Performance and completed the report and viva
+  guide. The dashboard and initial regression results are recorded in `29e0c48`.
+- [x] Step 5. Documented the final checks, independent reviews, follow-up fixes
+  and local package in [the test report](documentation/FINAL_TEST_REPORT.md).
 
 ## Final results
 
@@ -96,4 +100,6 @@ Use common grouped folds on the original duration and two byte counts for every 
 
 Use a finite prespecified batch with fixed seeds, including a randomized sample of hyperparameters. Check 0.01 through 0.99 on training-only predictions and compare 0.50. Satisfying all five requirements comes first, then maximize recall, F2 and fewer false positives. If none qualify, minimize total shortfall in accuracy, precision, recall and F1 plus five times excess false-positive rate. These are explicit research preferences. No accuracy-only selection. Select a compact and an expanded CPU model from the scikit-learn options compatible with the existing laptop runtime. External boosters are research comparisons, with separate optional dependencies. Stop after this batch and sensitivity checks. Score the one recommended frozen package on KDDTest+ once, together with the four fixed historical references. Use the original grouped holdout only after freeze for retrospective comparison of both new pipelines. Never search the independent test data.
 
-The original application's unfinished checks, including separate four-role application sign-off and browser verification of a new extraction, remain tracked in PROJECT_PROGRESS.md.
+See [project progress](PROJECT_PROGRESS.md) for the current handoff. The protocol
+above records decisions made before scoring. Use `verify_ml.py` to check the
+archive. The final evaluation is complete.

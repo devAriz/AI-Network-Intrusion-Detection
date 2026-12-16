@@ -53,6 +53,7 @@ function FinalResults() {
           ? "KDDTest+ is the only clean test. The plan fixed before scoring included the compact model and the four original models."
           : "This comparison is retrospective. We studied earlier errors on these rows before choosing the compact inputs."}</p>
       </div>
+      <p className="scroll-hint">Swipe or scroll sideways to see false alarms and all other metrics.</p>
       <div className="table-wrap" tabIndex={0} role="region" aria-label="Final model scores">
         <table className="table">
           <caption className="visually-hidden">{cohorts[key]}. False alarm rates use all normal records.</caption>
@@ -71,7 +72,7 @@ function FinalResults() {
                   <td>{count(m.fp)} ({rate(m.fpr)})</td>
                   <td>{rate(m.precision)}</td><td>{rate(m.f1)}</td>
                   <td>{count(m.tp)}</td><td>{count(m.fn)}</td>
-                </> : <td colSpan={7} className="unscored">Not evaluated on KDDTest+</td>}
+                </> : <td colSpan={7} className="unscored"><span>Not evaluated on KDDTest+</span></td>}
               </tr>
             );
           })}</tbody>
@@ -94,10 +95,10 @@ function Matrix({ model }) {
   const r = model.heldout;
   return (
     <section className="panel matrix" aria-labelledby="matrix-title">
-      <h3 className="section-title" id="matrix-title">Confusion matrix</h3>
+      <h3 className="section-title" id="matrix-title">Confusion matrix · KDDTrain+ retrospective</h3>
       <p>Rows show the true label. Columns show the prediction.</p>
       <table>
-        <caption className="visually-hidden">Test outcomes for {shortName(model)}</caption>
+        <caption className="visually-hidden">KDDTrain+ retrospective outcomes for {shortName(model)}</caption>
         <thead><tr><th scope="col">True label</th><th scope="col">Predicted Normal</th><th scope="col">Predicted Suspicious</th></tr></thead>
         <tbody>
           <tr><th scope="row">Really Normal</th>
@@ -123,7 +124,7 @@ function Explain({ model }) {
   return (
     <section className="panel readout">
       <h3 className="section-title">What the scores mean</h3>
-      <p><b>Accuracy</b> counts every correct prediction. Normal records make up {percentage(HELDOUT_SET.normal / HELDOUT_SET.records)} of this test, so a high accuracy can hide many missed attacks.</p>
+      <p><b>Accuracy</b> counts every correct prediction. Normal records make up {percentage(HELDOUT_SET.normal / HELDOUT_SET.records)} of the KDDTrain+ retrospective sample, so high accuracy can hide many missed attacks.</p>
       <p><b>Recall</b> measures attacks caught. This model caught {count(r.true_positives)} of {count(HELDOUT_SET.attacks)} ({percentage(r.recall)}).</p>
       <p><b>Precision</b> measures how often a flag was correct. Of {count(r.true_positives + r.false_positives)} flags, {count(r.false_positives)} were false alarms.</p>
       <p><b>F1</b> combines precision and recall. A low value for either pulls F1 down.</p>
@@ -206,15 +207,15 @@ export default function PerformancePage({ selected, onSelect }) {
       <FinalResults />
       <section className="panel comparison">
         <div className="compare-head">
-          <h3 className="section-title">Original models · retrospective</h3>
+          <h3 className="section-title">Original models · KDDTrain+ retrospective</h3>
           <div className="metric-choices" role="group" aria-label="Metric to highlight">
             {Object.entries(metrics).map(([key, label]) => <button key={key} aria-pressed={metric === key}
               onClick={() => showMetric(key)}>{label}</button>)}
           </div>
         </div>
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison table" ref={tableRef}>
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison table · KDDTrain+ retrospective" ref={tableRef}>
           <table className="table">
-            <caption className="visually-hidden">Select a model to inspect its test results. Only validation F1 comes from training.</caption>
+            <caption className="visually-hidden">Select an original model or the baseline to inspect its KDDTrain+ retrospective results. Only validation F1 comes from training.</caption>
             <thead><tr><th scope="col">Model</th>
               {Object.entries(metrics).map(([key, label]) => <th scope="col" key={key} data-metric={key}>{label}</th>)}
               <th scope="col">False alarms</th><th scope="col">Missed</th>
@@ -239,7 +240,7 @@ export default function PerformancePage({ selected, onSelect }) {
         <button className="button button-outline original-export" onClick={downloadScores}><Download size={17} aria-hidden="true" /> Export scores</button>
       </section>
       <div className="compare-head detail-select">
-        <label htmlFor="inspect-model">Inspect results</label>
+        <label htmlFor="inspect-model">Inspect KDDTrain+ retrospective results</label>
         <div className="select-wrap">
           <select id="inspect-model" value={selected} onChange={e => onSelect(e.target.value)}>
             {rows.map(m => <option key={m.id} value={m.id}>{shortName(m)}</option>)}
@@ -256,7 +257,7 @@ export default function PerformancePage({ selected, onSelect }) {
             <div className="distribution" aria-hidden="true"><span style={{ width: percentage(n / total) }} /></div>
             <span>{count(n)} of {count(total)} Suspicious ({percentage(n / total)})</span>
           </div>)}
-        <p>Validation used five parts of the training set. The largest had {count(Math.max(...BENCHMARK.fold_sizes))} records and the smallest had {count(Math.min(...BENCHMARK.fold_sizes))}. Each contributed one fifth of the selection score. Four attack types never appeared in the test set.</p>
+        <p>We validated the four original models on five parts of the training set. The largest had {count(Math.max(...BENCHMARK.fold_sizes))} records and the smallest had {count(Math.min(...BENCHMARK.fold_sizes))}. Each contributed one fifth of the selection score. Four attack types were absent from the KDDTrain+ retrospective sample.</p>
         <a href="#/attacks">Explore attack types <ArrowRight size={16} aria-hidden="true" /></a>
       </section>
     </div>

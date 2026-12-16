@@ -21,9 +21,9 @@
 | 1:25 | Choose **Try an example CSV → Classroom demo, 3 columns**. | **4 Suspicious**, **3 Normal**. | “Overview used saved answers. Here the local Python server checks the CSV and runs the same model as the command line. It keeps the upload in memory.” |
 | 1:40 | Open **Alerts**, then **Group by inputs**. | Four alerts. Rows 2 and 6 share a group. | “Both have zero seconds and zero bytes in either direction. Their IDs differ, but this tree reads only those three numbers.” |
 | 2:00 | Choose **Table**, **Nothing received**, then the details for row 7. | **3 of 4 alerts** match. Row 7 sent 1,032 bytes. | “The filter describes a measured value. It can’t tell us the cause.” |
-| 2:15 | Open **Attack Statistics**. Scroll to **Known attack types in labelled test data**. Use the three-feature tree. | **670 of 1,532** attacks caught. **portsweep 450 of 451**, **nmap 0 of 245**. | “These 25,195 records are a retrospective comparison. The tree caught almost every portsweep record and missed every nmap record here.” |
-| 2:35 | Open **Model Performance**. Point to **Compact** in the clean KDDTest+ table. | Recall **80.54%**, accuracy **84.66%**. | “This was our only clean test. The compact model missed 2,497 attacks and flagged 962 of 9,711 normal records. No model reached both 90% targets.” |
-| 2:50 | Scroll to **Original models · retrospective**. Point to the three-feature tree and the majority baseline. | Accuracy **96.0%**, recall **43.7%**. Baseline recall **100%**. | “Almost 94% of these rows were normal. The tree missed 862 attacks. The baseline flagged every row.” |
+| 2:15 | Open **Attack Statistics**. Scroll to **Known attack types in labelled test data**. Use the three-feature tree. | **670 of 1,532** attacks caught. **portsweep 450 of 451**, **nmap 0 of 245**. | “These 25,195 KDDTrain+ records are a retrospective comparison. The tree caught almost every portsweep record and missed every nmap record here.” |
+| 2:30 | Open **Model Performance**. Scroll to **Original models · KDDTrain+ retrospective**. Point to the three-feature tree and the majority baseline. | Accuracy **96.0%**, recall **43.7%**. Baseline recall **100%**. | “Almost 94% of these rows were normal. The tree missed 862 attacks. The baseline flagged every row.” |
+| 2:42 | Scroll back to **Frozen model results → KDDTest+ · clean test**. Point to **Compact · 16 inputs**. | Recall **80.54%**, accuracy **84.66%**. **962 of 9,711** normal rows flagged (9.91%). | “On our only clean test, compact caught 1,364 more attacks than the default tree and raised 657 more false alarms. No model reached both 90% recall and 90% accuracy.” |
 
 The model menu in **Analyze CSV** controls **Alerts** too. Changing only the **Overview**
 menu leaves that choice alone. With reduced motion enabled the chart and counts settle
@@ -37,7 +37,16 @@ immediately. The results are the same.
 | Alerts shows three rows before filtering | Return to **Analyze CSV**, choose **Decision tree · 3 features**, wait for four flags and clear any alert filters. |
 | The server is unreachable | Restart `.\start_dashboard.cmd` if stopped. Click **Try again**. If your copy is already running, use its existing address. |
 | The 3-D field is crowded | Choose **Flat**, or focus the chart and use **End** to select the last row of the seven-record demo. |
-| No time to restart | Use slides 7–9 in the [presentation](AI_Network_Intrusion_Detection.pptx) to explain the measured results. |
+| No time to restart | Show [slide 11](AI_Network_Intrusion_Detection.pptx) for the dashboard. Use slides 7–9 for the retrospective results and 13–14 for the clean test and extra false alarms. |
+
+## Likely questions
+
+- **Why is the KDDTrain+ comparison retrospective?** We studied earlier mistakes on those rows
+  before choosing the compact inputs. Only KDDTest+ remained unseen during selection.
+- **Why does Expanded say “Not evaluated on KDDTest+”?** The clean test plan included
+  the original four and the compact forest. Choose **KDDTrain+ · retrospective**
+  to show the 40-input forest’s only result. The thresholds stayed fixed at 0.20
+  for Compact and 0.17 for Expanded.
 
 ## One-minute version
 

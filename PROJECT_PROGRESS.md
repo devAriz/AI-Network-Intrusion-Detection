@@ -1,5 +1,26 @@
 # Project progress
 
+## 17 December 2026 · Frozen evaluation completed locally
+
+Use the local branch `codex/grouped-recall-20261216`. The earlier entries below
+are historical. There was one final scoring pass after the supplementary lock
+in `f2a4c30`. Its saved archive is in `2f7333b`, the six-model report in
+`c5734db` and the first dashboard integration in `29e0c48`. Do not retrain,
+reselect, change the thresholds or repeat the evaluation.
+
+No model reached 90% for both recall and accuracy. On KDDTest+, the only clean
+test, the compact forest caught 10,336 of 12,833 attacks (80.54% recall) at
+84.66% accuracy. It raised 962 false alarms out of 9,711 normal records (9.91%).
+The full forest was included only in the 25,195-row retrospective comparison.
+See [all results](ML_PROGRESS.md#final-results) and the
+[final test report](documentation/FINAL_TEST_REPORT.md) for checks, review
+decisions and remaining limitations.
+
+Run `.\.venv312\Scripts\python.exe verify_ml.py` to check the stored evidence.
+Model Performance shows KDDTest+ first. Use the dataset selector to compare
+all six models retrospectively. The group must confirm names and actual
+contributions before submitting its work.
+
 ## Claude Opus 5.5 release session • from 16 December 2026
 
 The user transferred development from GPT-6.3 Astra to Claude Opus 5.5, overrode the
