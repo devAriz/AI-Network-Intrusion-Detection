@@ -265,10 +265,16 @@ six views, the 3-D field, browser tests, the slides' screenshots); Streamlit goe
   and no file; `Ran 38 tests in 39.697s` `OK (skipped=1)`; 22/22, 27/27, 38/38; Node 40/40.
   Recorded in test report §8.
 
+- [x] Pushed `67f8dde..93d0a4f`. Final ZIP from a clean clone of `93d0a4f` into `submission\`
+  (`zip-final-onedash.log`): `Verified 126 project files`, SHA-256 `3f523b54…6f6c`,
+  7,212,014 bytes; its manifest differs from the checked one only in
+  `documentation/FINAL_TEST_REPORT.md`.
+
 Still to do:
-- [ ] Push, then build the final ZIP from a clean clone of the pushed commit.
-- [ ] Launcher and browser suite from the extracted ZIP: needs a server; waiting for the
-  user's go-ahead (the server was stopped for low memory).
+- [ ] Launcher and browser suite from the extracted ZIP (`%TEMP%\nz-0e8522\x\NIDS`): needs a
+  server; waiting for the user's go-ahead (the server was stopped for low memory).
+- [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
+- [ ] Decide what to do with the local branch `codex-ml-upgrade-wip` (keep, push or delete).
 - [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
 
 ## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)
