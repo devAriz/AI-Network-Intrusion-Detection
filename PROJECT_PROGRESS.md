@@ -212,11 +212,16 @@ Re-review (the same four agents, resumed after a usage-limit stop):
   4/3 (c04), invalid demo exit 1 and no file; `Ran 44 tests` `OK (skipped=1)`; 125973 rows;
   22/22, 27/27, 38/38; Node 40/40. Recorded in FINAL_TEST_REPORT §8.
 
+- [x] Pushed `e91308f` (report §8). Final ZIP built the same way from a clean clone of
+  `e91308f` into `submission\AI_Network_Intrusion_Detection_System.zip` (`zip-final.log`):
+  `Verified 130 project files`, SHA-256 `8844758b…4428`, 7,229,660 bytes. Its manifest
+  differs from the checked candidate in exactly one file, `documentation/FINAL_TEST_REPORT.md`.
+
 Still to do:
-- [ ] Commit and push the report update, then build the final ZIP the same way into
-  `submission\` and compare its manifest with the checked candidate.
-- [ ] Launcher and browser suite from the extracted ZIP: needs a dashboard server; waiting
-  for the user's go-ahead because of the memory stop.
+- [ ] Launcher, live Streamlit and browser suite from the extracted ZIP
+  (`%TEMP%\nz-1f86b3\x\NIDS`): each needs a server; waiting for the user's go-ahead because
+  Claude Code stopped the dashboard server for low memory.
+- [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
 
 ## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)
 
