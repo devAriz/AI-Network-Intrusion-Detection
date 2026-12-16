@@ -308,7 +308,7 @@ the four models flag 17, 17, 23 and 25 records.
 
 ### 9.5 Testing
 
-The project has 43 Python tests, 22 + 27 + 38 verifier checks that recompute the saved
+The project has 44 Python tests, 22 + 27 + 38 verifier checks that recompute the saved
 numbers, 40 page-logic tests, 54 browser tests (including 28 accessibility audits) and 19
 motion checks. All of them passed on the final build; the last full browser run gave
 `54 passed (5.2m)`. Earlier in the session, one full browser run found a real fault (a first

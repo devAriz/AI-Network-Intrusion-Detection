@@ -13,7 +13,7 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 
 | Suite | Command | Result |
 |-------|---------|--------|
-| Python unit and integration tests | `.\.venv312\Scripts\python.exe -m unittest discover -s tests` | `Ran 43 tests in 35.517s` · `OK` |
+| Python unit and integration tests | `.\.venv312\Scripts\python.exe -m unittest discover -s tests` | `Ran 44 tests in 31.818s` · `OK` |
 | Stage 1 checks | `check_csv.py` on the two practice files | 7 rows, exit 0; missing `bytes_received`, exit 1 |
 | Stage 2 check | `check_csv.py data\prepared\nsl_kdd_train.csv` | `Number of data rows: 125973`, exit 0 |
 | Stage 3 verifier | `verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3` | `22 of 22 checks passed.` |
@@ -25,11 +25,11 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 | Motion check | `node browser/motion-check.mjs` | 19 PASS, exit 0 (final build) |
 | Screenshots, 8 page states × 6 sizes | `node browser/capture.mjs opus2` | `No console errors or horizontal overflow.` (final build) |
 | Fresh clone from GitHub, training repeated | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) steps 5–6 (commit `8d9f8c4`) | Four regenerated files byte-identical; 22, 27, 38 checks and 39 tests pass in the clone |
-| Slide deck | rendered in PowerPoint after each round of edits | 14 slides inspected each time; 29 intended text changes, 7 new screenshots, and on slide 8 a new number colour and dashed borders for the two mistake cells; no other changes |
+| Slide deck | rendered in PowerPoint after each round of edits | 14 slides inspected each time; 31 intended text changes, 7 new screenshots, and on slide 8 a new number colour and dashed borders for the two mistake cells; no other changes |
 
 ## 1. Python (backend, data and models)
 
-`Ran 43 tests in 35.517s` · `OK`. What they cover:
+`Ran 44 tests in 31.818s` · `OK`. What they cover:
 
 | File | Tests | Covers |
 |------|------:|--------|
@@ -37,7 +37,7 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 | `tests/test_prediction.py` | 10 | Reordered and extra columns, invalid CSVs (empty, duplicate headers, wrong field counts, null characters), encodings, negative and invalid numbers, unknown categories, bad model metadata, output protection, the classroom demo, the reordered held-out set, the Stage 3 verifier |
 | `tests/test_api.py` | 12 | Health, examples and unknown routes; Host/Origin/type/size rejections; no partial results on input errors; line limit and upload deadline; model errors vs CSV errors; downloads; all four models equal the CLI; **a second server on the same port is refused**; a busy server still answers 503 after reading a 1 MB upload; two `Content-Length` headers are refused; an unexpected error gives a general 500 that hides its details; a browser that closes during the reply causes no traceback and no second reply |
 | `tests/test_streamlit.py` | 6 | All Streamlit views and the demo, upload removal, navigation, every model equals the shared predictor, unavailable models and missing files |
-| `tests/test_packaging.py` | 7 | The ZIP holds only the named files with exact hashes; unrelated output is kept; a missing or changed input never produces an archive; unsafe or duplicate paths are refused; verification rejects extra entries, links and changed bytes; **every file tracked by Git is either packaged or listed as development-only** |
+| `tests/test_packaging.py` | 8 | The ZIP holds only the named files with exact hashes; unrelated output is kept; a missing or changed input never produces an archive; unsafe or duplicate paths are refused; verification rejects extra entries, links and changed bytes; **every file tracked by Git is either packaged or listed as development-only**; **the project's own reference files still match the hashes the packager expects** |
 
 Stage checks (observed output):
 
@@ -165,6 +165,7 @@ captures with the previous ones and confirmed the fixes in the table below.
 | Several document statements did not match the code (forests "vote", a causal claim about missed attacks, HTTP status codes, the npm version) | Checking each claim against code and saved results | Wording corrected in the README, report, architecture guide, installation guide and slides | Commit `8d9f8c4` and the slide deck |
 | On Windows, a second copy of the server could listen on port 8765 at the same time as the first, silently (Python's "address reuse" option behaves differently on Windows) | Testing `start_dashboard.cmd` while the dashboard was running: two listeners | `LocalServer` asks Windows for exclusive use of the port | Second launcher printed `ERROR: port 8765 is already in use…`, exit 1; regression test in `test_api.py` |
 | Low contrast on the selected record button; unreachable scroll area | Accessibility audit | Dark text on mint; focusable, named region | 28 of 28 audits pass |
+| The ZIP could not be built after the reviewed 20 MB Streamlit limit was added: the packager keeps a fingerprint (SHA-256) of `.streamlit/config.toml`, and it had not been updated. No test noticed, because the packaging tests use a small temporary project | Building the ZIP from a clean clone: `ERROR: Changed reference file: .streamlit/config.toml` | Fingerprint updated; a new test checks every reference file in the real project folder | The new test fails with the old fingerprint and passes with the new one; the ZIP then built and verified |
 
 ## 7. Not tested, or tested only partly
 

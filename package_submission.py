@@ -23,7 +23,8 @@ MANIFEST = "SHA256SUMS.txt"
 # Allow Git to switch line endings in the small examples and Streamlit settings.
 # The ZIP and its manifest always use the actual bytes, including line endings.
 REFERENCE_TEXT = {
-    ".streamlit/config.toml": "89730a13a5a795bd055c56d2c5fa134caeed20679a375a4a4e5a37dac7cc12eb",
+    # Updated on 16 December 2026 for the reviewed 20 MB Streamlit upload limit.
+    ".streamlit/config.toml": "15afdbbf7be2baeb532ff08da1c3fe3a16a138dc661eaf4d68c186c93db07d83",
     "data/demo_heldout_sample.csv": "af440cc537b8a114b479424352d42d7cd3f807673305a7712769d3efcb6e77b9",
     "data/example_extended.csv": "b76e5d3f2932baf3e5df8eed3100561aeb659b3e9662ed9e35c5eeafb2079ce4",
     "data/example_invalid.csv": "54bd115a4aab93a7d14d17236c64b88ab6fd9bfbf944dc707311177e0a3951e9",

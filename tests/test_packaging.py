@@ -135,3 +135,25 @@ class RepositoryCoverageTests(unittest.TestCase):
                          "list in package_submission.py, or to DEVELOPMENT_ONLY.")
         self.assertEqual(sorted(package.DEVELOPMENT_ONLY & packaged), [])
         self.assertEqual(sorted(package.DEVELOPMENT_ONLY - in_repository), [])
+
+
+class ReferenceFileTests(unittest.TestCase):
+    def test_reference_files_in_this_folder_still_match(self):
+        # A deliberate change to one of these files must also update its hash in
+        # package_submission.py, or the ZIP can't be built. That once happened unnoticed,
+        # because the tests above use a small temporary project. Files that a Git clone
+        # doesn't have (the large data) are skipped.
+        checked = 0
+        for name, expected in {**package.REFERENCE_TEXT, **package.REFERENCE_BYTES}.items():
+            path = package.ROOT / name
+            if not path.exists():
+                continue
+            data = path.read_bytes()
+            if name in package.REFERENCE_TEXT:
+                data = data.replace(b"\r\n", b"\n")
+            with self.subTest(name=name):
+                self.assertEqual(hashlib.sha256(data).hexdigest(), expected,
+                                 f"{name} changed: if that was intended, update its hash in "
+                                 "package_submission.py")
+            checked += 1
+        self.assertGreater(checked, 0)
