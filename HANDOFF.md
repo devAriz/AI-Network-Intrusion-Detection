@@ -5,12 +5,15 @@
 
 ---
 
-## Current Snapshot (Updated: 2026-12-17, Antigravity Takeover — Task 1)
+## Current Snapshot (Updated: 2026-12-17, Antigravity Takeover — Task 3 Complete)
 
 - **Active Branch:** `codex/grouped-recall-20261216` *(local only — do not merge to `main`, push to `origin`, or create a new branch)*
-- **Prior HEAD Commit:** `d080504` — *Step 5: Record verification and reviews, correct presentation and protect packaged evidence* (committed the `ml_export.py`, `MODEL_COMPARISON.csv`, `FINAL_TEST_REPORT.md`, dashboard, packaging hash pins, and slide updates that were previously unstaged at `29e0c48`)
-- **Setup Commit (this checkpoint):** Commits the multi-agent unification setup (`AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `.gitignore`, and `HANDOFF.md` in `package_submission.py` `DEVELOPMENT_ONLY`). Working tree is clean after this commit.
-- **Frozen Evidence Status:** `artifacts/ml_v1/scores.npz` (`SHA-256: a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765`), `freeze.json`, `pre_evaluation.json`, `evaluation.json`, all `.joblib` bundles, `artifacts/stage3/`, and `artifacts/stage6/` are untouched (115 baseline SHA-256 hashes recorded in `.verification/artifact_hashes_start.txt`).
+- **Latest Code Commit:** `9cdfbc7` — *Avoid Winsock TCP reset on early POST replies with unread upload bytes* (after `76ee5d2` multi-agent setup commit)
+- **Observed Verification Evidence on `9cdfbc7`:**
+  - Stage 1/3/4/6/Overview/ML verifiers: `7 rows` (exit 0), missing `bytes_received` (exit 1), CLI `3 Normal / 4 Suspicious`, `verify_ml.py` OK, `export_ml_catalog.py --check` OK, Stage 3 `22/22`, Stage 6 `27/27`, Overview `38/38`.
+  - Automated suites: Python `72 tests in 34.716s · OK`, Node `47/47 pass`, Vite build `3.39s`, Playwright Edge `60 passed (4.0m)`, Motion check `19/19 PASS`.
+  - Extracted ZIP check (`.verification/extracted_rc_check/NIDS`): 164 project files + `SHA256SUMS.txt`, 0 development-only files leaked, `npm ci --offline` (27 packages), `47/47` Node tests, Vite build `3.40s` (identical asset hashes), all Python verifiers OK, `72 tests in 50.504s · OK (skipped=1)`. Rebuilt `submission/AI_Network_Intrusion_Detection_System.zip` (`SHA-256: 3beffc16edffa09498756cd3b509c3538e15d1f1570f928c80e0419ef8eaa6d8`).
+- **Frozen Evidence Status:** `artifacts/ml_v1/scores.npz` (`SHA-256: a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765`), `freeze.json`, `pre_evaluation.json`, `evaluation.json`, all `.joblib` bundles, `artifacts/stage3/`, and `artifacts/stage6/` are untouched.
 - **Local Server Note:** Check if `serve_dashboard.py --no-browser` is already listening on `127.0.0.1:8765` before starting a second instance.
 
 ---
