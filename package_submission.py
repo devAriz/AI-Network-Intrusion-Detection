@@ -114,8 +114,8 @@ SOURCE_FILES = {
 # building the project with AI coding assistants, and the retired build runner. A test
 # checks that every other file in the repository is listed above, so none goes missing.
 DEVELOPMENT_ONLY = {
-    "AGENTS.md", "ASTRA_HANDOFF.md", "CLAUDE.md", "OPUS_HANDOFF.md", "PROJECT_PROGRESS.md",
-    "ML_PROGRESS.md",
+    "AGENTS.md", "ASTRA_HANDOFF.md", "CLAUDE.md", "HANDOFF.md", "OPUS_HANDOFF.md",
+    "PROJECT_PROGRESS.md", "ML_PROGRESS.md",
     # Original 40-column holdout sample. The app and score export use no rows from this file.
     "data/example_ml.csv",
     "STAGE_2_HANDOFF.md", "STAGE_4_HANDOFF.md", "check-stage.ps1", "run-build.ps1",
