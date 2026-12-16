@@ -257,8 +257,18 @@ six views, the 3-D field, browser tests, the slides' screenshots); Streamlit goe
   for low memory (about 2 GB free afterwards). Not restarted: waiting for the user.
 - [x] Test report §10 added; summary, §1 and the project report §9.5 updated.
 
+- [x] Committed `2e7237a`. ZIP from a clean clone of it + the five untracked data files
+  (`zip-check-onedash.log`): `Verified 126 project files`, 7,211,994 bytes; extracted: `NIDS`
+  only, 127 files, 0 unwanted, 0 bare-LF text files; new venv with exactly the six pins
+  (no Streamlit, no Altair), `No broken requirements found.`; `npm ci` 27 packages; all 9
+  built JS/CSS files byte-identical to the tested build; CLI 3/4 and 4/3, invalid demo exit 1
+  and no file; `Ran 38 tests in 39.697s` `OK (skipped=1)`; 22/22, 27/27, 38/38; Node 40/40.
+  Recorded in test report §8.
+
 Still to do:
-- [ ] Commit, ZIP from a clean clone of that commit, test report §8, push, final ZIP.
+- [ ] Push, then build the final ZIP from a clean clone of the pushed commit.
+- [ ] Launcher and browser suite from the extracted ZIP: needs a server; waiting for the
+  user's go-ahead (the server was stopped for low memory).
 - [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
 
 ## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)
