@@ -145,6 +145,6 @@ Windows Application Control sometimes blocks a compiled library file (DLL) the f
 loads (seen with scikit-learn and rpds). Retry once before treating it as a blocker.
 
 The project's Python is `.venv312`, built from Python 3.12.10 from python.org (16 December
-2026; the earlier one used a Python inside Codex's runtime folder and is kept as
-`.venv312-codex-backup`). The old `.venv` (Python 3.15) is the one Application Control blocked.
+2026). The earlier `.venv312` (on a Python inside Codex's runtime folder) and the old
+`.venv` (Python 3.15, blocked by Application Control) were deleted at the user's request.
 The stage-by-stage notes moved from README.md to documentation/DEVELOPMENT_HISTORY.md.

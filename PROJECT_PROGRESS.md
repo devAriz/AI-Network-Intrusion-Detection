@@ -295,14 +295,16 @@ ask Codex to improve the model ("90% accuracy at least").
 - [x] After the changes: `Ran 38 tests in 37.253s` `OK`; 22/22, 27/27, 38/38; Node 40/40;
   every relative Markdown link and anchor resolves; trial ZIP `Verified 127 project files`.
   Test report §11 added. Browser suite not repeated (no server; page and API unchanged).
+- [x] At the user's request, deleted `.venv312-codex-backup` and the unused `.venv`
+  (Python 3.15), about 1 GB. Afterwards `.venv312` loads scikit-learn 1.9.1 and the demo
+  gives `Normal: 3`, `Suspicious: 4`, exit 0.
 
 Still to do:
 - [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
 - [ ] Rebuild and check the submission ZIP after the group's changes (and after any model
   change); `submission\` still holds the ZIP from `93d0a4f`, with the long README.
 - [ ] Launcher and browser suite from the extracted ZIP: needs a server and the user's go-ahead.
-- [ ] Decide what to do with the local branch `codex-ml-upgrade-wip` (keep, push or delete),
-  and with `.venv312-codex-backup` and the unused `.venv` (Python 3.15).
+- [ ] Decide what to do with the local branch `codex-ml-upgrade-wip` (keep, push or delete).
 
 ## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)
 
