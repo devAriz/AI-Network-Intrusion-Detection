@@ -275,7 +275,6 @@ Still to do:
   server; waiting for the user's go-ahead (the server was stopped for low memory).
 - [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
 - [ ] Decide what to do with the local branch `codex-ml-upgrade-wip` (keep, push or delete).
-- [ ] For the group: names on slide 1, the contribution table, the AI-use statement (§13).
 
 ## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)
 
