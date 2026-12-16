@@ -258,6 +258,34 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self.connection.settimeout(self.timeout)
         return True
 
+    def lingering_close(self):
+        """Half-close our send side and briefly drain unread request bytes before
+        closing the socket. Without this, replying early (such as 408 or 413) while
+        upload bytes remain unread in Windows's socket buffer causes Winsock to send
+        a TCP reset that aborts the client before it reads our JSON error."""
+        self.close_connection = True
+        deadline = time.monotonic() + 0.5
+        budget = MAX_UPLOAD_BYTES
+        try:
+            self.wfile.flush()
+            self.connection.shutdown(socket.SHUT_WR)
+            while budget > 0:
+                seconds_left = deadline - time.monotonic()
+                if seconds_left <= 0:
+                    break
+                self.connection.settimeout(seconds_left)
+                chunk = self.connection.recv(min(65536, budget))
+                if not chunk:
+                    break
+                budget -= len(chunk)
+        except OSError:
+            pass
+        finally:
+            try:
+                self.connection.settimeout(self.timeout)
+            except OSError:
+                pass
+
     def send_json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")
         try:
@@ -318,63 +346,71 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         return super().do_GET()     # the built page and its files (no path can leave dist)
 
     def do_POST(self):
-        if not self.host_allowed() or not self.origin_allowed():
-            return self.send_json(403, {"error": "This server only answers pages on this computer."})
-        url = urlsplit(self.path)
-        if url.path != "/api/predict":
-            return self.send_json(404, {"error": "Unknown API address."})
-        # Requiring text/csv also means a page on another website can't send a file here
-        # without the browser asking first, and this server never says yes to that.
-        if self.headers.get_content_type() != "text/csv":
-            return self.send_json(415, {"error": "Send the file as text/csv."})
-        model_id = parse_qs(url.query).get("model", [""])[0]
-        if model_id not in MODELS_BY_ID:
-            return self.send_json(400, {"error": f"Unknown model '{model_id}'."})
-        sizes = self.headers.get_all("Content-Length", [])
-        if len(sizes) > 1 or "Transfer-Encoding" in self.headers:
-            return self.send_json(400, {"error": "Send one Content-Length for the CSV file."})
+        body_complete = False
         try:
-            length = int(sizes[0]) if sizes and re.fullmatch(r"[0-9]+", sizes[0]) else -1
-        except ValueError:
-            length = -1
-        if length < 0:
-            return self.send_json(411, {"error": "The upload had no size."})
-        if length > MAX_UPLOAD_BYTES:
-            return self.send_json(413, {"error": f"The file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB."})
+            if not self.host_allowed() or not self.origin_allowed():
+                return self.send_json(403, {"error": "This server only answers pages on this computer."})
+            url = urlsplit(self.path)
+            if url.path != "/api/predict":
+                return self.send_json(404, {"error": "Unknown API address."})
+            # Requiring text/csv also means a page on another website can't send a file here
+            # without the browser asking first, and this server never says yes to that.
+            if self.headers.get_content_type() != "text/csv":
+                return self.send_json(415, {"error": "Send the file as text/csv."})
+            model_id = parse_qs(url.query).get("model", [""])[0]
+            if model_id not in MODELS_BY_ID:
+                return self.send_json(400, {"error": f"Unknown model '{model_id}'."})
+            sizes = self.headers.get_all("Content-Length", [])
+            if len(sizes) > 1 or "Transfer-Encoding" in self.headers:
+                return self.send_json(400, {"error": "Send one Content-Length for the CSV file."})
+            try:
+                length = int(sizes[0]) if sizes and re.fullmatch(r"[0-9]+", sizes[0]) else -1
+            except ValueError:
+                length = -1
+            if length < 0:
+                return self.send_json(411, {"error": "The upload had no size."})
+            if length > MAX_UPLOAD_BYTES:
+                return self.send_json(413, {"error": f"The file is larger than {MAX_UPLOAD_BYTES // (1024 * 1024)} MB."})
 
-        model = MODELS_BY_ID[model_id]
-        about = {"model": {"id": model_id, "name": model["name"]}}
-        if not ANALYSIS_SLOTS.acquire(timeout=60):
-            if not self.drain_body(length):
-                self.close_connection = True
-                return None      # the upload stalled or dropped: just close quietly
-            return self.send_json(503, {"ok": False, **about,
-                                        "error": "the server is busy with other files. Try again in a moment."})
-        try:
-            data = self.read_body(length)
-            if len(data) != length:
-                return self.send_json(400, {"ok": False, **about, "error": "the upload was cut off. Try again."})
-            result = analyze(data, model_id)
-            return self.send_json(200, {"ok": True, **result})
-        except predict_csv.ModelError as error:
-            # The user can still view the dashboard and try another model.
-            print(f"Model {model_id} unavailable: {error}", file=sys.stderr)
-            return self.send_json(503, {"ok": False, **about, "error": "This model is unavailable. "
-                                        "Try another model or check the Python terminal for details."})
-        except predict_csv.InputError as error:
-            # The file was checked and can't be used: a normal answer, not a server failure,
-            # so it is sent with status 200 and "ok": false (and the browser console stays clean).
-            about["model"]["name"] = getattr(error, "model_name", model["name"])
-            return self.send_json(200, {"ok": False, **about, "error": str(error),
-                                        "columns": getattr(error, "columns", None)})
-        except TimeoutError:
-            return self.send_json(408, {"ok": False, **about, "error": "the upload took too long. Try again."})
-        except Exception:                                  # a bug, not a bad file
-            traceback.print_exc()
-            return self.send_json(500, {"ok": False, **about, "error": "The server hit an unexpected "
-                                        "problem. The details are in the terminal where it is running."})
+            model = MODELS_BY_ID[model_id]
+            about = {"model": {"id": model_id, "name": model["name"]}}
+            if not ANALYSIS_SLOTS.acquire(timeout=60):
+                if not self.drain_body(length):
+                    body_complete = True
+                    self.close_connection = True
+                    return None      # the upload stalled or dropped: just close quietly
+                body_complete = True
+                return self.send_json(503, {"ok": False, **about,
+                                            "error": "the server is busy with other files. Try again in a moment."})
+            try:
+                data = self.read_body(length)
+                body_complete = True
+                if len(data) != length:
+                    return self.send_json(400, {"ok": False, **about, "error": "the upload was cut off. Try again."})
+                result = analyze(data, model_id)
+                return self.send_json(200, {"ok": True, **result})
+            except predict_csv.ModelError as error:
+                # The user can still view the dashboard and try another model.
+                print(f"Model {model_id} unavailable: {error}", file=sys.stderr)
+                return self.send_json(503, {"ok": False, **about, "error": "This model is unavailable. "
+                                            "Try another model or check the Python terminal for details."})
+            except predict_csv.InputError as error:
+                # The file was checked and can't be used: a normal answer, not a server failure,
+                # so it is sent with status 200 and "ok": false (and the browser console stays clean).
+                about["model"]["name"] = getattr(error, "model_name", model["name"])
+                return self.send_json(200, {"ok": False, **about, "error": str(error),
+                                            "columns": getattr(error, "columns", None)})
+            except TimeoutError:
+                return self.send_json(408, {"ok": False, **about, "error": "the upload took too long. Try again."})
+            except Exception:                                  # a bug, not a bad file
+                traceback.print_exc()
+                return self.send_json(500, {"ok": False, **about, "error": "The server hit an unexpected "
+                                            "problem. The details are in the terminal where it is running."})
+            finally:
+                ANALYSIS_SLOTS.release()
         finally:
-            ANALYSIS_SLOTS.release()
+            if not body_complete:
+                self.lingering_close()
 
 
 def frontend_is_stale():

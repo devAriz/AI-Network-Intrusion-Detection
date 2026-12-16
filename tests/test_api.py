@@ -133,6 +133,11 @@ class HTTPTests(LocalServer):
                 self.assertIn("more than 2 lines", result["error"])
         with patch.object(api, "UPLOAD_DEADLINE_SECONDS", 0):
             self.assertEqual(self.request(PREDICT, HEADER)[0], 408)
+            # Even when unread body bytes remain in Windows's socket buffer, the client
+            # must receive 408 rather than a Winsock connection-abort reset.
+            status, error = self.request(PREDICT, HEADER * 5000)
+            self.assertEqual(status, 408)
+            self.assertIn("took too long", error["error"])
         # A final read that started on time but completed too late must also fail.
         request = Mock(timeout=30)
         request.rfile.read1.return_value = b"x"
