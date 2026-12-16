@@ -3,9 +3,10 @@
 *First-semester group project · December 2026*
 
 > Every number in this report comes from a saved project file or from a recorded run (see
-> [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)). Group members and their individual
-> contributions are recorded separately by the group (see
-> [GROUP_RESPONSIBILITIES.md](GROUP_RESPONSIBILITIES.md)); this report does not name them.
+> [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md)). This report does not name the group members.
+> Each member's own contribution is stated in the table at the end of
+> [GROUP_RESPONSIBILITIES.md](GROUP_RESPONSIBILITIES.md), and the use of AI tools is
+> described in [section 13](#13-use-of-ai-tools).
 
 ## Abstract
 
@@ -85,7 +86,7 @@ simulated traffic and are not meant to protect a real network.
 | Area | Technology (version used) | Why |
 |------|---------------------------|-----|
 | Language | Python 3.12.14 | Readable; the standard for teaching ML |
-| ML | scikit-learn 1.9.1 (with NumPy 2.5.5, joblib 1.6.0) | Well-documented trees and forests; saves models with joblib |
+| ML | scikit-learn 1.9.1 [4] (with NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0) | Well-documented trees and forests; saves models with joblib |
 | Data handling | pandas 3.1.1 | Tables for training and comparison |
 | First dashboard | Streamlit 1.67.0, altair 6.3.0 | A working dashboard in pure Python (Stages 5–6, still available) |
 | Local server | Python standard library (`http.server`) | No extra dependencies; easy to audit |
@@ -104,8 +105,10 @@ results look too good. We use the full training file `KDDTrain+.txt`:
 - 67,343 normal records and 58,630 attack records of 22 attack types;
 - SHA-256 `1B86D2F957B33082081BBA410FE129B475EFEBCC13C9014C3F447C8271AADF95`.
 
-The licence allows redistribution and mirrors but requires citing NSL-KDD and the paper
-(see References). The data is **simulated military network traffic from 1998**; modern
+The licence allows redistribution and mirrors but requires citing NSL-KDD [2] and the paper
+[1]. The dataset's authors report results for several standard classifiers trained on all 41
+features and tested on the separate `KDDTest+` file [1]. Our numbers are not comparable with
+theirs: we use 3 or 9 features and a held-out part of `KDDTrain+`. The data is **simulated military network traffic from 1998**; modern
 traffic looks different.
 
 **Fields used.** Three in the original model: `duration_seconds`, `bytes_sent` (source
@@ -139,20 +142,28 @@ shows.
 | Training | 100,778 | 43,680 | 57,098 (56.7%) |
 | Held-out (test) | 25,195 | 23,663 | 1,532 (6.1%) |
 
-The large attack groups happened to fall into training, so the held-out set is mostly
-normal. Four attack types (neptune, smurf, teardrop and land) are not in it at all. This
-makes the test difficult and honest, but it is one particular split of one file, and the
-test records come from `KDDTrain+`, not from the separate `KDDTest+` file.
+The large attack groups fell into training, so the held-out set is mostly normal. With seed
+42 the largest groups landed in training; we did not test how often that happens with other
+seeds. The held-out set has 34.7% of the distinct triples but
+only 20% of the records (1.72 records per triple, against 3.64 in training). Four attack
+types (neptune, smurf, teardrop and land) are not in it at all.
+
+The held-out attacks are also highly repetitive. The 1,532 attack records come from only 570
+distinct triples, and one triple (0 s, 334 bytes, 0 bytes; 425 `warezclient` records) is 28%
+of them. 769 of the default tree's 862 misses come from 7 triples. This makes the test
+difficult, but it is one particular split of one file with one seed (we did not try other
+seeds), and the test records come from `KDDTrain+`, not from the separate `KDDTest+` file.
 
 ### 7.2 Models
 
-- **Baseline:** always predicts the most common training label (Suspicious). Any useful model
-  must beat it.
+- **Baseline:** always predicts the most common training label (Suspicious). It shows what
+  a model that learned nothing would score. On this mostly normal test it is a low bar:
+  always predicting Normal would be 93.9% accurate and catch no attacks.
 - **Decision tree:** a flowchart of yes/no questions. The default tree's first question is
   "is bytes sent at most 28.5?"; it is 6 questions deep and has 51 leaves (final answers).
   Settings: `max_depth` 6, `min_samples_leaf` 20 (small enough to read, and no leaf decided
   by a handful of records). The nine-input tree uses the same settings and has 34 leaves.
-- **Random forest:** 100 trees. Each tree is grown from a *bootstrap sample* of the training
+- **Random forest** [5]**:** 100 trees. Each tree is grown from a *bootstrap sample* of the training
   records (a random sample of the same size, drawn with repeats) and considers a random
   subset of the inputs at each question. Each tree estimates the probability that a record
   is Suspicious; the forest **averages these probabilities** and picks the more likely label
@@ -222,6 +233,9 @@ CSV file -> React page -> POST /api/predict?model=<id> -> serve_dashboard.py
 6. **About the Model** — problem, objectives, an interactive architecture diagram, how a
    prediction is made, future work and the data source.
 
+**Accessibility.** Pages were audited automatically against WCAG 2.2 level A and AA rules [6]
+(see section 9.5).
+
 **Safety by design.** The server listens only on `127.0.0.1`, checks the `Host` and `Origin`
 headers, accepts only `text/csv` up to 20 MB and 100,000 lines within 60 seconds, runs at most
 two analyses at a time, keeps uploads in memory only and never logs file names. It loads only
@@ -238,6 +252,12 @@ the four catalogued model files and never accepts a model upload.
 | Random forest, 3 inputs | 0.703 | 0.962 | 0.875 | 0.437 | **0.583** | **96** | 862 | 670 |
 | Decision tree, 9 inputs | 0.866 | 0.944 | 0.551 | 0.435 | 0.487 | 543 | 865 | 667 |
 | Random forest, 9 inputs (validation winner) | **0.921** | 0.941 | 0.517 | **0.473** | 0.494 | 678 | 807 | 725 |
+| *Always Normal (reference, not trained)* | – | 0.939 | – | 0.000 | 0.000 | 0 | 1,532 | 0 |
+
+*Validation F1 is the mean over the five training folds. For the baseline it describes the
+cross-validation version, which predicts the majority label of each fold's training records.
+In one fold that majority was Normal, so its F1 there was 0. On the held-out set the
+baseline always predicts Suspicious, the majority of all training records.*
 
 ### 9.2 What the numbers mean
 
@@ -246,9 +266,13 @@ the four catalogued model files and never accepts a model upload.
 - **The validation winner did not win the test.** The nine-input forest had the best
   cross-validation F1 (0.921), but its recall fell from 0.880 in validation to 0.473 on the
   held-out set, and its false alarms rose to 678. The training folds were very uneven (one
-  held 54,895 records, 85.5% Suspicious, another only 3.7% Suspicious), and a training-only
-  check (`validation_sensitivity.py`) showed that how the fold scores are combined can
-  reverse the ranking of two settings. So validation was a weak guide here. We kept the
+  held 54,895 records, 85.5% Suspicious, another only 3.7% Suspicious, as printed by
+  `validation_sensitivity.py`), and that training-only check showed that how the fold scores are combined matters: the
+  selected forest's F1 falls from 0.921 to 0.737 when every validation record counts once
+  (*pooled*), while the same forest with leaf size 10 scores 0.913. We did not recompute the
+  other candidates this way, so the validation winner is not a robust choice. Its recall of
+  0.880 is also a mean over folds, so it is not directly comparable with the test recall.
+  Validation was a weak guide here. We kept the
   selection rule rather than switching to the test winner after the fact.
 - **More inputs did not help here.** The nine-input tree raised 543 false alarms (310 on the
   `ftp_data` service and 189 on `ecr_i`) and the nine-input forest 678 (472 on `eco_i` and
@@ -267,9 +291,13 @@ the four catalogued model files and never accepts a model upload.
 
 The tree caught almost every port sweep but none of the 50 password-guessing
 (`guess_passwd`) or 14 `buffer_overflow` records, and no other model caught any
-`guess_passwd` record either. We did not investigate *why*. One explanation worth testing is
-that these records' duration and byte counts overlap with normal records; the project has
-not shown this. Only the nine-input forest caught any nmap scans (39 of 245).
+`guess_passwd` record either. We did not test *why*. One visible factor is the split, which
+kept identical records together and so sent some attack variants almost entirely to the
+test set: only 3 of the 53 `guess_passwd` records were left for training, and the held-out
+`nmap` records are UDP probes of 100–215 bytes, a kind that barely appears in training
+(where `nmap` is mostly 8-byte ICMP pings). These are also few distinct examples: the 245
+`nmap` records have only 3 different triples and the 50 `guess_passwd` records 3. Only the
+nine-input forest caught any nmap scans (39 of 245).
 
 ### 9.4 Classroom demonstration
 
@@ -280,11 +308,15 @@ the four models flag 17, 17, 23 and 25 records.
 
 ### 9.5 Testing
 
-The project has 39 Python tests, 22 + 27 + 38 verifier checks that recompute the saved
-numbers, 39 page-logic tests, 54 browser tests (including 28 accessibility audits) and 19
-motion checks. All of them passed on the final build. In two full browser runs, one test timed
-out (a different test each time) and then passed when run again on its own; the cause was not
-found. Repeating the training from a fresh clone gave byte-identical results. Details and
+The project has 43 Python tests, 22 + 27 + 38 verifier checks that recompute the saved
+numbers, 40 page-logic tests, 54 browser tests (including 28 accessibility audits) and 19
+motion checks. All of them passed on the final build; the last full browser run gave
+`54 passed (5.2m)`. Earlier in the session, one full browser run found a real fault (a first
+attempt at a bug fix that broke a fallback; it was undone), and in two other runs one test
+timed out (a different test each time) and then passed when run again on its own; the cause
+of the timeouts was not found. The file-chooser test may click a second time if the browser
+sends no file dialog within 15 seconds, and reports it when it does; the final run did not
+need it. Repeating the training from a fresh clone gave byte-identical results. Details and
 outputs are in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md).
 
 ## 10. Limitations
@@ -322,6 +354,24 @@ model still misses most attacks, and that the model chosen by validation can do 
 data than a simpler one. Presenting recall, false alarms and missed attack types alongside
 accuracy, and refusing to claim what the model cannot know, matters as much as the model
 itself.
+
+## 13. Use of AI tools
+
+This project was built with substantial help from AI coding assistants. The Git history
+records this: many commits carry co-author lines such as `Co-Authored-By: Claude Opus 5.5`.
+The development notes in the Git repository (`CLAUDE.md`, `AGENTS.md`, `PROJECT_PROGRESS.md`
+and `OPUS_HANDOFF.md`) describe how OpenAI models (GPT and Codex, called "Astra" in the
+notes) and Anthropic Claude models wrote, tested and reviewed code, tests and documents. The
+ZIP leaves these notes out because they are working instructions for the tools, not part of
+the system; they stay in the repository and can be shown on request. The four final reviews
+in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) were also carried out by AI reviewers, not
+by people.
+
+> **To be completed by the group before submission.** State what each member did
+> themselves (for example: which stages they ran and checked, which parts they wrote or
+> edited, which slides they prepared) and how the group checked the assistants' work.
+> Follow your module's policy on AI use. Do not submit the report with this paragraph
+> unchanged.
 
 ## References
 

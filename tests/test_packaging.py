@@ -125,10 +125,13 @@ class RepositoryCoverageTests(unittest.TestCase):
             top = None
         if top != package.ROOT:
             self.skipTest("needs the project's Git repository (the extracted ZIP has none)")
-        # Committed files plus new ones Git doesn't ignore.
-        listed = self.git("ls-files", "--cached", "--others", "--exclude-standard")
-        in_repository = {name for name in listed.splitlines() if name}
+        # Tracked files only, so a stray untracked file (notes, a saved output) can't fail
+        # the run. -z splits on NUL and stops Git quoting non-ASCII names.
+        listed = self.git("ls-files", "-z", "--cached")
+        in_repository = {name for name in listed.split("\0") if name}
         packaged = set(package.submission_files())
-        self.assertEqual(sorted(in_repository - packaged - package.DEVELOPMENT_ONLY), [])
+        self.assertEqual(sorted(in_repository - packaged - package.DEVELOPMENT_ONLY), [],
+                         "These tracked files are not packaged: add each one to the packaged "
+                         "list in package_submission.py, or to DEVELOPMENT_ONLY.")
         self.assertEqual(sorted(package.DEVELOPMENT_ONLY & packaged), [])
         self.assertEqual(sorted(package.DEVELOPMENT_ONLY - in_repository), [])

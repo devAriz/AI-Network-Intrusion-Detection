@@ -129,17 +129,26 @@ prints only the path (`/api/predict`), never the file name or contents.
 | `POST /api/predict?model=<id>` | Predictions for the uploaded CSV (see above) |
 | `GET /` and page files | The built dashboard from `frontend/dist` (no folder listings) |
 
-Every answer is JSON, and every error has an `error` message written for a person.
+The API's answers are JSON, except `GET /api/examples/<id>`, which sends the CSV file itself.
+Every API error has an `error` message written for a person. The page files are ordinary
+HTML, JavaScript and CSS; a missing page file, or a method the server doesn't support (such
+as `PUT`), gets Python's standard HTML error page instead (404 or 501).
 
 - **A file Python rejects** (for example a missing column or `-20` bytes) is an ordinary,
   expected outcome, so it comes back with status **200** and `"ok": false`, plus
   `predict_csv.py`'s message naming the row and column. The page checks `ok` before showing
   results. Nothing is labelled.
-- **Problems with the request itself** use error statuses: 400 (unknown model ID, a missing
-  or repeated size header, or an upload that was cut off), 403 (not from this computer),
-  404 (unknown address), 408 (the upload took longer than 60 seconds), 411/413/415 (no size,
-  too large, not `text/csv`), 503 (two analyses already running for 60 seconds, or a model
-  file is unavailable) and 500 (an unexpected server error).
+- **Problems with the request itself** use error statuses: 400 (unknown model ID, a repeated
+  size header or a chunked upload, or an upload that was cut off), 403 (not from this computer),
+  404 (unknown address), 408 (the upload took longer than 60 seconds), 411 (no size header, or one that
+  is not a whole number), 413 (over 20 MB), 415 (not `text/csv`), 503 (two analyses already running for 60 seconds,
+  or a model file is unavailable) and 500 (an unexpected server error, with a general
+  message that never repeats the error's details).
+- **When the server is busy** it still reads the whole upload (and throws it away) before
+  answering 503, so the browser receives the message instead of a dropped connection.
+- **If the browser tab closes** while an API answer is being sent, the server writes one
+  short line in its window and carries on; no error report is printed. (For the example CSV
+  and the page files, Python's standard error report may still appear; it is harmless.)
 
 ## 4. The web page
 

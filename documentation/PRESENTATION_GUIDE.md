@@ -33,12 +33,28 @@ Use the times as starting cues. The full live demonstration takes three extra mi
 | 6. Models | 2:20 | The baseline predicts the training majority. The default tree asks first whether bytes sent are at most 28.5. Forests average 100 trees’ class probabilities. Tree settings were fixed. Five training folds chose forest settings and the winning model family. |
 | 7. Results | 2:55 | Read the default tree’s row. The nine-input forest won validation (F1 0.921). On the test, the three-input forest had the highest F1 (0.583) and 96 false alarms. The nine-input forest had 678 false alarms. |
 | 8. Accuracy | 3:30 | **The tree missed 862 of 1,532 attacks despite 96.0% accuracy.** Always predicting Normal would score 93.9% accuracy. Contrast that with the actual baseline, which flags everyone. |
-| 9. Attack types | 4:05 | On this test the tree caught 450 of 451 portsweep, 0 of 245 nmap and 0 of 50 guess_passwd records. A row’s three measurements omit details such as login attempts. |
+| 9. Attack types | 4:05 | On this test the tree caught 450 of 451 portsweep, 0 of 245 nmap and 0 of 50 guess_passwd records. A row’s three measurements omit details such as login attempts; we did not test whether that is why these attacks were missed. |
 | 10. Architecture | 4:40 | Prepare and train once. Verify the saved results, export the dashboard data and check the export. New CSVs go to local Python. The command line, Streamlit and React server all use `predict_csv.py`. |
 | 11. Dashboard | 5:10 | Show where to inspect examples, analyse a file, review alerts, distinguish predictions from known attacks, compare models and explore the architecture. |
 | 12. Safety and tests | 5:40 | The server listens on this computer and uses only its catalogued models. Give one concrete test, such as a rejected negative byte count followed by a valid upload. Use the [test report](FINAL_TEST_REPORT.md) for exact counts and coverage. |
 | 13. Limitations | 6:15 | Old simulated data, missed attacks, one split and offline files only. Future experiments could use `KDDTest+`, additional time-based inputs, a threshold chosen on validation data or explanations for one row. |
 | 14. Conclusion | 6:45 | “Knowing which mistakes the model makes matters as much as knowing its accuracy.” Thank the audience and invite questions. |
+
+### If the demonstration must fit inside the seven minutes
+
+Ask the module leader whether the three-minute demonstration counts as part of the seven
+minutes. If it does, use this shorter plan. Hide the other slides (right-click a slide →
+**Hide Slide**) instead of deleting them, so they are still there for questions.
+
+| Part | Start | Notes |
+|---|---|---|
+| 1. Title | 0:00 | As above, in one sentence. |
+| 2. Problem | 0:20 | As above. |
+| 5. Grouped split | 0:50 | As above. |
+| Live demonstration | 1:30 | Follow the [demo script](DEMO_SCRIPT.md) from 0:00 to 3:00. It ends on the numbers of slide 8, so skip that slide. |
+| 9. Attack types | 4:30 | As above. |
+| 13. Limitations | 5:10 | As above. |
+| 14. Conclusion | 5:50 | Leaves about a minute for a slow step or a handover. |
 
 ## Delivery tips
 

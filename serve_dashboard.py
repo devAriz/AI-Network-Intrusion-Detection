@@ -51,6 +51,7 @@ PORT = 8765
 MAX_UPLOAD_BYTES = 20 * 1024 * 1024     # 20 MB: far above the 400-record sample (about 25 kB)
 MAX_LINES = 100_000                     # the full 25,195-record held-out set fits four times over
 UPLOAD_DEADLINE_SECONDS = 60            # the whole upload must arrive within this time
+DRAIN_DEADLINE_SECONDS = 10             # reading and discarding an upload we are refusing as "busy"
 # At most two files are analyzed at once; a third waits its turn. This keeps memory use
 # bounded on a laptop even if the page sends several requests quickly.
 ANALYSIS_SLOTS = threading.BoundedSemaphore(2)
@@ -224,15 +225,42 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             self.connection.settimeout(self.timeout)
         return bytes(data)
 
+    def drain_body(self, length):
+        """Read and throw away the upload without keeping it. If we reply and close with
+        unread data, Windows can reset the connection and the browser never sees our
+        answer. Returns False if the upload could not be read in time."""
+        deadline = time.monotonic() + DRAIN_DEADLINE_SECONDS
+        remaining = length
+        try:
+            while remaining > 0:
+                seconds_left = deadline - time.monotonic()
+                if seconds_left <= 0:
+                    return False
+                self.connection.settimeout(min(self.timeout, seconds_left))
+                chunk = self.rfile.read1(min(remaining, 65536))
+                if not chunk:
+                    return False
+                remaining -= len(chunk)
+        except OSError:      # includes timeouts and resets
+            return False
+        finally:
+            self.connection.settimeout(self.timeout)
+        return True
+
     def send_json(self, status, payload):
         body = json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
-        if self.command != "HEAD":
-            self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            # The browser tab was closed during the reply: nobody is left to answer.
+            self.close_connection = True
+            sys.stderr.write("  (the browser closed the connection before the reply was sent)\n")
 
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -306,6 +334,9 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         model = MODELS_BY_ID[model_id]
         about = {"model": {"id": model_id, "name": model["name"]}}
         if not ANALYSIS_SLOTS.acquire(timeout=60):
+            if not self.drain_body(length):
+                self.close_connection = True
+                return None      # the upload stalled or dropped: just close quietly
             return self.send_json(503, {"ok": False, **about,
                                         "error": "the server is busy with other files. Try again in a moment."})
         try:
@@ -359,7 +390,7 @@ def build_frontend():
         sys.exit("ERROR: the web page needs building, but npm (Node.js) was not found.")
     if not os.path.isdir(os.path.join(FRONTEND_FOLDER, "node_modules")):
         print("Installing the web page's packages (first time only)...")
-        subprocess.run([npm, "install", "--no-fund", "--no-audit"], cwd=FRONTEND_FOLDER, check=True)
+        subprocess.run([npm, "ci", "--no-fund", "--no-audit"], cwd=FRONTEND_FOLDER, check=True)
     print("Building the web page...")
     subprocess.run([npm, "run", "build"], cwd=FRONTEND_FOLDER, check=True)
 

@@ -90,7 +90,7 @@ function AlertTable({ result, rows, columns, selectedRow, onSelect, sizeOf }) {
             {columns.inputs.map(({ name }) => (
               <th key={name} scope="col" className={NUMERIC.has(name) ? "num" : undefined} title={name}>{COLUMN_LABELS[name] ?? name}</th>
             ))}
-            {sizeOf && <th scope="col" className="num" title="How many alerts have exactly these inputs">Same inputs</th>}
+            {sizeOf && <th scope="col" className="num" title="How many alerts, this one included, have exactly these inputs">Alerts with these inputs</th>}
           </tr>
         </thead>
         <tbody>
@@ -318,7 +318,8 @@ function AlertList({ analyze, alerts }) {
       {rows.length === 0 ? (
         <p className="empty-line">
           {total === 1 ? "The only record was not" : `None of the ${formatCount(total)} records were`} flagged
-          Suspicious by {result.model.name}, so there is nothing to review in this file.
+          Suspicious by {result.model.name}, so this model raised no alerts. That does not mean the
+          file contains no attacks: models miss some.
         </p>
       ) : (
         <>

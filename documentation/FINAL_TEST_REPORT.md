@@ -1,7 +1,7 @@
 # Final test report
 
 **Date:** 16 December 2026 · **Computer:** Windows 11 Pro · **Python** 3.12.14
-(scikit-learn 1.9.1, pandas 3.1.1, Streamlit 1.67.0) · **Node.js** 26.12.1 with npm 12.2.1
+(scikit-learn 1.9.1 with NumPy 2.5.5 and SciPy 1.18.1, pandas 3.1.1, Streamlit 1.67.0) · **Node.js** 26.12.1 with npm 12.2.1
 (installed separately; Node's bundled npm is 11.20.0) · **Browser** Microsoft Edge through
 Playwright 1.66.0
 
@@ -13,31 +13,31 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 
 | Suite | Command | Result |
 |-------|---------|--------|
-| Python unit and integration tests | `.\.venv312\Scripts\python.exe -m unittest discover -s tests` | `Ran 39 tests in 36.149s` · `OK` |
+| Python unit and integration tests | `.\.venv312\Scripts\python.exe -m unittest discover -s tests` | `Ran 43 tests in 35.517s` · `OK` |
 | Stage 1 checks | `check_csv.py` on the two practice files | 7 rows, exit 0; missing `bytes_received`, exit 1 |
 | Stage 2 check | `check_csv.py data\prepared\nsl_kdd_train.csv` | `Number of data rows: 125973`, exit 0 |
 | Stage 3 verifier | `verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3` | `22 of 22 checks passed.` |
 | Stage 4 check | `predict_csv.py data\example_unlabeled.csv <output>` | `Records: 7`, `Normal: 3`, `Suspicious: 4` |
 | Stage 6 verifier | `verify_stage6.py` | `27 of 27 checks passed.` |
 | Dashboard data verifier | `verify_overview_data.py` | `38 of 38 checks passed.` |
-| Page-logic tests | `npm test` (in `frontend`) | `tests 39`, `pass 39`, `fail 0` |
-| Browser tests, incl. accessibility | `npm run test:browser` (in `frontend`, dashboard running) | 54 tests; see [section 3](#3-browser-tests-playwright-microsoft-edge-reduced-motion) for every full run |
-| Motion check | `node browser/motion-check.mjs` | 19 PASS, exit 0 |
-| Screenshots, 8 page states × 6 sizes | `node browser/capture.mjs opus1` | `No console errors or horizontal overflow.` |
-| Fresh clone from GitHub, training repeated | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) steps 5–6 | Four regenerated files byte-identical; 22, 27, 38 checks and 39 tests pass in the clone |
-| Slide deck | rendered in PowerPoint, text compared before and after | 14 slides inspected, 15 intended text changes and no others |
+| Page-logic tests | `npm test` (in `frontend`) | `tests 40`, `pass 40`, `fail 0` |
+| Browser tests, incl. accessibility | `npm run test:browser` (in `frontend`, dashboard running) | Final build: `54 passed (5.2m)`; see [section 3](#3-browser-tests-playwright-microsoft-edge-reduced-motion) for every full run |
+| Motion check | `node browser/motion-check.mjs` | 19 PASS, exit 0 (final build) |
+| Screenshots, 8 page states × 6 sizes | `node browser/capture.mjs opus2` | `No console errors or horizontal overflow.` (final build) |
+| Fresh clone from GitHub, training repeated | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) steps 5–6 (commit `8d9f8c4`) | Four regenerated files byte-identical; 22, 27, 38 checks and 39 tests pass in the clone |
+| Slide deck | rendered in PowerPoint after each round of edits | 14 slides inspected each time; 29 intended text changes, 7 new screenshots, and on slide 8 a new number colour and dashed borders for the two mistake cells; no other changes |
 
 ## 1. Python (backend, data and models)
 
-`Ran 39 tests in 36.149s` · `OK`. What they cover:
+`Ran 43 tests in 35.517s` · `OK`. What they cover:
 
 | File | Tests | Covers |
 |------|------:|--------|
 | `tests/test_preparation.py` | 8 | Conversion of NSL-KDD rows, exclusion reasons, exact integers, refusing to overwrite inputs, restoring the old files when a write fails, bad headers and missing fields |
 | `tests/test_prediction.py` | 10 | Reordered and extra columns, invalid CSVs (empty, duplicate headers, wrong field counts, null characters), encodings, negative and invalid numbers, unknown categories, bad model metadata, output protection, the classroom demo, the reordered held-out set, the Stage 3 verifier |
-| `tests/test_api.py` | 8 | Health, examples and unknown routes; Host/Origin/type/size rejections; no partial results on input errors; line limit and upload deadline; model errors vs CSV errors; downloads; all four models equal the CLI; **a second server on the same port is refused** |
+| `tests/test_api.py` | 12 | Health, examples and unknown routes; Host/Origin/type/size rejections; no partial results on input errors; line limit and upload deadline; model errors vs CSV errors; downloads; all four models equal the CLI; **a second server on the same port is refused**; a busy server still answers 503 after reading a 1 MB upload; two `Content-Length` headers are refused; an unexpected error gives a general 500 that hides its details; a browser that closes during the reply causes no traceback and no second reply |
 | `tests/test_streamlit.py` | 6 | All Streamlit views and the demo, upload removal, navigation, every model equals the shared predictor, unavailable models and missing files |
-| `tests/test_packaging.py` | 7 | The ZIP holds only the named files with exact hashes; unrelated output is kept; a missing or changed input never produces an archive; unsafe or duplicate paths are refused; verification rejects extra entries, links and changed bytes; **every file in the repository is either packaged or listed as development-only** |
+| `tests/test_packaging.py` | 7 | The ZIP holds only the named files with exact hashes; unrelated output is kept; a missing or changed input never produces an archive; unsafe or duplicate paths are refused; verification rejects extra entries, links and changed bytes; **every file tracked by Git is either packaged or listed as development-only** |
 
 Stage checks (observed output):
 
@@ -65,14 +65,14 @@ and 38 passed checks, and `Ran 39 tests` … `OK`.
 
 ## 2. Page logic (Node)
 
-`npm test`: `tests 39`, `pass 39`, `fail 0`.
+`npm test`: `tests 40`, `pass 40`, `fail 0`.
 
 | File | Tests | Covers |
 |------|------:|--------|
 | `analyze.test.js` | 14 | Alert grouping, ordering, paging and search; traffic filters; CSV parsing and escaping; download files; templates |
-| `fieldLayout3d.test.js` | 11 | The 3-D layout: axes, labels, identical-record groups, 345 distinct points in the 400-record sample, zoom keeping the focus fixed, the cube fitting its box, crowded axis labels thinned so none overlap |
+| `fieldLayout3d.test.js` | 11 | The 3-D layout: axes, labels, identical-record groups, 345 distinct points in the 400-record sample, zoom keeping the focus fixed, the cube fitting its box, zero labels with units, crowded axis labels thinned with one regular step per axis so none overlap |
 | `stats.test.js` | 7 | Traffic ranges (zero stands alone); distributions that add up to the file size; which analysis the statistics use, never a pending, stale or failed one; the classroom demo (4 of 7, then 3 of 7) and the 400-record sample for every model |
-| `motion.test.js` | 5 | The shared animation timer: progress from 0 to 1 that never goes backwards, an early frame time, a long pause, a count of 4 showing in-between numbers, stopping |
+| `motion.test.js` | 6 | The shared animation timer: progress from 0 to 1 that never goes backwards, an animation of zero length, an early frame time, a long pause, a count of 4 showing in-between numbers, stopping |
 | `importance.test.js` | 2 | Plain input names, and every model's saved importances ordered and adding up to about one |
 
 ## 3. Browser tests (Playwright, Microsoft Edge, reduced motion)
@@ -90,18 +90,21 @@ and 38 passed checks, and `Ran 39 tests` … `OK`.
 | `demo-script.spec.js` | 1 | Every step of [DEMO_SCRIPT.md](DEMO_SCRIPT.md) shows what the script promises |
 | `a11y.spec.js` | 28 | axe-core WCAG 2.0–2.2 A/AA audit of 14 page states at 1366×768 and 390×844 |
 
-**Full runs in this session.** Two full runs each had one test that timed out after 180
-seconds. Each time a different test was affected, and neither failure came back when the
-test was run again on its own:
+**Full runs in this session.** Five full runs. One had a real failure, two had a test that
+timed out after 180 seconds, and the last two passed completely:
 
-| Run | Result | The test that failed | Run again on its own |
-|-----|--------|----------------------|----------------------|
-| `browser-full-m1` | 53 passed, 1 failed (25.3 min) | `journey.spec.js` "rejected files show Python's message…" | Passed. This run overlapped heavy model work started in the same session; a quiet run took 8.2 min |
-| `browser-full-m2` | 53 passed, 1 failed (13.8 min) | `interaction.spec.js` "the file chooser works…": the browser's file-chooser event never arrived after **Upload a CSV** was clicked, though the page had loaded normally | Passed 3 of 3, then 20 of 20 (`--repeat-each=20`) |
+| Run | Result | What failed | What happened next |
+|-----|--------|-------------|--------------------|
+| `browser-full-1` | 53 passed, 1 failed (8.2 min) | `overview.spec.js` "if the 3-D view fails to draw, the flat view is shown instead": a **real failure**. A first version of the count-up fix (section 6) stopped the page from switching to the flat view, so the 3-D view's label was still shown | That change was undone and the fix was redone inside `motion.js` only. The test passed in all four later runs |
+| `browser-full-m1` | 53 passed, 1 failed (25.3 min) | `journey.spec.js` "rejected files show Python's message…" timed out | Passed when run alone. This run overlapped heavy model work started in the same session. The test, which makes eight real uploads, now has a 10-minute limit; no check was loosened |
+| `browser-full-m2` | 53 passed, 1 failed (13.8 min) | `interaction.spec.js` "the file chooser works…": the browser's file-chooser event never arrived after **Upload a CSV** was clicked, though the page had loaded normally | Passed 3 of 3, then 20 of 20 (`--repeat-each=20`). The test now waits 15 seconds and, if no event came, clicks once more and writes a `retry` note on the report |
+| `browser-final1` | **54 passed (5.7 min)** | – | After the fixes from the independent reviews (section 9), before the last spacing change |
+| `browser-final2` | **54 passed (5.2 min)** | – | The final build. The JSON report shows 54 expected, 0 unexpected, 0 flaky and no `retry` notes |
 
-We did not find the cause. The tests were not given automatic retries, because a retry could
-hide a real fault. Treat these two tests as possibly unreliable on a busy computer. If one
-fails, run it again on its own before deciding that the dashboard is broken.
+We did not find the cause of the two timeouts. The suite has no automatic retries of a whole
+test, because that could hide a real fault; the one second click is reported when it happens.
+If a test fails on a busy computer, run it again on its own before deciding that the
+dashboard is broken.
 
 **Accessibility.** The first audit found 2 problems (3 failing states), both fixed: the
 selected row button in the Overview's record table had too little contrast, and the download
@@ -114,10 +117,11 @@ a real user was not done.
 ## 4. Motion (animations allowed)
 
 `node browser/motion-check.mjs` records **every** number the Overview count shows, starting
-before the page's own scripts run. 19 checks, all PASS (`motion-m2.log`):
+before the page's own scripts run. 19 checks, all PASS on the final build
+(`motion-final.log`):
 
 ```text
-PASS  Overview count runs up from 0 and ends at 4 (shown: 0 → 2 → 3 → 4)
+PASS  Overview count runs up from 0 and ends at 4 (shown: 0 → 1 → 2 → 3 → 4)
 PASS  the count was seen moving: it passed through numbers between 0 and 4
 PASS  every number shown lay between 0 and 4 and never went down
 PASS  the 3-D field turns into place when it opens / the opening turn stops
@@ -138,9 +142,12 @@ reduced motion.
 
 ## 5. Visual checks
 
-All six pages at 1920×1080, 1536×864, 1366×768, 1280×720, 768×1024 and 390×844 (folder
-`opus1`, 8 page states each, plus full-page captures) reported `No console errors or
-horizontal overflow.` Earlier passes (`m3`, `m4`) found and fixed an axis title clipped on
+All six pages at 1920×1080, 1536×864, 1366×768, 1280×720, 768×1024 and 390×844 (folders
+`opus1` and, for the final build, `opus2`; 8 page states each, plus full-page captures)
+reported `No console errors or horizontal overflow.` The `opus2` pictures were inspected for
+the review fixes: axis labels with units and no overlaps (also in the dense 400-record sample
+on a phone), the phone comparison table showing a test score beside the model names, and the
+relabelled confusion matrix. Earlier passes (`m3`, `m4`) found and fixed an axis title clipped on
 phones, ID labels overlapping marks, a misaligned model menu, a too-large cube, a crowded phone
 first screen and an awkward sentence on Model Performance. This session compared the new
 captures with the previous ones and confirmed the fixes in the table below.
@@ -151,7 +158,8 @@ captures with the previous ones and confirmed the fixes in the table below.
 |-----|------------------|-----|----------|
 | While the Overview loaded, its Suspicious count could briefly show **negative numbers** such as "-2" | A diagnostic recorded every number the count displayed; one run showed values below 0 | The animation now measures time from its first drawn frame and limits how far one frame can jump. The count and the 3-D view share this code (`motion.js`) | Recorded sequence `0 → 2 → 3 → 4`; 5 new Node tests; motion check passed 19 of 19 in three runs |
 | The old motion check sampled the count once and could miss a wrong value | Reading the check while investigating the bug above | It now records the full sequence and adds four reduced-motion checks | `motion-check.mjs` |
-| In the 3-D view, axis labels such as "0" and "100 B" printed on top of each other, and phone duration labels overlapped | Comparing screenshots | Crowded labels are thinned so no two overlap; axis titles keep their place | Screenshots `opus1`; new Node test |
+| My first fix for the negative count also stopped the 3-D view from falling back to the flat view | Full browser run `browser-full-1` (a real assertion failure) | That change was undone; the fix now lives only in `motion.js` | The fallback test passed in the four later full runs |
+| In the 3-D view, axis labels such as "0" and "100 B" printed on top of each other, and phone duration labels overlapped | Comparing screenshots | Crowded labels are thinned so no two overlap; after review, each axis keeps an evenly spaced set and "0" shows its unit | Screenshots `opus1`, `opus2`; Node tests |
 | On phones, "of 400 records" wrapped differently under the two breakdown numbers | Phone screenshot | Long counts put that text on its own line under both numbers | `overview-sample-390x844` |
 | A new project file could be left out of the ZIP without anyone noticing | Reviewing `package_submission.py` | A test fails unless every repository file is packaged or listed as development-only | `test_packaging.py`; proven to fail on a temporary unlisted file |
 | Several document statements did not match the code (forests "vote", a causal claim about missed attacks, HTTP status codes, the npm version) | Checking each claim against code and saved results | Wording corrected in the README, report, architecture guide, installation guide and slides | Commit `8d9f8c4` and the slide deck |
@@ -162,7 +170,7 @@ captures with the previous ones and confirmed the fixes in the table below.
 
 - **Another computer.** Everything ran on one Windows 11 computer. The fresh-clone test above
   used a new folder on the same computer and the existing Python environment, not a new
-  installation of Python. The submission ZIP is checked separately (see PROJECT_PROGRESS.md).
+  installation of Python. The submission ZIP was checked in its own folder (section 8).
 - **Other browsers.** Only Microsoft Edge was automated. The page uses standard features, but
   Firefox and Safari were not tested.
 - **Screen readers.** Roles and names are checked automatically; no session with NVDA or
@@ -172,3 +180,35 @@ captures with the previous ones and confirmed the fixes in the table below.
 - **Very large files.** The limits (20 MB, 100,000 lines) are tested, but speed was measured
   only on the provided files.
 - **The two intermittent browser timeouts** in section 3 were not explained.
+- **Known limitations left after review.** A newer upload or model choice ignores the older
+  answer but does not cancel its request, so on a very large file the server may still
+  analyse superseded requests (at most two at a time). On phones, the wide tables other than
+  Model Performance scroll sideways without a visible hint and do not keep their first
+  column fixed.
+- **Small visual points left after review.** Some empty space beside the Alerts details
+  panel and under the Overview's selected record; on a phone the selected record's tag can
+  cover one 3-D axis label; a crowded axis can show only two labels (its grid lines still
+  mark every step); in Model Performance the hovered row's fixed model cell is a slightly
+  different shade from the rest of the row.
+
+## 8. The submission ZIP
+
+*To be filled in from the final check of the ZIP.*
+
+## 9. Independent reviews
+
+Four separate AI reviewers (Claude Opus 5.5 agents, not people) reviewed the project at commit
+`ff10059`. Each gave findings with file and line references; the fixes were then made and the
+same four reviewers checked them again on the final working tree.
+
+| Reviewer | First verdict | Main findings | After the fixes |
+|----------|---------------|---------------|-----------------|
+| Senior software engineer | PASS WITH MINOR ISSUES | A busy server replied without reading the upload; a closed tab printed two tracebacks; superseded requests not cancelled; two browser tests sensitive to timing; `npm install` vs `npm ci`; no Streamlit upload limit; untested server paths; three document statements that didn't match the code | **PASS WITH MINOR ISSUES.** Ten of twelve fixed. Superseded requests are deferred (section 7). The ff10059 commit message keeps an invisible byte-order mark, because removing it would need a force-push |
+| Machine learning engineer | PASS WITH MINOR ISSUES | The held-out results rest on few distinct inputs (570 attack triples; 7 triples hold 769 of the 862 misses); the dashboard and README claimed causes for missed attacks that were never tested; the validation summary hid uneven folds; the baseline was framed as a meaningful bar | **PASS WITH MINOR ISSUES.** Every causal claim is now stated as an observed fact plus "we did not test why"; every new number was recounted by the reviewer. Its last wording points (ping traffic, nmap, "real-world", the nine-input forest's 90 columns) were then corrected |
+| UI/UX designer | PASS WITH MINOR ISSUES | 3-D axis labels running together; far diamonds looking "less suspicious"; no test scores visible on a phone; confusion-matrix colours and wording; the title jumping between views; stale slide screenshots | **PASS WITH MINOR ISSUES.** All checked in the `opus2` screenshots. The phone-table scroll hint and some spacing nits remain (section 7). The slide 8 colours were then matched to the dashboard |
+| University examiner | PASS WITH MINOR ISSUES | No statement of AI use or contributions; the seven-minute timing; contradictory causes; two runs left out of this report; evidence outside the ZIP; README length; baseline footnote; citations; unpinned NumPy and SciPy | **PASS WITH MINOR ISSUES.** All eleven closed or accepted. The group must still add its names, the contribution table and its own AI-use statement. Its last points (test counts on slide 12 and in the report, disclosing the second click, a one-seed claim) were then corrected |
+
+The reviewers did not run the test suites or a browser: their tools blocked Python for some of
+them, and all were asked not to while the final runs were in progress. They checked the code,
+documents, screenshots and the logs of the runs reported here, and recounted numbers from the
+saved data where they could.

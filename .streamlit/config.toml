@@ -3,6 +3,8 @@
 [server]
 # Only this computer can open the app; other machines on the network cannot.
 address = "localhost"
+# Largest upload in megabytes, matching the dashboard's 20 MB limit (Streamlit allows 200 by default).
+maxUploadSize = 20
 
 [browser]
 # Don't send Streamlit's anonymous usage statistics.

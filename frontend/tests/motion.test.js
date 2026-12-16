@@ -32,6 +32,17 @@ test("an animation runs from exactly 0 to exactly 1 and never goes backwards", (
   assert.ok(seen.length > 20, `${seen.length} frames for half a second at 60 per second`);
 });
 
+test("an animation of zero length draws the end state once and stops", () => {
+  for (const ms of [0, -5]) {
+    const frames = fakeFrames();
+    const seen = [];
+    animate(ms, (e) => seen.push(e));
+    frames.at(1000);
+    assert.deepEqual(seen, [1], `${ms} ms`);
+    assert.equal(frames.at(1016), false, "no further frame is requested");
+  }
+});
+
 test("a first frame stamped before the animation started does not give negative progress", () => {
   // This is what happened on loading: the page was busy, the frame's timestamp was taken
   // before the count started, and the count briefly showed "-2 of 7".

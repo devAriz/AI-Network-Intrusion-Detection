@@ -108,11 +108,25 @@ test("drop a CSV, page and search its records, export all and matching CLI rows"
   await expect(results.locator(".explorer-count")).toHaveText("Showing all 400 records");
 });
 
+// Opens the real file chooser. Once in 54 tests on a busy machine the browser never sent
+// the chooser event, and the same test then passed 20 times in a row. So: wait 15 seconds,
+// and if nothing arrived click once more. A second click is written on the test report.
+async function openChooser(page) {
+  const label = page.getByText("Upload a CSV", { exact: true });
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      const [chooser] = await Promise.all([page.waitForEvent("filechooser", { timeout: 15000 }), label.click()]);
+      return chooser;
+    } catch (error) {
+      if (attempt === 2) throw error;
+      test.info().annotations.push({ type: "retry", description: "no file chooser event within 15 s; clicked again" });
+    }
+  }
+}
+
 test("the file chooser works and pending or refreshed results cannot be exported", async ({ page }) => {
   await page.goto("/#/analyze");
-  const [chooser] = await Promise.all([
-    page.waitForEvent("filechooser"), page.getByText("Upload a CSV", { exact: true }).click(),
-  ]);
+  const chooser = await openChooser(page);
   expect(chooser.isMultiple()).toBe(false);
   await chooser.setFiles(sample);
   const alerts = tab(page, "alerts");
@@ -263,7 +277,7 @@ test("each metric, matrix and exported score matches the saved evaluation", asyn
     await expect(table.locator("td.comp-highlight")).toHaveText(
       values.map((n) => name === "F1" ? n.toFixed(3) : `${(100 * n).toFixed(1)}%`));
   }
-  await expect(table.locator("tbody td:first-of-type")).toHaveText(ids.map((id) => validation(id).toFixed(3)));
+  await expect(table.locator("tbody td.validation-f1")).toHaveText(ids.map((id) => validation(id).toFixed(3)));
   for (const id of ids) {
     await page.locator("#inspect-model").selectOption(id);
     const label = await page.locator("#inspect-model option:checked").innerText();

@@ -115,10 +115,13 @@ function Frame({ cube, project, sides, center, width }) {
   // Labels sit just outside the edges nearest the viewer.
   const out = 1.13;
   const anchor = (p) => (Math.abs(p.x - center.x) < 12 ? "middle" : p.x < center.x ? "end" : "start");
-  const labels = [];
-  for (const t of ax.ticks) if (t.label) labels.push({ key: `lx${t.at}`, p: project(P(t.at, Y * out, -Z * out)), text: t.label, middle: true });
-  for (const t of ay.ticks) if (t.label) labels.push({ key: `ly${t.at}`, p: project(P(-X * out, t.at, Z)), text: t.label });
-  for (const t of az.ticks) if (t.label) labels.push({ key: `lz${t.at}`, p: project(P(-X * out, Y * out, zAt(t.at))), text: t.label });
+  const tickLabels = (axis, name, at, middle = false) => axis.ticks.filter((t) => t.label)
+    .map((t) => ({ key: `l${name}${t.at}`, p: project(at(t.at)), text: t.label, zero: t.zero, middle }));
+  const labelsByAxis = [
+    tickLabels(ax, "x", (t) => P(t, Y * out, -Z * out), true),
+    tickLabels(ay, "y", (t) => P(-X * out, t, Z)),
+    tickLabels(az, "z", (t) => P(-X * out, Y * out, zAt(t))),
+  ];
   const titles = [
     { key: "tx", p: project(P(0, Y * 1.34, -Z * 1.34)), text: AXES[0].name },
     { key: "ty", p: project(P(-X * 1.08, 1.2, Z)), text: AXES[1].name },
@@ -127,11 +130,12 @@ function Frame({ cube, project, sides, center, width }) {
   // Final screen positions (slid inside the drawing), then leave out tick labels that
   // would overlap a title or another label.
   const place = (l, a, charWidth) => ({
-    key: l.key, text: l.text, anchor: a, y: l.p.y,
+    key: l.key, text: l.text, zero: l.zero, anchor: a, y: l.p.y,
     x: fitLabel(l.p, l.text, a, width, charWidth), width: l.text.length * charWidth,
   });
   const placedTitles = titles.map((t) => place(t, anchor(t.p), 8.4));
-  const placedTicks = spreadLabels(placedTitles, labels.map((l) => place(l, l.middle ? "middle" : anchor(l.p), 7.4)));
+  const placedTicks = spreadLabels(placedTitles,
+    labelsByAxis.map((labels) => labels.map((l) => place(l, l.middle ? "middle" : anchor(l.p), 7.4))));
   return (
     <g className="cube-frame" aria-hidden="true">
       {walls.map((corners, i) => <path key={`w${i}`} className="cube-wall" d={planePath(project, corners)} />)}
@@ -373,7 +377,10 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
                     const record = file.records[row - 1];
                     const label = predictions[row - 1];
                     const size = m.scale * (view.zoom > 1 ? view.zoom ** 0.3 : 1);
-                    const fade = Math.max(0.5, Math.min(1, 0.55 + 0.4 * (m.depth + 1.2) / 2.4));
+                    // Nearer marks are a little brighter, to show depth. In a small file the far
+                    // ones stay almost as bright, so a dimmer diamond never looks "less suspicious".
+                    const near = Math.max(0, Math.min(1, (m.depth + 1.2) / 2.4));
+                    const fade = small ? 0.85 + 0.15 * near : 0.55 + 0.4 * near;
                     return (
                       <g key={row} id={`${markId}-${row}`} role="option" aria-selected={row === selectedRow ? "true" : "false"}
                         aria-label={`Data row ${row}${record.id ? `, ${record.id}` : ""}, predicted ${label}`}
@@ -456,6 +463,7 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
         <p>
           <strong>Drag to turn. Select a mark or a table row to inspect it.</strong> Each step above zero
           multiplies the value by ten. Shaded bands separate zero from positive values.
+          {small && " Nearer marks are drawn larger; size shows depth only."}
           {small && cube.groups.map((rows) => (
             <span key={rows.join("-")}> Rows {listInWords(rows.map(String))} have identical values, so they sit side by side.</span>
           ))}
@@ -464,7 +472,8 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
         {!small && (
           <p>
             All {formatCount(file.total)} records are drawn at {formatCount(cube.distinct)} distinct points.
-            Nearer marks are larger and brighter. Zoom closes in on the selected record; click a crowded
+            Nearer marks are larger and brighter; that shows depth only, not how suspicious a record
+            is. Zoom closes in on the selected record; click a crowded
             spot to choose a record.
           </p>
         )}

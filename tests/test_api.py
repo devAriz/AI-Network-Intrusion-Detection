@@ -5,12 +5,13 @@ import functools
 import http.client
 import io
 import json
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import unittest
-from contextlib import closing
+from contextlib import closing, redirect_stderr
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -171,6 +172,58 @@ class HTTPTests(LocalServer):
         self.assertEqual(alerts, [rows[0], rows[1], rows[3]])
         self.assertEqual(rows[2][0], "two\nlines")
 
+    def test_busy_server_answers_503_after_reading_the_upload(self):
+        # With no free analysis slot, the whole ~1 MB body is read first, so the client
+        # sees the 503 message instead of a connection reset.
+        slots = Mock()
+        slots.acquire.return_value = False
+        body = HEADER + b"0,1,2\n" * 170_000
+        self.assertGreater(len(body), 1_000_000)
+        with patch.object(api, "ANALYSIS_SLOTS", slots):
+            status, result = self.request(PREDICT, body)
+        self.assertEqual(status, 503)
+        self.assertFalse(result["ok"])
+        self.assertIn("busy", result["error"])
+        self.loader.assert_not_called()
+
+    def test_duplicate_content_length_is_refused(self):
+        # http.client can't send two Content-Length headers, so write the request by hand.
+        raw = (f"POST {PREDICT} HTTP/1.0\r\nHost: {api.HOST}:{api.PORT}\r\n"
+               "Content-Type: text/csv\r\nContent-Length: 5\r\nContent-Length: 5\r\n\r\n").encode()
+        with closing(socket.create_connection(self.address, timeout=30)) as connection:
+            connection.sendall(raw + b"a,b,c")
+            reply = b""
+            while chunk := connection.recv(4096):
+                reply += chunk
+        self.assertTrue(reply.startswith(b"HTTP/1.0 400"), reply[:40])
+        self.assertIn(b"one Content-Length", reply)
+        self.loader.assert_not_called()
+
+    def test_unexpected_error_gives_generic_500(self):
+        with patch.object(predict_csv, "predict", side_effect=RuntimeError("secret detail")), \
+                redirect_stderr(io.StringIO()):     # hide the expected traceback
+            status, result = self.request(PREDICT, HEADER + b"0,1,2\n")
+        self.assertEqual(status, 500)
+        self.assertFalse(result["ok"])
+        self.assertIn("unexpected problem", result["error"])
+        self.assertNotIn("secret detail", json.dumps(result))
+
+    def test_client_disconnect_during_reply_is_quiet(self):
+        sent = []
+
+        def fail(handler, status, *args):
+            sent.append(status)
+            raise ConnectionResetError("tab closed")
+
+        errors = io.StringIO()
+        with patch.object(api.DashboardHandler, "send_response", fail), redirect_stderr(errors):
+            try:
+                self.request(PREDICT, HEADER + b"0,1,2\n")
+            except (http.client.HTTPException, OSError):
+                pass            # the server closed without answering, as expected
+        self.assertEqual(sent, [200])          # no second attempt with a 500
+        self.assertNotIn("Traceback", errors.getvalue())
+        self.assertLessEqual(len(errors.getvalue().splitlines()), 1)
 
 class ModelParityTests(LocalServer):
     def test_all_four_models_match_cli_downloads(self):

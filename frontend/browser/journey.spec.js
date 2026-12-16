@@ -134,6 +134,10 @@ const BAD_FILES = {
 };
 
 test("rejected files show Python's message, and a good file recovers", async ({ page }) => {
+  // Eleven uploads to the real server and ten command-line runs to compare against: on a
+  // busy machine this took close to the usual 3-minute limit, so this one test gets
+  // 10 minutes. No check is loosened.
+  test.setTimeout(600000);
   const errors = watchErrors(page);
   await page.goto("/#/analyze");
   const input = page.locator('input[type="file"]');
