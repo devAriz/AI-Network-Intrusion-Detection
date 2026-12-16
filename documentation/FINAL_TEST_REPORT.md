@@ -269,7 +269,8 @@ one was made from a copy of Python 3.12.14 inside another program's folder (the 
 runtime), so it could stop working if that program changed. The new one uses Python 3.12.10
 from python.org (installed with `winget install Python.Python.3.12`), exactly as the
 [installation guide](INSTALLATION_GUIDE.md) describes: `py -3.12 -m venv .venv312`, then
-`pip install -r requirements.txt`. The old environment was kept as a backup.
+`pip install -r requirements.txt`. The old environment was kept as a backup until these
+checks passed, then deleted.
 
 The same day the README was shortened to a front page (results, quick start, the dataset,
 how to check everything, the files). Its stage-by-stage notes moved unchanged to
