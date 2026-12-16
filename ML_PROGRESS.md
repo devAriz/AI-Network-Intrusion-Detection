@@ -6,7 +6,7 @@ Work resumed on `codex/grouped-recall-20261216` from `cf61671`. The original
 branch `codex-ml-upgrade-wip` at `73f2f6e` and all four historical bundles are
 preserved. The React dashboard is the sole UI. The user's current instruction
 is local work only, with no merge or push. The primary question is whether
-recall and accuracy both reach 90% on the original seed-42 test. Also report
+recall and accuracy both reach 90% on KDDTest+, the only clean test. Also report
 the number and proportion of false alarms. Keep the five research objectives
 below as selection constraints.
 
@@ -35,9 +35,60 @@ below as selection constraints.
   Added `verify_ml.py` so saved results can be checked without repeating inference.
   It checks the archive digest, rows, labels, rules, original matrices and any
   exported metrics. Pin the new archive hash immediately after the single run.
-- [ ] Next action is one final scoring pass with the frozen manifest. Use the
-  resulting score cache for reporting, never to select another trial or cutoff.
+- [x] 17 December, step 2. All six bundles agreed with the training preflight.
+  Ran the final evaluation once after `f2a4c30`. Saved and pinned `scores.npz`
+  in `2f7333b`. Report from that cache only. Keep all fitted models, the choice of
+  `ml_compact` and both thresholds unchanged.
+- [x] Step 3. Independently verified the score archive, both cohorts, row and
+  label alignment and original confusion matrices with `verify_ml.py`.
 - [ ] Explain, verify, integrate, document, review and package.
+
+## Final results
+
+**No model achieved both 90% recall and 90% accuracy on either set where it
+was evaluated.** The frozen plan admits only the four originals and
+`ml_compact` to the clean test. There is no KDDTest+ result for `ml_full`.
+These scores describe labelled NSL-KDD records. An alert is an estimate.
+
+Recall measures the fraction of attacks caught. False alarms are normal rows
+flagged as suspicious, and the rate uses all actual normal rows as its denominator.
+Precision measures the fraction of alerts that correspond to attacks.
+TP and FN count attacks caught and missed. TN counts correctly cleared normal rows.
+The original trees (`dt`) and forests (`rf`) use 3 or 9 (`ext`) inputs.
+
+### KDDTest+ · only clean test
+
+22,544 rows include 12,833 attacks (56.92%) and 9,711 normal records.
+Always answering Normal gives 43.08% accuracy, zero recall and zero false alarms.
+
+| Model | Recall | Accuracy | Both ≥90%? | False alarms / 9,711 | Precision | F1 | TP | FN | TN |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ml_compact | 80.54% | 84.66% | No | 962 (9.91%) | 91.49% | 85.67% | 10,336 | 2,497 | 8,749 |
+| ml_full | — | — | Not evaluated | — | — | — | — | — | — |
+| dt_3 | 69.91% | 81.52% | No | 305 (3.14%) | 96.71% | 81.16% | 8,972 | 3,861 | 9,406 |
+| rf_3 | 70.74% | 82.10% | No | 281 (2.89%) | 97.00% | 81.81% | 9,078 | 3,755 | 9,430 |
+| dt_ext | 71.70% | 82.58% | No | 296 (3.05%) | 96.88% | 82.41% | 9,201 | 3,632 | 9,415 |
+| rf_ext | 71.58% | 79.93% | No | 878 (9.04%) | 91.28% | 80.24% | 9,186 | 3,647 | 8,833 |
+
+At the fixed 0.20 cutoff, the compact model caught 1,364 more attacks than
+the original three-input tree and raised 657 more false alarms. Its 9.91%
+false-alarm rate exceeded the 2% target. None of the five met all five goals.
+
+### KDDTrain+ · retrospective comparison
+
+The 25,195 seed-42 rows include 1,532 attacks (6.08%) and 23,663 normal records.
+Always answering Normal gives 93.92% accuracy, zero recall and zero false alarms.
+Earlier errors on these rows were studied before the compact fields were fixed.
+The 400-row held-out example also draws from these rows.
+
+| Model | Recall | Accuracy | Both ≥90%? | False alarms / 23,663 | Precision | F1 | TP | FN | TN |
+| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| ml_compact | 63.45% | 93.90% | No | 977 (4.13%) | 49.87% | 55.85% | 972 | 560 | 22,686 |
+| ml_full | 88.64% | 94.19% | No | 1,289 (5.45%) | 51.30% | 64.99% | 1,358 | 174 | 22,374 |
+| dt_3 | 43.73% | 96.03% | No | 137 (0.58%) | 83.02% | 57.29% | 670 | 862 | 23,526 |
+| rf_3 | 43.73% | 96.20% | No | 96 (0.41%) | 87.47% | 58.31% | 670 | 862 | 23,567 |
+| dt_ext | 43.54% | 94.41% | No | 543 (2.29%) | 55.12% | 48.65% | 667 | 865 | 23,120 |
+| rf_ext | 47.32% | 94.11% | No | 678 (2.87%) | 51.67% | 49.40% | 725 | 807 | 22,985 |
 
 ## Selection rules fixed before experiments
 

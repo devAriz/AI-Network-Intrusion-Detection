@@ -156,3 +156,7 @@ The selection, thresholds and freeze are unchanged. KDDTest+ is the only clean
 test and covers the four originals and `ml_compact`. The 25,195-row comparison
 is retrospective and also includes `ml_full`. Sections 6 and 8 above describe
 the earlier handoff. Use `verify_ml.py` and `ml_export.py` on the cache only.
+
+No tested model reached both 90% targets. On KDDTest+, `ml_compact` reached
+80.54% recall and 84.66% accuracy, with 962 false alarms among 9,711 normal
+rows (9.91%). See [all six models and both cohorts](ML_PROGRESS.md#final-results).
