@@ -62,13 +62,12 @@ SOURCE_FILES = {
         verify_overview_data.py verify_stage3.py verify_stage6.py
         ml_features.py ml_history.py ml_metrics.py ml_train.py ml_freeze.py
         ml_evaluate.py ml_reference.py ml_examples.py ml_export.py requirements-ml.txt
-        export_ml_catalog.py verify_ml.py
+        export_ml_catalog.py verify_ml.py MODEL_COMPARISON.csv
     """,
     "artifacts/ml_v1/": """
-        features.json plan.json trials.json validation.npz compact.joblib full.joblib
+        features.json plan.json trials.json validation.npz compact.joblib full.joblib evaluation.json
     """,
-    # Training records only. The held-out 40-column sample (data/example_ml.csv) stays out
-    # of the ZIP until the final evaluation: see DEVELOPMENT_ONLY.
+    # Only training records are used for the wider templates and sample.
     "data/": "example_ml_training.csv",
     "tests/": """
         test_api.py test_packaging.py test_prediction.py test_preparation.py
@@ -85,7 +84,7 @@ SOURCE_FILES = {
         playwright.config.js vite.config.js public/favicon.svg
     """,
     "frontend/src/": """
-        App.jsx data/overview.json data/ml_models.json mlCatalog.js main.jsx about.css analyze.css cube.css dashboard.css
+        App.jsx data/overview.json data/ml_models.json data/ml.json mlCatalog.js main.jsx about.css analyze.css cube.css dashboard.css
         stats.css styles.css alerts.js api.js architecture.js attacks.js download.js
         explainError.js fieldLayout.js fieldLayout3d.js importance.js motion.js overview.js
         stats.js useAlertsState.js useAnalyzeState.js useAttackState.js useFileComparison.js
@@ -116,7 +115,7 @@ SOURCE_FILES = {
 DEVELOPMENT_ONLY = {
     "AGENTS.md", "ASTRA_HANDOFF.md", "CLAUDE.md", "OPUS_HANDOFF.md", "PROJECT_PROGRESS.md",
     "ML_PROGRESS.md",
-    # Original held-out rows with 40 columns. ml_export.py needs it after the final evaluation.
+    # Original 40-column holdout sample. The app and score export use no rows from this file.
     "data/example_ml.csv",
     "STAGE_2_HANDOFF.md", "STAGE_4_HANDOFF.md", "check-stage.ps1", "run-build.ps1",
 }

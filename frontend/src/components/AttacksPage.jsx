@@ -242,9 +242,9 @@ export default function AttacksPage({ state, overview, analyze, comparison }) {
       <header className="history-head">
         <h3 id="history-title" className="page-subtitle" tabIndex={-1}>Known attack types in labelled test data</h3>
         <p className="lede">
-          Measured on the {formatCount(HELDOUT_SET.records)} held-out NSL-KDD records
-          ({formatCount(TOTAL_ATTACKS)} of them attacks) that no model trained on. Each test record
-          came with its true attack name, so these numbers describe the models, not your file.
+          This retrospective comparison covers {formatCount(HELDOUT_SET.records)} held-out KDDTrain+ records,
+          including {formatCount(TOTAL_ATTACKS)} labelled attacks. The counts describe the four original
+          models. See Model Performance for the clean KDDTest+ results.
         </p>
       </header>
 

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Download } from "lucide-react";
 import { ATTACK_STATS, BENCHMARK, HELDOUT_SET, MODELS, formatCount as count, shortModelName } from "../overview.js";
+import { ANALYSIS_MODELS, ML_RESULTS } from "../mlCatalog.js";
 import saveTextFile from "../download.js";
 import { importanceRows } from "../importance.js";
 
@@ -13,6 +14,74 @@ const baseline = {
 const rows = [...MODELS, baseline];
 const metrics = { recall: "Recall", precision: "Precision", f1: "F1", accuracy: "Accuracy" };
 const shortName = (m) => m.id === "baseline" ? "Majority baseline" : shortModelName(m);
+
+const rate = (n) => (100 * n).toFixed(2) + "%";
+const cohorts = { independent: "KDDTest+ · clean test", comparison: "KDDTrain+ · retrospective" };
+const modelName = (m) => m.schema === "compact" ? "Compact · 16 inputs"
+  : m.schema === "full" ? "Expanded · 40 inputs" : shortName(m);
+
+function downloadEvaluation() {
+  const fields = ["recall", "accuracy", "fp", "fpr", "precision", "f1", "tp", "fn", "tn"];
+  const lines = [["dataset", "model", "rows", "attacks", "normal", ...fields]];
+  for (const key of Object.keys(cohorts)) {
+    const { dataset, rows, attacks, normal, metrics } = ML_RESULTS[key];
+    for (const [id, point] of Object.entries(metrics)) {
+      lines.push([dataset, id, rows, attacks, normal, ...fields.map((field) => point[field])]);
+    }
+  }
+  saveTextFile(lines.map((line) => line.join(",")).join("\r\n") + "\r\n", "nsl_kdd_evaluation.csv");
+}
+
+function FinalResults() {
+  const [key, setKey] = useState("independent");
+  const cohort = ML_RESULTS[key];
+  const clean = key === "independent";
+  const { normal, attacks, metrics } = cohort;
+  return (
+    <section className="panel comparison final-results" aria-labelledby="evaluation-title">
+      <div className="compare-head">
+        <h3 className="section-title" id="evaluation-title">Frozen model results</h3>
+        <div className="metric-choices" role="group" aria-label="Evaluation dataset">
+          {Object.entries(cohorts).map(([id, label]) => (
+            <button key={id} aria-pressed={key === id} onClick={() => setKey(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div aria-live="polite" aria-atomic="true">
+        <p><b>{count(cohort.rows)} records</b> · {count(attacks)} attacks · {count(normal)} normal</p>
+        <p>{clean
+          ? "KDDTest+ is the only clean test. The plan fixed before scoring included the compact model and the four original models."
+          : "This comparison is retrospective. We studied earlier errors on these rows before choosing the compact inputs."}</p>
+      </div>
+      <div className="table-wrap" tabIndex={0} role="region" aria-label="Final model scores">
+        <table className="table">
+          <caption className="visually-hidden">{cohorts[key]}. False alarm rates use all normal records.</caption>
+          <thead><tr>
+            <th scope="col">Model</th><th scope="col">Recall</th><th scope="col">Accuracy</th>
+            <th scope="col">False alarms (rate)</th><th scope="col">Precision</th><th scope="col">F1</th>
+            <th scope="col">Caught</th><th scope="col">Missed</th>
+          </tr></thead>
+          <tbody>{ANALYSIS_MODELS.map((model) => {
+            const m = metrics[model.id];
+            return (
+              <tr key={model.id} data-model={model.id}>
+                <th scope="row">{modelName(model)}</th>
+                {m ? <>
+                  <td>{rate(m.recall)}</td><td>{rate(m.accuracy)}</td>
+                  <td>{count(m.fp)} ({rate(m.fpr)})</td>
+                  <td>{rate(m.precision)}</td><td>{rate(m.f1)}</td>
+                  <td>{count(m.tp)}</td><td>{count(m.fn)}</td>
+                </> : <td colSpan={7} className="unscored">Not evaluated on KDDTest+</td>}
+              </tr>
+            );
+          })}</tbody>
+        </table>
+      </div>
+      <p>False alarms are normal records flagged as suspicious. Always predicting Normal would give{" "}
+        {rate(normal / cohort.rows)} accuracy and zero recall.</p>
+    </section>
+  );
+}
 
 function downloadScores() {
   const fields = [...Object.keys(metrics), "true_negatives", "false_positives", "false_negatives", "true_positives"];
@@ -130,13 +199,14 @@ export default function PerformancePage({ selected, onSelect }) {
     <div className="performance">
       <header className="intro">
         <div><h2 className="page-title">Model Performance</h2>
-          <p className="lede">Four models and a baseline on the same {count(HELDOUT_SET.records)} held-out NSL-KDD records.</p>
+          <p className="lede">No evaluated model reached both 90% recall and 90% accuracy.</p>
         </div>
-        <button className="button button-outline" onClick={downloadScores}><Download size={17} aria-hidden="true" /> Export scores</button>
+        <button className="button button-outline" onClick={downloadEvaluation}><Download size={17} aria-hidden="true" /> Export both datasets</button>
       </header>
+      <FinalResults />
       <section className="panel comparison">
         <div className="compare-head">
-          <h3 className="section-title">Compare test results</h3>
+          <h3 className="section-title">Original models · retrospective</h3>
           <div className="metric-choices" role="group" aria-label="Metric to highlight">
             {Object.entries(metrics).map(([key, label]) => <button key={key} aria-pressed={metric === key}
               onClick={() => showMetric(key)}>{label}</button>)}
@@ -163,7 +233,10 @@ export default function PerformancePage({ selected, onSelect }) {
             ))}</tbody>
           </table>
         </div>
-        <p><strong>{shortName(winner)}</strong> had the highest mean validation F1 ({score(winner.validation_f1)}), so it was selected. Its test F1 was {score(winner.heldout.f1)}. The test results did not affect the selection.</p>
+        <p>Inspect the original four models and their training-majority baseline on {count(HELDOUT_SET.records)} KDDTrain+ rows.
+          {" "}<strong>{shortName(winner)}</strong> had the highest mean validation F1 ({score(winner.validation_f1)})
+          among the originals. Its retrospective F1 was {score(winner.heldout.f1)}.</p>
+        <button className="button button-outline original-export" onClick={downloadScores}><Download size={17} aria-hidden="true" /> Export scores</button>
       </section>
       <div className="compare-head detail-select">
         <label htmlFor="inspect-model">Inspect results</label>
@@ -178,7 +251,7 @@ export default function PerformancePage({ selected, onSelect }) {
       <section className="panel split-note">
         <h3 className="section-title">Why the results differ</h3>
         <p>Records with the same duration and byte counts stayed together. This prevents identical three-value inputs appearing on both sides. Large groups also made the label balance uneven.</p>
-        {[["Training", train.Suspicious, train.total], ["Held-out test", HELDOUT_SET.attacks, HELDOUT_SET.records]].map(([label, n, total]) =>
+        {[["Training", train.Suspicious, train.total], ["Retrospective", HELDOUT_SET.attacks, HELDOUT_SET.records]].map(([label, n, total]) =>
           <div className="split-line" key={label}><b>{label}</b>
             <div className="distribution" aria-hidden="true"><span style={{ width: percentage(n / total) }} /></div>
             <span>{count(n)} of {count(total)} Suspicious ({percentage(n / total)})</span>

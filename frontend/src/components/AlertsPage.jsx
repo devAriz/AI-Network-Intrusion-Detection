@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 import { COLUMN_LABELS, formatCell, formatCount, getFile, getModel, HELDOUT_SET } from "../overview.js";
-import { FINAL_TEST_NOTE, isUpgraded, ML_EXAMPLE } from "../mlCatalog.js";
+import { isUpgraded, ML_EXAMPLE, upgradeSummary } from "../mlCatalog.js";
 import { SERVER_DOWN } from "../api.js";
 import { useExamples } from "../useAnalyzeState.js";
 import { sentence } from "../explainError.js";
@@ -216,12 +216,11 @@ function TrafficFilters({ counts, active, onToggle, onClear, disabled }) {
 // What the model's test results say about its alerts. They describe the model, not the
 // file, so they sit in their own note.
 function TrustNote({ model }) {
-  // The upgraded models have no test results yet: say so instead of showing any.
   if (isUpgraded(model.id)) {
     return (
       <aside className="note trust-note" aria-label="How far to trust an alert">
-        <strong>How far to trust an alert.</strong> {FINAL_TEST_NOTE} Treat every alert as a
-        record to review, not as proof of an attack.
+        <strong>How far to trust an alert.</strong> {upgradeSummary(model.id)} Review each
+        alert in this file. A flag alone cannot confirm an attack.
       </aside>
     );
   }
@@ -232,9 +231,9 @@ function TrustNote({ model }) {
   const attackShare = Math.round((100 * HELDOUT_SET.attacks) / HELDOUT_SET.records);
   return (
     <aside className="note trust-note" aria-label="How far to trust an alert">
-      <strong>How far to trust an alert.</strong> When this model was tested on{" "}
-      {formatCount(HELDOUT_SET.records)} held-out records it never trained on (about {attackShare}% of
-      them attacks), {formatCount(detected)} of the {formatCount(detected + falseAlarms)} records
+      <strong>How far to trust an alert.</strong> The retrospective comparison used{" "}
+      {formatCount(HELDOUT_SET.records)} held-out KDDTrain+ records this model never trained on
+      (about {attackShare}% attacks). {formatCount(detected)} of the {formatCount(detected + falseAlarms)} records
       it flagged were labelled attacks and {formatCount(falseAlarms)} were false alarms. It also
       missed {formatCount(missed)} of {formatCount(detected + missed)} attacks,
       so a file with few or no alerts can still contain attacks. These figures describe the

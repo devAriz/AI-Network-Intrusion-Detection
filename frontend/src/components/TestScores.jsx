@@ -25,9 +25,8 @@ export default function TestScores({ model }) {
       <div className="scores-head">
         <h2 id="scores-title" className="section-title">How this model scored on test data</h2>
         <p>
-          {model.name}, measured once on {formatCount(HELDOUT_SET.records)} labeled NSL-KDD
-          records it never saw in training. These scores describe the model; they are not about
-          the file above.
+          {model.name} on {formatCount(HELDOUT_SET.records)} KDDTrain+ records held out of training.
+          This retrospective comparison describes the model. See Model Performance for the clean KDDTest+ results.
         </p>
       </div>
       <div className="score-grid">

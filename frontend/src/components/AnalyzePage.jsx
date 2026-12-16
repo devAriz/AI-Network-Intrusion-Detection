@@ -3,7 +3,7 @@ import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, FileText,
 import {
   COLUMN_HELP, COLUMN_LABELS, DEFAULT_MODEL_ID, formatCell, formatCount, getFile, getModel, MODELS, shortModelName,
 } from "../overview.js";
-import { FINAL_TEST_NOTE, isUpgraded, ML_EXAMPLE, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP } from "../mlCatalog.js";
+import { isUpgraded, ML_EXAMPLE, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP, upgradeSummary } from "../mlCatalog.js";
 import { RESULT_PAGE_SIZE, useExamples } from "../useAnalyzeState.js";
 import { describeColumns, inputText } from "../alerts.js";
 import explainError, { sentence, smallerModel } from "../explainError.js";
@@ -29,7 +29,8 @@ function ModelStep({ model, onModel }) {
       </h3>
       <div className="select-wrap">
         <label className="visually-hidden" htmlFor="analyze-model">Model</label>
-        <select id="analyze-model" value={model.id} aria-describedby="model-columns" onChange={(event) => onModel(event.target.value)}>
+        <select id="analyze-model" value={model.id} onChange={(event) => onModel(event.target.value)}
+          aria-describedby={upgraded ? "model-columns model-evaluation" : "model-columns"}>
           <optgroup label="Original models · 3 or 9 columns">
             {MODELS.map((m) => (
               <option key={m.id} value={m.id}>{shortModelName(m)}</option>
@@ -49,7 +50,7 @@ function ModelStep({ model, onModel }) {
             {model.recommended && <strong>Recommended based on checks within the training data. </strong>}
             The {model.algorithm.toLowerCase()} flags records with a score of {model.threshold} or higher.
           </p>
-          <p className="pending-note" role="note">{FINAL_TEST_NOTE}</p>
+          <p className="model-evaluation" id="model-evaluation" role="note">{upgradeSummary(model.id)}</p>
         </>
       )}
       <p className="needs-title" id="model-columns">

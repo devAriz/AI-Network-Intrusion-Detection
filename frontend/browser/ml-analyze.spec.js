@@ -13,6 +13,12 @@ const upload = (page) => page.locator('input[type="file"]');
 const button = (page, name) => page.getByRole("button", { name, exact: true });
 const tab = (page, id) => page.locator(`nav a[href="#/${id}"]`).click();
 const current = (page) => page.locator(".results:not(.is-stale) .results-source").first();
+const summaries = {
+  ml_compact: "On the KDDTest+ clean test (22,544 records), recall was 80.54% and accuracy was 84.66%. "
+    + "There were 962 false alarms among 9,711 normal records (9.91%).",
+  ml_full: "Not evaluated on KDDTest+. In the retrospective KDDTrain+ comparison (25,195 records), "
+    + "recall was 88.64% and accuracy was 94.19%. There were 1,289 false alarms among 23,663 normal records (5.45%).",
+};
 
 async function download(page, name) {
   const [file] = await Promise.all([page.waitForEvent("download"), button(page, name).click()]);
@@ -46,6 +52,12 @@ test("the recommended example changes both choices with one prediction request",
   await expect(select(page)).toHaveValue("dt_3");
   await upload(page).setInputFiles(join(PROJECT, "data", "example_unlabeled.csv"));
   await expect(current(page)).toContainText("example_unlabeled.csv");
+  await tab(page, "alerts");
+  const original = page.locator(".trust-note");
+  await expect(original).toContainText("retrospective comparison used 25,195 held-out KDDTrain+ records");
+  await expect(original).toContainText("670 of the 807 records it flagged were labelled attacks and 137 were false alarms");
+  await expect(original).toContainText("missed 862 of 1,532 attacks");
+  await tab(page, "analyze");
   const option = select(page).locator("option", { hasText: "Recommended" });
   const recommendedId = await option.getAttribute("value");
   const recommended = ADDITIONAL_MODELS.find((model) => model.id === recommendedId);
@@ -83,8 +95,10 @@ for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
     await expect(select(page).locator("optgroup").last().locator("option")).toHaveCount(2);
     await expect(select(page).locator("option", { hasText: "Recommended" })).toHaveCount(1);
     await select(page).selectOption(id);
-    await expect(page.locator(".pending-note")).toContainText("Final test pending");
-    await expect(page.locator(".pending-note")).not.toContainText("%");
+    await expect(page.locator("#model-evaluation")).toHaveText(summaries[id]);
+    await expect(select(page)).toHaveAccessibleDescription(
+      `Include all ${width} required columns in any order. Extra columns are kept. ${summaries[id]}`,
+    );
     const template = await download(page, "Download a template");
     const names = template.toString("utf8").split("\r\n")[0].split(",");
     expect(names[0]).toBe("connection_id");
@@ -124,7 +138,7 @@ for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
     await expect(card.locator(".values:not(.is-muted) dt")).toHaveCount(width);
     await button(page, "Table").click();
     await expect(page.locator("#alert-details .values:not(.is-muted) dt")).toHaveCount(width);
-    await expect(page.locator(".trust-note")).toContainText("Final test pending");
+    await expect(page.locator(".trust-note")).toContainText(summaries[id]);
     await expect(page.locator(".trust-note")).not.toContainText("NaN");
     await checkOverflow(page);
 
@@ -188,7 +202,15 @@ test("missing columns and invalid rates show Python’s error and recover withou
 
 test("the phone layout scrolls inside the wide tables and preserves row focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await select(page).selectOption("ml_full");
+  await select(page).press("End");
+  await expect(page.locator("#model-evaluation")).toHaveText(summaries.ml_full);
+  await select(page).press("ArrowUp");
+  await expect(page.locator("#model-evaluation")).toHaveText(summaries.ml_compact);
+  await checkOverflow(page);
+  await select(page).press("ArrowDown");
+  await expect(select(page)).toBeFocused();
+  await expect(select(page)).toHaveValue("ml_full");
+  await expect(page.locator("#model-evaluation")).toHaveText(summaries.ml_full);
   await runExample(page);
   await checkOverflow(page);
   const table = page.getByRole("region", { name: "Prediction results" });

@@ -21,9 +21,9 @@
 | 1:25 | Choose **Try an example CSV → Classroom demo, 3 columns**. | **4 Suspicious**, **3 Normal**. | “Overview used saved answers. Here the local Python server checks the CSV and runs the same model as the command line. It keeps the upload in memory.” |
 | 1:40 | Open **Alerts**, then **Group by inputs**. | Four alerts. Rows 2 and 6 share a group. | “Both have zero seconds and zero bytes in either direction. Their IDs differ, but this tree reads only those three numbers.” |
 | 2:00 | Choose **Table**, **Nothing received**, then the details for row 7. | **3 of 4 alerts** match. Row 7 sent 1,032 bytes. | “The filter describes a measured value. It can’t tell us the cause.” |
-| 2:15 | Open **Attack Statistics**. Scroll to **Known attack types in labelled test data**. Use the three-feature tree. | **670 of 1,532** attacks caught. **portsweep 450 of 451**, **nmap 0 of 245**. | “Now we’ve switched to 25,195 test records where the true labels are known. The same tree caught almost every portsweep record and missed every nmap record in this test.” |
-| 2:35 | Open **Model Performance**. Point to the three-feature tree and the majority baseline. | Accuracy **96.0%**, recall **43.7%**. Baseline recall **100%**. | “Almost 94% of the test rows were normal. The tree was 96% accurate and still missed 862 attacks. The baseline caught every attack by flagging every row, including 23,663 false alarms.” |
-| 2:55 | Finish on the results table. | | “We need to look at both missed attacks and false alarms.” |
+| 2:15 | Open **Attack Statistics**. Scroll to **Known attack types in labelled test data**. Use the three-feature tree. | **670 of 1,532** attacks caught. **portsweep 450 of 451**, **nmap 0 of 245**. | “These 25,195 records are a retrospective comparison. The tree caught almost every portsweep record and missed every nmap record here.” |
+| 2:35 | Open **Model Performance**. Point to **Compact** in the clean KDDTest+ table. | Recall **80.54%**, accuracy **84.66%**. | “This was our only clean test. The compact model missed 2,497 attacks and flagged 962 of 9,711 normal records. No model reached both 90% targets.” |
+| 2:50 | Scroll to **Original models · retrospective**. Point to the three-feature tree and the majority baseline. | Accuracy **96.0%**, recall **43.7%**. Baseline recall **100%**. | “Almost 94% of these rows were normal. The tree missed 862 attacks. The baseline flagged every row.” |
 
 The model menu in **Analyze CSV** controls **Alerts** too. Changing only the **Overview**
 menu leaves that choice alone. With reduced motion enabled the chart and counts settle
@@ -43,7 +43,7 @@ immediately. The results are the same.
 
 Show four flags on Overview, switch to the three-feature forest for three flags, then
 use the **three-feature tree** in Analyze CSV to load the classroom example. Group
-rows 2 and 6 in Alerts. End on the tree’s 96.0% accuracy and 43.7% recall.
+rows 2 and 6 in Alerts. End on the compact model’s clean recall and false alarms.
 
 **Optional practice.** Load the nine-input classroom example in Analyze CSV. Open
 **Attack Statistics → Predictions in your data** and choose **Compare all four models

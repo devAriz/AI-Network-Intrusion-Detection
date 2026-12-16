@@ -4,7 +4,7 @@ import test from "node:test";
 import { templateCsv, templateName } from "../src/download.js";
 import explainError, { smallerModel } from "../src/explainError.js";
 import {
-  ANALYSIS_MODELS, FINAL_TEST_NOTE, isUpgraded, ML_EXAMPLE, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP,
+  ANALYSIS_MODELS, isUpgraded, ML_EXAMPLE, ML_RESULTS, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP,
 } from "../src/mlCatalog.js";
 import {
   COLUMN_HELP, COLUMN_LABELS, DATASETS, getFile, getModel, MEASUREMENTS, MODELS, shortModelName,
@@ -37,11 +37,38 @@ test("the six-model catalog keeps the original Overview and identifies one recom
   }
 });
 
-test("before the final test the upgraded models carry no scores and the Overview keeps its three files", () => {
-  assert.match(FINAL_TEST_NOTE, /^Final test pending\./);
+test("the catalog keeps templates separate from scores and the Overview keeps its three files", () => {
   const allowed = ["algorithm", "id", "inputs", "name", "recommended", "sample", "schema", "threshold"];
   for (const model of UPGRADED) assert.deepEqual(Object.keys(model).sort(), allowed);
   assert.deepEqual(DATASETS.map((d) => d.id), ["demo_3", "demo_9", "sample"]);
+});
+
+test("the results export contains aggregate metrics only, with no clean test for ml_full", () => {
+  const { independent, comparison } = ML_RESULTS;
+  assert.deepEqual(Object.keys(ML_RESULTS).sort(), [
+    "comparison", "freeze_sha256", "independent", "recommended", "scores_sha256",
+  ]);
+  assert.equal(ML_RESULTS.recommended, RECOMMENDED_MODEL.id);
+  assert.equal(ML_RESULTS.recommended, "ml_compact");
+  assert.equal(Object.hasOwn(independent.metrics, "ml_full"), false);
+  for (const [cohort, models] of [[independent, [...MODELS, compact]], [comparison, ANALYSIS_MODELS]]) {
+    assert.deepEqual(Object.keys(cohort).sort(), ["attacks", "dataset", "metrics", "normal", "rows"]);
+    assert.deepEqual(Object.keys(cohort.metrics).sort(), models.map((m) => m.id).sort());
+    for (const scores of Object.values(cohort.metrics)) {
+      assert.ok(Object.values(scores).every(Number.isFinite));
+      assert.equal(scores.tp + scores.fn, cohort.attacks);
+      assert.equal(scores.tn + scores.fp, cohort.normal);
+      assert.equal(scores.recall, scores.tp / cohort.attacks);
+      assert.equal(scores.accuracy, (scores.tp + scores.tn) / cohort.rows);
+      assert.equal(scores.fpr, scores.fp / cohort.normal);
+    }
+  }
+  assert.deepEqual([independent.rows, independent.attacks, independent.normal], [22544, 12833, 9711]);
+  assert.deepEqual([comparison.rows, comparison.attacks, comparison.normal], [25195, 1532, 23663]);
+  const counts = ({ tp, fn, fp, tn }) => [tp, fn, fp, tn];
+  assert.deepEqual(counts(independent.metrics.ml_compact), [10336, 2497, 962, 8749]);
+  assert.deepEqual(counts(comparison.metrics.ml_compact), [972, 560, 977, 22686]);
+  assert.deepEqual(counts(comparison.metrics.ml_full), [1358, 174, 1289, 22374]);
 });
 
 test("the training example has 400 training records with all 40 inputs and no answer columns", () => {

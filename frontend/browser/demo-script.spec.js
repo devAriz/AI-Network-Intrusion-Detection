@@ -71,7 +71,10 @@ test("the 3-minute demo script matches the real dashboard", async ({ page }) => 
 
   // 2:35 Model Performance: the default tree 96.0% accuracy, 43.7% recall; baseline 100%.
   await page.locator('nav a[href="#/performance"]').click();
-  const treeRow = page.locator("tr", { hasText: "Decision tree · 3 features" }).first();
+  const clean = page.getByRole("region", { name: "Final model scores" });
+  await expect(clean.locator("tr[data-model=ml_compact]")).toContainText("80.54%");
+  const treeRow = page.getByRole("region", { name: "Comparison table" })
+    .locator("tr", { hasText: "Decision tree · 3 features" });
   await expect(treeRow).toContainText("96.0%");
   await expect(treeRow).toContainText("43.7%");
   await expect(page.locator("tr", { hasText: "Majority baseline" }).first()).toContainText("100.0%");
