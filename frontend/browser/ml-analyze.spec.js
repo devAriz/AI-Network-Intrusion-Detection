@@ -42,6 +42,37 @@ test.afterEach(async ({ page }) => {
   expect(page.errors).toEqual([]);
 });
 
+test("the recommended example changes both choices with one prediction request", async ({ page }) => {
+  await expect(select(page)).toHaveValue("dt_3");
+  await upload(page).setInputFiles(join(PROJECT, "data", "example_unlabeled.csv"));
+  await expect(current(page)).toContainText("example_unlabeled.csv");
+  const option = select(page).locator("option", { hasText: "Recommended" });
+  const recommendedId = await option.getAttribute("value");
+  const recommended = ADDITIONAL_MODELS.find((model) => model.id === recommendedId);
+  expect(recommended).toBeDefined();
+  const requests = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (url.pathname === "/api/predict") requests.push(url.searchParams.get("model"));
+  });
+
+  const shortcut = button(page, "Try the recommended model on an example");
+  await shortcut.focus();
+  await expect(shortcut).toBeFocused();
+  await shortcut.press("Enter");
+  await expect(select(page)).toHaveValue(recommended.id);
+  await expect(current(page)).toContainText(`${recommended.name} from example_ml.csv`);
+  expect(requests).toEqual([recommended.id]);
+  await expect(shortcut).toBeFocused();
+  await expect(page.locator(".change-note")).toHaveCount(0);
+  await expect(page.locator(".analyze-error")).toHaveCount(0);
+  await tab(page, "overview");
+  await expect(page.getByRole("combobox", { name: "Model", exact: true })).toHaveValue("dt_3");
+  await tab(page, "analyze");
+  await expect(select(page)).toHaveValue(recommended.id);
+  await expect(current(page)).toContainText("example_ml.csv");
+});
+
 for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
   test(`${id} template, expanded example, and alerts match the real CLI`, async ({ page }) => {
     test.setTimeout(600000);

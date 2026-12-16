@@ -65,11 +65,15 @@ export default function useOverviewState() {
     setPage((current) => pageFor(visibleRowsFor(file, next, suspiciousOnly), selectedRow, current));
   }
 
-  function changeDataset(nextId) {
-    if (nextId === datasetId) return;
-    const row = canRead(nextId, modelId) ? firstFlaggedRow(nextId, modelId) : 1;
-    if (canRead(nextId, modelId)) setLastReader((known) => ({ ...known, [nextId]: modelId }));
+  // A shortcut may select a file and its model together. If the file is
+  // already open, preserve the selected record and compare the two models.
+  function changeDataset(nextId, nextModelId = modelId) {
+    if (nextId === datasetId) return changeModel(nextModelId);
+    const readable = canRead(nextId, nextModelId);
+    const row = readable ? firstFlaggedRow(nextId, nextModelId) : 1;
+    if (readable) setLastReader((known) => ({ ...known, [nextId]: nextModelId }));
     setDatasetId(nextId);
+    setModelId(nextModelId);
     setSelectedRow(row);
     setSuspiciousOnly(false);
     setPage(Math.floor((row - 1) / PAGE_SIZE));

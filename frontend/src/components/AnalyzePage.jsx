@@ -3,7 +3,7 @@ import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, FileText,
 import {
   COLUMN_HELP, COLUMN_LABELS, DEFAULT_MODEL_ID, formatCell, formatCount, getFile, getModel, MODELS, shortModelName,
 } from "../overview.js";
-import { isUpgraded, UPGRADED } from "../mlCatalog.js";
+import { isUpgraded, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP } from "../mlCatalog.js";
 import { RESULT_PAGE_SIZE, useExamples } from "../useAnalyzeState.js";
 import { describeColumns, inputText } from "../alerts.js";
 import explainError, { sentence, smallerModel } from "../explainError.js";
@@ -16,6 +16,7 @@ import "../analyze.css";
 
 function ModelStep({ model, onModel }) {
   const upgraded = isUpgraded(model.id);
+  const help = upgraded ? UPGRADED_HELP : COLUMN_HELP;
   function downloadTemplate() {
     const record = upgraded ? undefined : getFile(model.demo_dataset).records[0];
     saveTextFile(templateCsv(model, record), templateName(model));
@@ -28,13 +29,13 @@ function ModelStep({ model, onModel }) {
       </h3>
       <div className="select-wrap">
         <label className="visually-hidden" htmlFor="analyze-model">Model</label>
-        <select id="analyze-model" value={model.id} onChange={(event) => onModel(event.target.value)}>
-          <optgroup label="Original models">
+        <select id="analyze-model" value={model.id} aria-describedby="model-columns" onChange={(event) => onModel(event.target.value)}>
+          <optgroup label="Original models · 3 or 9 columns">
             {MODELS.map((m) => (
               <option key={m.id} value={m.id}>{shortModelName(m)}</option>
             ))}
           </optgroup>
-          <optgroup label="Upgraded models">
+          <optgroup label="Upgraded models · 16 or 40 columns">
             {UPGRADED.map((m) => (
               <option key={m.id} value={m.id}>{shortModelName(m)}{m.recommended && " · Recommended"}</option>
             ))}
@@ -44,13 +45,13 @@ function ModelStep({ model, onModel }) {
       </div>
       {upgraded && (
         <p className="model-choice-note">
-          {model.recommended && <strong>Recommended by training validation. </strong>}
-          {model.algorithm} flags a record when its score reaches {model.threshold}.
+          {model.recommended && <strong>Recommended based on checks within the training data. </strong>}
+          The {model.algorithm.toLowerCase()} flags records with a score of {model.threshold} or higher.
         </p>
       )}
-      <p className="needs-title">
+      <p className="needs-title" id="model-columns">
         {model.id === DEFAULT_MODEL_ID && "The original Stage 3 model, used by default. "}
-        Include these {model.inputs.length} columns in any order. Extra columns are kept.
+        Include all {model.inputs.length} required columns in any order. Extra columns are kept.
       </p>
       {!upgraded && (
         <p className="needs-names">
@@ -69,7 +70,7 @@ function ModelStep({ model, onModel }) {
           {model.inputs.map((column) => (
             <div key={column}>
               <dt><code>{column}</code></dt>
-              <dd>{COLUMN_HELP[column][0]} — {COLUMN_HELP[column][1]}</dd>
+              <dd>{help[column].join(" · ")}</dd>
             </div>
           ))}
         </dl>
@@ -82,6 +83,7 @@ function FileStep({ examples, retryExamples, file, running, upgraded, onUpload, 
   const [dragging, setDragging] = useState(false);
   const menuRef = useRef(null);
   const uploadRef = useRef(null);
+  const expanded = examples && examples.find((example) => example.id === "expanded");
   const choices = upgraded && examples
     ? [...examples].sort((a, b) => Number(b.id === "expanded") - Number(a.id === "expanded"))
     : examples;
@@ -171,9 +173,9 @@ function FileStep({ examples, retryExamples, file, running, upgraded, onUpload, 
         )}
       </div>
       <p className="drop-hint" id="file-hint">Or drop a UTF-8 CSV here. Up to 20 MB and 100,000 lines.</p>
-      {upgraded && (
+      {upgraded && expanded && (
         <p className="model-choice-note">
-          Choose <strong>Expanded example</strong> to try this model. The classroom demos and 400-record sample have fewer columns.
+          Choose <strong>Expanded example</strong> for this model. The classroom demos and the original sample have too few columns.
         </p>
       )}
       <p className="file-status" aria-live="polite">
@@ -183,6 +185,20 @@ function FileStep({ examples, retryExamples, file, running, upgraded, onUpload, 
             ? <>Current file: <strong>{file.name}</strong> ({formatCount(file.size)} bytes)</>
             : "No file chosen yet."}
       </p>
+      {expanded && RECOMMENDED_MODEL && (
+        <div className="recommended-example">
+          <button type="button" className="button button-outline" aria-disabled={running}
+            aria-describedby="recommended-description" onClick={() => {
+              if (!running) onExample(expanded, RECOMMENDED_MODEL.id);
+            }}>
+            Try the recommended model on an example <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <p id="recommended-description">
+            Run the {RECOMMENDED_MODEL.inputs.length}-column {RECOMMENDED_MODEL.algorithm.toLowerCase()} on 400 NSL-KDD records.
+            {file && " This replaces the current analysis."}
+          </p>
+        </div>
+      )}
     </section>
   );
 }
@@ -517,7 +533,8 @@ export default function AnalyzePage({ state }) {
       <header className="analyze-head">
         <h2 className="page-title">Analyze a CSV file</h2>
         <p className="lede">
-          Choose a model to label each connection as Normal or Suspicious. Your file stays on this computer.
+          Each model labels records Normal or Suspicious. Original models need 3 or 9 columns.
+          Upgraded models need 16 or 40. Your file stays on this computer.
         </p>
       </header>
 

@@ -2,7 +2,7 @@
 // example file. Everything here only counts labels that Python already gave; nothing here
 // runs a model or guesses an attack type (the models only answer Normal or Suspicious).
 import { describeColumns, inputText, stripLikePython } from "./alerts.js";
-import { getResult, LABELS, MODELS } from "./overview.js";
+import { getResult, LABELS, MODELS, overviewModels } from "./overview.js";
 import { ANALYSIS_MODELS, isUpgraded, UPGRADED } from "./mlCatalog.js";
 
 // These three measurements are read by every model, so every source has them.
@@ -113,10 +113,10 @@ function labelCounts(predictions) {
   };
 }
 
-// The historical Overview has saved results for four models only. A wider
-// upload keeps its six-model comparison even after switching to the original tree.
+// The expanded Overview and compatible uploads keep their six-model comparison
+// even after switching back to the original tree.
 export function comparisonModels(source) {
-  if (source.id === "overview") return MODELS;
+  if (source.id === "overview") return overviewModels(source.datasetId);
   if (isUpgraded(source.model.id)) return ANALYSIS_MODELS;
   const names = new Set(source.header?.map(stripLikePython));
   return UPGRADED.some((m) => m.inputs.every((name) => names.has(name))) ? ANALYSIS_MODELS : MODELS;
@@ -124,7 +124,7 @@ export function comparisonModels(source) {
 
 /**
  * Every model's labels for the source's file, or why a model can't read it.
- * - Overview files: the predictions saved in overview.json (made by predict_csv.py).
+ * - Overview files: predictions saved in overview.json or ml.json.
  * - The current analysis: the source's own model, plus any answers fetched from Python
  *   for the other models (`fetched`, keyed by model id). A model not asked yet is missing.
  */

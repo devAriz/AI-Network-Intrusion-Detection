@@ -3,8 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { templateCsv, templateName } from "../src/download.js";
 import explainError, { smallerModel } from "../src/explainError.js";
-import { ANALYSIS_MODELS, UPGRADED } from "../src/mlCatalog.js";
-import { COLUMN_HELP, COLUMN_LABELS, getFile, getModel, MODELS } from "../src/overview.js";
+import { ANALYSIS_MODELS, isUpgraded, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP } from "../src/mlCatalog.js";
+import {
+  COLUMN_HELP, COLUMN_LABELS, getFile, getModel, HELDOUT_SET, MEASUREMENTS, MODELS, shortModelName,
+} from "../src/overview.js";
 import { comparisonModels, modelResults, trafficSources } from "../src/stats.js";
 
 // This example contains only NSL-KDD fields and a record ID, with no quoted cells.
@@ -13,6 +15,32 @@ const [first, ...records] = readFileSync(new URL("../../data/example_ml.csv", im
 const header = first.split(",");
 const full = getModel("ml_full");
 const compact = getModel("ml_compact");
+
+test("the six-model catalog keeps the original Overview and identifies one recommendation", () => {
+  assert.deepEqual(ANALYSIS_MODELS, [...MODELS, ...UPGRADED]);
+  assert.equal(new Set(ANALYSIS_MODELS.map((m) => m.id)).size, 6);
+  assert.deepEqual(MODELS.map((m) => m.id), ["dt_3", "rf_3", "dt_ext", "rf_ext"]);
+  assert.deepEqual(UPGRADED.filter((m) => m.recommended), [RECOMMENDED_MODEL]);
+  assert.equal(getModel("unknown"), getModel("dt_3"));
+  assert.deepEqual(MEASUREMENTS, getFile("demo_9").columns);
+  assert.equal(MEASUREMENTS.length, 9);
+  assert.deepEqual(getFile("demo_3").columns, ["duration_seconds", "bytes_sent", "bytes_received"]);
+  for (const model of ANALYSIS_MODELS) {
+    assert.equal(getModel(model.id), model);
+    assert.equal(isUpgraded(model.id), UPGRADED.includes(model));
+  }
+  for (const model of UPGRADED) {
+    assert.equal(shortModelName(model), `${model.algorithm} · ${model.inputs.length} features`);
+    assert.ok(Number.isFinite(model.threshold) && model.threshold >= 0 && model.threshold <= 1);
+    const results = model.heldout;
+    const detected = results.true_positives ?? results.tp;
+    const missed = results.false_negatives ?? results.fn;
+    const falseAlarms = results.false_positives ?? results.fp;
+    const normal = results.true_negatives ?? results.tn;
+    assert.equal(detected + missed, HELDOUT_SET.attacks);
+    assert.equal(detected + missed + falseAlarms + normal, HELDOUT_SET.records);
+  }
+});
 
 test("the expanded example adds measurements to the same 400 records, with no answer columns", () => {
   assert.equal(records.length, 400);
@@ -40,8 +68,10 @@ test("both wider templates include just the expected inputs, one complete exampl
     for (const name of model.inputs) {
       assert.ok(COLUMN_LABELS[name]?.trim(), name);
       assert.ok(COLUMN_HELP[name]?.[0]?.trim() && COLUMN_HELP[name]?.[1]?.trim(), name);
+      assert.ok(UPGRADED_HELP[name]?.[0]?.trim() && UPGRADED_HELP[name]?.[1]?.trim(), name);
     }
     assert.throws(() => templateCsv({ ...model, sample: {} }), /missing a value/);
+    assert.throws(() => templateCsv({ ...model, sample: undefined }), /missing a value/);
   }
 });
 
@@ -54,6 +84,8 @@ test("recovery only offers a smaller model when the header has each of its input
   assert.equal(smallerModel(full, basic)?.inputs.length, 3);
   assert.equal(smallerModel(full, [...basic, "bytes_sent"]), null);
   assert.equal(smallerModel(full, [...basic, "Prediction"]), null);
+  assert.equal(smallerModel(full, [...compact.inputs, ""]), getModel("dt_3"));
+  assert.equal(smallerModel(full, [...compact.inputs, "note", "note"]), getModel("dt_3"));
   assert.equal(smallerModel(full, basic.slice(1)), null);
   assert.equal(smallerModel(full, null), null);
   assert.match(explainError("required column 'land' is missing.", full, compact.inputs), /missing 24 of the 40/);

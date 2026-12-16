@@ -1,6 +1,7 @@
 import { formatCount, formatScore, getModel, DEFAULT_MODEL_ID, HELDOUT_SET } from "../overview.js";
+import { isUpgraded } from "../mlCatalog.js";
 
-// The selected model's results on the held-out test set, copied from evaluation.json.
+// The selected model's saved results on the held-out test set.
 // They describe the model, not the file above, so they sit apart from the breakdown.
 export default function TestScores({ model }) {
   const r = model.heldout;
@@ -26,8 +27,11 @@ export default function TestScores({ model }) {
         <h2 id="scores-title" className="section-title">How this model scored on test data</h2>
         <p>
           {model.name}, measured once on {formatCount(HELDOUT_SET.records)} labeled NSL-KDD
-          records it never saw in training. These scores describe the model; they are not about
-          the file above.
+          records it never saw in training. These scores cover the full test set.
+          {isUpgraded(model.id) && (
+            <> Accuracy was {(100 * r.accuracy).toFixed(1)}%.
+              {model.recommended && " We chose this model using checks within the training data."}</>
+          )}
         </p>
       </div>
       <div className="score-grid">
