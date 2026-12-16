@@ -260,6 +260,46 @@ test("historical attack counts match the saved evaluation separately from the cu
   await expect(page.locator("#traffic-title")).toBeFocused();
 });
 
+test("the clean and retrospective scores match the frozen report and export separately", async ({ page }) => {
+  const saved = JSON.parse(readFileSync(join(PROJECT, "artifacts/ml_v1/evaluation.json"), "utf8"));
+  await page.goto("/#/performance");
+  const panel = page.getByRole("region", { name: "Final model scores" });
+  const pct = (n) => (100 * n).toFixed(2) + "%";
+  const fields = ["recall", "accuracy", "fp", "fpr", "precision", "f1", "tp", "fn", "tn"];
+  const expected = [["dataset", "model", "rows", "attacks", "normal", ...fields].join(",")];
+  for (const key of ["independent", "comparison"]) {
+    const cohort = saved[key];
+    if (key === "independent") {
+      await expect(button(page, "KDDTest+ · clean test")).toHaveAttribute("aria-pressed", "true");
+      await expect(panel.locator("[data-model=ml_full] td")).toHaveText("Not evaluated on KDDTest+");
+    } else {
+      const show = button(page, "KDDTrain+ · retrospective");
+      await show.focus();
+      await show.press("Enter");
+      await expect(show).toHaveAttribute("aria-pressed", "true");
+      await expect(show).toBeFocused();
+    }
+    await expect(panel.locator("tbody tr")).toHaveCount(6);
+    for (const [id, { metrics: m }] of Object.entries(cohort.models)) {
+      await expect(panel.locator(`[data-model="${id}"] td`)).toHaveText([
+        pct(m.recall), pct(m.accuracy), `${count(m.fp)} (${pct(m.fpr)})`,
+        pct(m.precision), pct(m.f1), count(m.tp), count(m.fn),
+      ]);
+      expected.push([cohort.dataset, id, cohort.rows, cohort.attacks, cohort.normal,
+        ...fields.map((field) => m[field])].join(","));
+    }
+  }
+  const csv = await download(page, "Export both datasets", "nsl_kdd_evaluation.csv");
+  expect(csv.toString("utf8").trimEnd().split("\r\n")).toEqual(expected);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await button(page, "KDDTest+ · clean test").click();
+  await expect(panel.locator("[data-model=ml_full] td")).toHaveText("Not evaluated on KDDTest+");
+  await panel.focus();
+  await panel.press("ArrowRight");
+  await expect.poll(() => panel.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+});
+
 test("each metric, matrix and exported score matches the saved evaluation", async ({ page }) => {
   await page.goto("/#/performance");
   const ids = [...MODELS.map((model) => model.id), "baseline"];

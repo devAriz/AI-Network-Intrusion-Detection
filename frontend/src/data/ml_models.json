@@ -144,7 +144,6 @@
       "threshold": 0.17
     }
   ],
-  "note": "Final test pending. These models were chosen using the training data only and have not been scored on test data yet, so no test scores are shown.",
   "reference": {
     "bytes_received": [
       "Bytes received",
@@ -346,6 +345,5 @@
       "Packet fragments marked as incorrect.",
       "Whole number ≥ 0, e.g. 0 or 7"
     ]
-  },
-  "status": "final_test_pending"
+  }
 }

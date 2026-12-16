@@ -1,16 +1,31 @@
-// The two upgraded models, before their final test. ml_models.json is written by
-// export_ml_catalog.py from the frozen manifest and holds no test or validation scores,
-// so the dashboard can't show any. Only the local prediction server runs these models,
-// on a file the visitor chooses. The Overview keeps the original four models only.
+// The frozen catalog supplies templates and column help. ml_export.py publishes
+// aggregate scores separately. Only the local prediction server runs a model.
 import overview from "./data/overview.json" with { type: "json" };
 import upgrade from "./data/ml_models.json" with { type: "json" };
+import results from "./data/ml.json" with { type: "json" };
 
 export const UPGRADED = upgrade.models;
 export const ML_EXAMPLE = upgrade.example;          // training records only
-export const FINAL_TEST_NOTE = upgrade.note;        // "Final test pending. …"
+export const ML_RESULTS = results;
 export const ANALYSIS_MODELS = [...overview.models, ...UPGRADED];
 export const RECOMMENDED_MODEL = UPGRADED.find((model) => model.recommended);
 export const isUpgraded = (id) => UPGRADED.some((model) => model.id === id);
+
+const percent = (value) => `${(100 * value).toFixed(2)}%`;
+
+// Only the recommended upgrade was evaluated on the clean test.
+export function upgradeSummary(id) {
+  const clean = Object.hasOwn(ML_RESULTS.independent.metrics, id);
+  const cohort = clean ? ML_RESULTS.independent : ML_RESULTS.comparison;
+  const metrics = cohort.metrics[id];
+  const source = clean
+    ? "On the KDDTest+ clean test"
+    : "Not evaluated on KDDTest+. In the retrospective KDDTrain+ comparison";
+  return `${source} (${cohort.rows.toLocaleString("en-US")} records), `
+    + `recall was ${percent(metrics.recall)} and accuracy was ${percent(metrics.accuracy)}. `
+    + `There were ${metrics.fp.toLocaleString("en-US")} false alarms among `
+    + `${cohort.normal.toLocaleString("en-US")} normal records (${percent(metrics.fpr)}).`;
+}
 
 // Keep the labels and accepted values tied to the Python schema that produced
 // the templates. A common field can have different limits in the original CLI.

@@ -1,7 +1,7 @@
 r"""Write frontend/src/data/ml_models.json, the dashboard's list of the two upgraded models.
 
-This runs before the models' final test, so the file holds no test or validation scores:
-only each model's name, inputs, decision threshold and one example record for its
+This catalog is independent of the score export. It holds each model's name,
+inputs, decision threshold and one training example record for its
 download template. It reads artifacts/ml_v1/freeze.json and trials.json without changing
 them, loads each frozen model file only to confirm its inputs and threshold, and reads the
 first record of the training example. It scores no data.
@@ -23,8 +23,6 @@ from predict_csv import load_model
 ROOT = Path(__file__).resolve().parent
 STUDY = ROOT / "artifacts" / "ml_v1"
 OUTPUT = ROOT / "frontend" / "src" / "data" / "ml_models.json"
-PENDING = ("Final test pending. These models were chosen using the training data only and "
-           "have not been scored on test data yet, so no test scores are shown.")
 
 
 def sha256(path):
@@ -61,8 +59,6 @@ def build():
                        **{name: first[name] for name in spec["features"]}},
         })
     return {
-        "status": "final_test_pending",
-        "note": PENDING,
         "example": {key: example[key] for key in ("id", "file", "title")},
         "models": models,
         "reference": {name: REFERENCE[name] for name in sorted({n for m in models for n in m["inputs"]})},

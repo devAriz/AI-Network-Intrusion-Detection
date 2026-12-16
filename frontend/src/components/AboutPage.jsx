@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowRight, ChevronDown, FileSpreadsheet, Lightbulb, Split, Target, Trees, ScanSearch } from "lucide-react";
 import { BENCHMARK, COLUMN_HELP, DEFAULT_MODEL_ID, HELDOUT_SET, MODELS, formatCount, getModel, shortModelName } from "../overview.js";
 import { importanceRows } from "../importance.js";
+import { ML_RESULTS } from "../mlCatalog.js";
 import ArchitectureDiagram from "./ArchitectureDiagram.jsx";
 import "../about.css";
 
@@ -18,9 +19,9 @@ const OBJECTIVES = [
 
 // Ideas that were deliberately left out of this first-semester version.
 const FUTURE = [
-  ["Harder tests", "Score the models on the official KDDTest+ file, which contains attack types missing from training, and on a newer dataset such as CIC-IDS2017."],
-  ["More context per connection", "Add more of NSL-KDD's 41 fields, such as how many connections went to the same host in the previous two seconds. Scans and floods show up across many connections, not in one."],
-  ["A chosen balance of mistakes", "Let the user pick a threshold on the forest's probability, set on validation data, to trade false alarms against missed attacks."],
+  ["Newer data", "Plan a new study on more recent network records with compatible fields."],
+  ["Changes over time", "Check how performance changes when training and evaluation records come from different time periods."],
+  ["Review workload", "Estimate how many alerts a reviewer would receive per day in a new setting."],
   ["Explaining one prediction", "Show the questions a decision tree asked about one record, as the reason for that single label."],
   ["Learning from reviews", "Let reviewers mark flagged records as confirmed or not, to build a labelled set from their own network, with permission."],
 ];
@@ -34,8 +35,8 @@ export default function AboutPage() {
   const total = train.total + HELDOUT_SET.records;
   const stages = [
     [FileSpreadsheet, "Prepare", "Each CSV row describes one recorded connection. We check the required fields and keep genuine zero values."],
-    [Split, "Separate", "Connections with the same duration and byte counts stay together. We reserve " + formatCount(HELDOUT_SET.records) + " rows for testing."],
-    [Trees, "Train", "We learn from " + formatCount(train.total) + " labeled examples. Five validation rounds compare settings within this training set."],
+    [Split, "Separate", "Connections with the same duration and byte counts stay together. We kept " + formatCount(HELDOUT_SET.records) + " rows for retrospective comparison."],
+    [Trees, "Train", "We use " + formatCount(train.total) + " labeled examples. Grouped validation used five folds for the originals and four for the upgrades."],
     [ScanSearch, "Predict", "A saved model labels each new row Normal or Suspicious. A person should review each flag before drawing conclusions."],
   ];
   return (
@@ -65,7 +66,7 @@ export default function AboutPage() {
       <ArchitectureDiagram />
 
       <div className="compare-head detail-select">
-        <label htmlFor="about-model">Explore a model</label>
+        <label htmlFor="about-model">Explore an original model</label>
         <div className="select-wrap"><select id="about-model" value={id} onChange={e => setId(e.target.value)}>
           {MODELS.map(m => <option key={m.id} value={m.id}>{shortModelName(m)}</option>)}
         </select><ChevronDown size={18} aria-hidden="true" /></div>
@@ -107,7 +108,8 @@ export default function AboutPage() {
         <dl className="source-list">
           <div><dt>Dataset</dt><dd>NSL-KDD (2009), Canadian Institute for Cybersecurity, University of New Brunswick: an improved KDD Cup 1999 dataset with duplicate records removed.</dd></div>
           <div><dt>File used</dt><dd><code>KDDTrain+.txt</code>, all {formatCount(total)} records. The connections come from a simulated military network recorded in 1998.</dd></div>
-          <div><dt>Our split</dt><dd>{formatCount(train.total)} records for training ({percent(train.Suspicious, train.total)} attacks) and {formatCount(HELDOUT_SET.records)} for testing ({percent(HELDOUT_SET.attacks, HELDOUT_SET.records)} attacks), seed {BENCHMARK.seed}. The test records are a grouped part of this file, not the official KDDTest+ file.</dd></div>
+          <div><dt>Our split</dt><dd>{formatCount(train.total)} records for training ({percent(train.Suspicious, train.total)} attacks) and {formatCount(HELDOUT_SET.records)} for retrospective comparison ({percent(HELDOUT_SET.attacks, HELDOUT_SET.records)} attacks), seed {BENCHMARK.seed}.</dd></div>
+          <div><dt>Clean test</dt><dd>We used the {formatCount(ML_RESULTS.independent.rows)} records in <code>KDDTest+.txt</code> once for the original four models and the 16-input model. The 40-input model has retrospective results only.</dd></div>
           <div><dt>Attack categories</dt><dd>Grouped as in the KDD Cup 1999 list <code>training_attack_types</code> (UCI KDD Archive), on Attack Statistics.</dd></div>
           <div><dt>Terms of use</dt><dd>The dataset may be redistributed and mirrored, but any use must cite NSL-KDD and the paper listed under Citation.</dd></div>
           <div><dt>Citation</dt><dd>M. Tavallaee, E. Bagheri, W. Lu and A. Ghorbani, <cite>A Detailed Analysis of the KDD CUP 99 Data Set</cite>, IEEE Symposium on Computational Intelligence for Security and Defense Applications (CISDA), 2009.</dd></div>

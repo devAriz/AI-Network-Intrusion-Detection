@@ -1,8 +1,8 @@
 // Everything the Overview shows comes from data/overview.json. That file is written by
 // export_overview_data.py from the project's saved models, demo files and evaluation.json,
 // and checked by verify_overview_data.py. Nothing in the frontend runs a model.
-// The upgraded models (mlCatalog.js) appear on Analyze CSV and Alerts only: they have no
-// saved results yet, because their final test is still pending.
+// The Overview keeps the original four models. mlCatalog.js supplies the two upgrades
+// and aggregate evaluation results elsewhere in the dashboard.
 import data from "./data/overview.json" with { type: "json" };
 import { ANALYSIS_MODELS, UPGRADED_HELP, UPGRADED_LABELS } from "./mlCatalog.js";
 

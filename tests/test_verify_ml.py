@@ -1,4 +1,5 @@
-"""Synthetic cache checks. No dataset or model files are opened."""
+"""Synthetic cache checks and consistency checks on the published aggregates."""
+import csv
 import io
 import json
 import tempfile
@@ -10,7 +11,40 @@ import numpy as np
 import pandas as pd
 
 import verify_ml
-from ml_features import sha256
+from ml_features import ROOT, sha256
+from ml_freeze import STUDY, read_json
+
+
+class PublishedResultsTests(unittest.TestCase):
+    def test_published_cohorts_and_exports_match_the_frozen_evaluation(self):
+        report = read_json(STUDY / "evaluation.json")
+        dashboard = read_json(ROOT / "frontend/src/data/ml.json")
+        freeze = read_json(STUDY / "freeze.json")
+        self.assertEqual(dashboard["recommended"], freeze["recommended"])
+        for field, name in [("scores_sha256", "scores.npz"), ("freeze_sha256", "freeze.json")]:
+            self.assertEqual(report[field], sha256(STUDY / name))
+            self.assertEqual(dashboard[field], report[field])
+        with (ROOT / "MODEL_COMPARISON.csv").open(encoding="utf-8", newline="") as stream:
+            rows = [r for r in csv.DictReader(stream) if "grouped OOF" not in r["dataset"]]
+        self.assertEqual(len(rows), 11)
+        for cohort, label in [("independent", "KDDTest+ clean test"),
+                              ("comparison", "KDDTrain+ seed-42 retrospective")]:
+            source, result = report[cohort], dashboard[cohort]
+            self.assertEqual(set(result), {"dataset", "attacks", "normal", "rows", "metrics"})
+            self.assertEqual(result["dataset"], label)
+            for field in ("dataset", "attacks", "normal", "rows"):
+                self.assertEqual(result[field], source[field])
+            exported = {r["model"]: r for r in rows if r["dataset"] == label}
+            self.assertEqual(set(exported), set(freeze[cohort]))
+            self.assertEqual(set(result["metrics"]), set(freeze[cohort]))
+            for key, metrics in result["metrics"].items():
+                self.assertEqual(metrics, source["models"][key]["metrics"])
+                self.assertEqual(int(exported[key]["rows"]), result["rows"])
+                for field, value in metrics.items():
+                    self.assertEqual(float(exported[key][field]), value)
+                if key.startswith("ml_"):
+                    self.assertEqual(float(exported[key]["threshold"]),
+                                     freeze["selected"][key[3:]]["threshold"])
 
 
 class VerifyMLTests(unittest.TestCase):

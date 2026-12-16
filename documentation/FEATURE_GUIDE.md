@@ -4,7 +4,9 @@ Each row describes **one recorded connection**. A feature is a value the model r
 
 ## Try a file
 
-In **Analyze CSV**, choose a model, then open its column list or select **Download a template**. The template has an optional ID and one example row. Replace that row with your records before analyzing. To try the 16- or 40-input model with the supplied data, select **Training example, 40 columns** (`data/example_ml_training.csv`). The models were trained on these 400 records, so the example shows how to use them, not how well they work. Their test results are shown as **Final test pending** until the final evaluation.
+In **Analyze CSV**, choose a model, then open its column list or select **Download a template**. The template has an optional ID and one example row. Replace that row with your records before analyzing. To try the 16- or 40-input model with the supplied data, select **Training example, 40 columns** (`data/example_ml_training.csv`). Both models learned from these 400 records, so use them only to practise.
+
+**Model Performance** opens on KDDTest+, the only clean test. It includes the compact model and the original four. Choose **KDDTrain+ · retrospective** to see the 40-input model alongside the others. **Export both datasets** downloads aggregate scores for the eleven evaluated combinations.
 
 | File or template | Model input counts it supports |
 | --- | --- |

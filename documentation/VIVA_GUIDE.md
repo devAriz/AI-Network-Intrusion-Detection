@@ -1,6 +1,6 @@
 # Viva guide
 
-A *viva* is an oral examination. This guide has 66 questions in 13 topics. Cover each
+A *viva* is an oral examination. This guide has 71 questions in 14 topics. Cover each
 answer, give your own explanation and then compare. If you are unsure, say which file or
 test you would check. See the [report](PROJECT_REPORT.md) for the full method and the
 [test report](FINAL_TEST_REPORT.md) for observed checks.
@@ -9,9 +9,13 @@ test you would check. See the [report](PROJECT_REPORT.md) for the full method an
 
 > Our project reads recorded network connections from a CSV file. A model on this laptop
 > labels each row Normal or Suspicious. We compared decision trees and random forests
-> using the public NSL-KDD dataset. Our starting tree was 96% accurate, yet it missed
-> more than half the attacks on our test set. The dashboard shows both the alerts and
-> the mistakes. Each flag needs human review.
+> on NSL-KDD. On KDDTest+, our only clean test, the compact forest caught 80.54% of
+> attacks at 84.66% accuracy. It flagged 962 of 9,711 normal records by mistake.
+> No model reached both 90% targets. Each alert needs human review.
+
+Questions 1–65 use the original four models and the 25,195-row `KDDTrain+` holdout
+when discussing historical results. That comparison is retrospective. Questions
+67–71 cover the upgrade and the separate clean test.
 
 ## Key files and functions
 
@@ -23,7 +27,9 @@ test you would check. See the [report](PROJECT_REPORT.md) for the full method an
 | `train_compare.py` | `assign_folds`, `make_model`, `validation_scores` | Training-only model selection |
 | `artifacts/stage6/evaluation.json` | `split`, `chosen_on_validation`, `heldout_results` | Exact counts, settings and scores |
 | `predict_csv.py` | `decode_upload`, `read_rows`, `parse_value`, `load_model`, `validate_model`, `predict` | Shared checks and predictions |
-| `model_catalog.py` | `MODELS`, `EXAMPLES` | Allowed model and example IDs |
+| `model_catalog.py` | `MODELS`, `UPGRADED_MODELS`, `EXAMPLES`, `UPGRADED_EXAMPLES` | Allowed model and example IDs |
+| `artifacts/ml_v1/freeze.json` | `recommended`, `selected`, `independent`, `comparison` | Fixed choices and which models ran on each set |
+| `verify_ml.py` | `verify`, `measure` | Check the saved scores, true labels and confusion matrices |
 | `serve_dashboard.py` | `DashboardHandler.do_POST`, `analyze`, `LocalServer` | Local server and API |
 | `export_overview_data.py` | `build`, `attack_stats` | Saved data for the dashboard |
 | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | Run the [verification commands](INSTALLATION_GUIDE.md#6-run-the-tests) | Compare results, models and displayed data |
@@ -55,8 +61,8 @@ row and prints only the first three as a preview.
 
 **5. Why divide the program into files?**
 
-It lets us test and explain one task at a time. For example, the command line and both
-dashboards share the prediction rules in `predict_csv.py`.
+It lets us test and explain one task at a time. For example, the command line and the
+React dashboard share the prediction rules in `predict_csv.py`.
 
 **6. What does Git do here?**
 
@@ -79,7 +85,7 @@ the loaded object with `validate_model`.
 **9. Why must the model file come from a trusted source?**
 
 Loading a `.joblib` file can execute code before validation runs. The API accepts an ID
-from its four-model catalogue. It never accepts a model upload or a caller's model path.
+from its six-model catalogue. It never accepts a model upload or a caller's model path.
 
 **10. How does the program handle exceptions?**
 
@@ -122,23 +128,23 @@ ones. Depth and leaf-size limits can help. A separate test measures how well it 
 
 **17. What is a baseline?**
 
-A simple rule for comparison. Suspicious is the most common training label, so the final
-baseline flags every row. On the test it gets F1 0.115 and 6.1% accuracy.
+A simple rule for comparison. Suspicious is the most common training label, so the
+original baseline flags every row. On the retrospective holdout it gets F1 0.115 and
+6.1% accuracy. Always predicting Normal would give 93.92% accuracy and zero recall.
 
 **18. What does seed 42 do?**
 
-A seed sets a repeatable starting point for a random process. Here it fixes shuffles
-and model randomness. Using the same data and software, we can compare prediction files
-with SHA-256 hashes. The seed also decides which groups of identical records reach the
-test set. A few groups are very large, so another seed could give a quite different test
-set and different scores. We used 42 throughout and did not compare other
-seeds.
+A seed sets a repeatable starting point for a random process. Seed 42 fixes which
+duration and byte-count groups go into the original holdout. A few groups are very
+large, so changing this seed could change the class balance. We kept the split fixed.
+The upgrade used seeds 2026 and 2027 to form validation folds within training.
 
 **19. What is cross-validation?**
 
-We divide training into five groups of records called folds. We fit on four folds and
-score the fifth, rotating until each fold has been scored. The average F1 gives each fold
-one vote in the comparison. The separate test rows stay outside this process.
+We divide training records into groups called folds. The original study used five
+folds. We fitted on four and scored the fifth, rotating until each fold had been
+scored. Mean F1 gave each fold equal weight. The upgrade used four folds and pooled
+their predictions, giving each training record equal weight in the comparison.
 
 ## Cybersecurity fundamentals
 
@@ -157,7 +163,7 @@ and attack. It cannot promise to recognise a new kind of attack.
 
 DoS means denial of service, Probe means information gathering, R2L means gaining local
 access from outside, and U2R means gaining administrator privileges from a user account.
-The default tree caught the largest number in Probe (508 of 781). DoS had the highest
+On the original holdout the tree caught the most attacks in Probe (508 of 781). DoS had the highest
 fraction caught (24 of 29), with only 29 examples.
 
 **23. Why do false alarms and misses both matter?**
@@ -167,7 +173,7 @@ A miss leaves an attack without an alert. The acceptable balance depends on the 
 
 **24. Does a Normal label mean a connection is safe?**
 
-No. The tree labelled 862 known attacks Normal in this test. An analyst would need other
+No. The tree labelled 862 attacks Normal on the original holdout. An analyst would need other
 evidence before deciding what happened.
 
 **25. Why are there no attack names for my uploaded rows?**
@@ -179,8 +185,9 @@ because the dataset supplied them. We have no such information for an unlabelled
 
 **26. Where did the data come from?**
 
-We use `KDDTrain+.txt` from the ISCX NSL-KDD dataset described by the University of
-New Brunswick. Its page no longer hosts the file. We check the mirror copy's SHA-256
+We used `KDDTrain+.txt` for training and the retrospective comparison, and
+`KDDTest+.txt` for the clean test. Both come from the NSL-KDD dataset described by
+the University of New Brunswick. We checked the SHA-256 fingerprint of each file
 and cite both the dataset and Tavallaee et al. (2009). See the
 [references](PROJECT_REPORT.md#references).
 
@@ -240,7 +247,7 @@ For the default tree, bytes sent accounts for 94.67%, bytes received 4.97% and d
 
 **36. How does a random forest work?**
 
-Our forest combines 100 trees. Each tree learns from a random sample of training rows
+Each original forest combines 100 trees. Each tree learns from a random sample of training rows
 drawn with replacement, so a row can appear more than once. At each split it considers
 a random subset of inputs (the square root of their number, rounded down). With three
 inputs that is a single, randomly chosen input per question. For the nine-input forest it
@@ -249,13 +256,13 @@ yes/no column), so each question considers 9 of them.
 
 **37. Does each tree cast one yes/no vote?**
 
-Scikit-learn averages the trees' estimated probabilities for each class. The class with
-the highest average wins. A tree with a very mixed leaf contributes differently from
-one whose leaf contains only a single class.
+Scikit-learn averages the trees' estimated probabilities for each class. Our original
+forests choose the class with the highest average and choose Normal on a tie. The
+upgraded forests compare the average Suspicious score with a fixed threshold.
 
 **38. How were the forest settings chosen?**
 
-For each input set, we tested depths 8, 16 and unlimited with minimum leaf sizes 1 and
+For each original input set, we tested depths 8, 16 and unlimited with minimum leaf sizes 1 and
 10. Highest mean validation F1 won, with recall breaking a tie. Both winning forests used
 depth 16. The three-input forest used leaf size 10 and the nine-input forest used 1.
 
@@ -289,24 +296,23 @@ It falls when either is low. For the default tree it is 0.573.
 
 **44. How can a model be 96% accurate and miss most attacks?**
 
-Of 25,195 test rows, 23,663 are Normal. A rule that always says Normal would already be
+Of 25,195 retrospective rows, 23,663 are Normal. A rule that always says Normal would already be
 93.9% accurate. The tree correctly labelled 24,196 rows overall and missed 862 attacks.
 Our actual training-majority baseline always says Suspicious.
 
-**45. Which model performed best?**
+**45. Which of the original four models performed best?**
 
-The nine-input forest won validation (F1 0.921) and caught the most test attacks among
-the trained models (725). It also raised 678 false alarms. The three-input forest had the
-highest test F1 (0.583) and the fewest false alarms (96) among the four models.
+The nine-input forest won validation (mean F1 0.921) and caught the most attacks on
+the retrospective holdout (725), with 678 false alarms. The three-input forest had
+the highest held-out F1 (0.583) and the fewest false alarms (96) among the four.
 
 **46. What do we know about missed attacks?**
 
 The default tree caught 450 of 451 `portsweep` records but 0 of 245 `nmap`, 0 of 50
-`guess_passwd` and 0 of 14 `buffer_overflow` records. These counts describe this test set.
-They cannot tell us why a particular row was missed, and we did not test why. They are also
-few independent examples: the 245 `nmap` records have only 3 distinct input triples, and the
-50 `guess_passwd` records 3. One visible factor is the grouped split: only 3 of the 53
-`guess_passwd` records were left for training.
+`guess_passwd` and 0 of 14 `buffer_overflow` records on the original holdout. We did
+not test why. Both the 245 `nmap` records and the 50 `guess_passwd` records have only
+three distinct input triples each. Only 3 of the 53 `guess_passwd` records were left
+for training.
 
 **47. Where did many false alarms occur?**
 
@@ -321,7 +327,7 @@ that the service caused the prediction.
 React divides the interface into reusable components and updates them when data changes.
 Vite builds the files that the local Python server sends to the browser.
 
-*Follow-up: didn't you have a Streamlit dashboard?* Yes. Stages 5 and 6 first used
+*Didn't you have a Streamlit dashboard?* Yes. Stages 5 and 6 first used
 Streamlit, which turns a Python script into a web page. The React version replaced it so we
 could build the interactive 3-D view, keyboard access and tested page logic. We then removed
 the Streamlit version, so there is one dashboard to run, test and explain. Both used the same
@@ -423,63 +429,86 @@ tree stays the classroom default so the original demonstration remains reproduci
 
 ## Difficult examiner questions
 
-**64. Why are 56.7% of training rows attacks but only 6.1% of test rows?**
+**64. Why are 56.7% of training rows attacks but only 6.1% of the original holdout?**
 
 The split keeps each distinct duration and byte-count triple together. The all-zero
 group alone contains 45,449 attacks and 3,183 normal records. It went to training.
-Four attack types have no test examples, so we cannot measure their detection here.
+Four attack types have no held-out examples, so we cannot measure their detection here.
 
-**65. Did you tune on the test or change the winner when validation and test disagreed?**
+**65. Did the original held-out scores change the choice of model?**
 
-Tree settings were fixed. Training-only validation selected forest settings and the
-winning family. An earlier single-split experiment had already displayed test scores.
-The five-fold comparison kept the selection rule separate from those scores. Uneven
-folds and a different test mix limit how far the validation ranking carries over.
+Tree settings were fixed. Training-only validation selected the forest settings and
+winning family. We kept that choice. An earlier experiment had already displayed
+held-out scores, and we later studied errors on those rows before fixing the compact
+inputs. That is why we report this comparison as retrospective.
 
 **66. Would you deploy this on a modern network? What would you test next?**
 
-No. It reads saved CSVs and misses many attacks on old simulated traffic. We could
-evaluate the frozen models on an independent dataset such as `KDDTest+` after checking
-schema and category compatibility. New inputs or alert thresholds would need fresh
-training-only validation and a separate final evaluation.
+No. The system reads saved CSVs and misses attacks on old simulated traffic. We
+already used `KDDTest+` for the final evaluation. A new study should use more recent
+data, choose settings on training records and reserve a fresh independent test.
 
-## Model upgrade (final test pending)
+## Model upgrade and final evaluation
 
 **67. What did the upgrade change?**
 
-It added two separate models; the original four are unchanged. The compact model reads 16
-NSL-KDD fields and the full model 40. Both are random forests. Their final test on
-`KDDTest+` has not been run, so the answer to "how accurate are they?" is
-[final test result pending].
+We kept the four originals and added two random forests. The compact forest
+(`ml_compact`) reads 16 fields and the full forest (`ml_full`) reads 40. The frozen
+plan included only the recommended compact forest and the four originals on
+`KDDTest+`. **There is no clean test result for `ml_full`.**
 
-**68. How were they chosen without the test set?**
+**68. How did you choose the models without using KDDTest+?**
 
-27 fixed candidates (trees, forests, extra trees, gradient boosting, logistic regression,
-with three outside boosters as benchmarks only) were scored with grouped 4-fold
-cross-validation on the training rows, seed 2026. Rows with the same duration and byte
-counts stay in one fold. A rule written beforehand picked the winner: meet all five targets
-first, then prefer higher recall, F2, fewer false alarms and higher precision.
+We ran 27 trials on 100,778 training records, including three external benchmarks.
+Four-fold validation (seed 2026) kept each duration and byte-count triple in one fold.
+We looked for at least 90% accuracy, 90% recall, 85% precision and 0.87 F1, with a
+false-alarm rate at most 2%. Among qualifying models we preferred higher recall, then
+higher F2, fewer false alarms and higher precision. The compact forest won.
 
 **69. What is the threshold and how was it set?**
 
-A record is flagged when the forest's score is at or above the threshold: 0.20 for the
-compact model and 0.17 for the full one. Every value from 0.01 to 0.99 was tried on the
-pooled out-of-fold scores, using the rule above. The test data played no part.
+It is the lowest score that triggers an alert. The compact forest flags scores at or
+above 0.20 and the full forest at or above 0.17. We checked 99 cutoffs from 0.01 to
+0.99 using one prediction per training row from a model fitted on the other folds.
+Both thresholds stayed unchanged after the final evaluation.
 
-**70. Your validation says 99.9% recall. Why not report that?**
+**70. Did the compact forest really catch 99.9% of attacks?**
 
-It is an optimistic, training-only estimate: the same out-of-fold scores chose the
-threshold and measured it. One fold also had a 5.7% false-alarm rate, which pooling hides.
-A second partition (seed 2027) gave similar figures without choosing again, but that only
-changes the random fold assignment. The honest test figure is [final test result pending].
+That figure comes from training-only validation. Reusing the same scores to choose
+and measure the threshold makes it optimistic. One fold had a 5.71% false-alarm
+rate even though the pooled rate was 1.75%. Seed 2027 changed only the fold assignment.
+
+On **KDDTest+**, the compact forest caught 10,336 of 12,833 attacks (**80.54% recall**)
+and missed 2,497. Accuracy was **84.66%**. It flagged 962 of 9,711 normal rows
+(**9.91% false-alarm rate**). Compared with the original three-input tree it caught
+1,364 more attacks and raised 657 more false alarms.
 
 **71. What does "frozen" mean, and why does only `KDDTest+` count?**
 
-Before any scoring, `artifacts/ml_v1/freeze.json` fixed the model files, thresholds, trial
-records and data fingerprints, so nothing can be tuned after seeing a test score.
-`KDDTest+` has never been used except to check its fingerprint, so it is the only clean
-test. The 25,195-row held-out set was looked at while the inputs were being chosen, so
-its result will be reported only as retrospective: [final test result pending].
+Before scoring, `artifacts/ml_v1/freeze.json` recorded the models, thresholds and
+planned comparisons. We had checked only the fingerprint of `KDDTest+`, making its
+22,544 records the **only clean test**. The 25,195 held-out `KDDTrain+` rows are
+retrospective because we studied earlier errors before choosing the compact fields.
+On those rows the full forest caught 1,358 of 1,532 attacks (88.64% recall) at
+94.19% accuracy. It raised 1,289 false alarms among 23,663 normal rows (5.45%).
+
+**No tested model reached both 90% recall and 90% accuracy on either set.**
+Use the table to practise giving recall first, then accuracy. Each false-alarm
+rate uses the number of normal records in its own set. The original trees (`dt`)
+and forests (`rf`) use three or nine (`ext`) inputs.
+
+| Model | Clean recall / accuracy | False alarms / 9,711 | Retrospective recall / accuracy | False alarms / 23,663 |
+| --- | ---: | ---: | ---: | ---: |
+| `ml_compact` | 80.54% / 84.66% | 962 (9.91%) | 63.45% / 93.90% | 977 (4.13%) |
+| `ml_full` | Not evaluated | — | 88.64% / 94.19% | 1,289 (5.45%) |
+| `dt_3` | 69.91% / 81.52% | 305 (3.14%) | 43.73% / 96.03% | 137 (0.58%) |
+| `rf_3` | 70.74% / 82.10% | 281 (2.89%) | 43.73% / 96.20% | 96 (0.41%) |
+| `dt_ext` | 71.70% / 82.58% | 296 (3.05%) | 43.54% / 94.41% | 543 (2.29%) |
+| `rf_ext` | 71.58% / 79.93% | 878 (9.04%) | 47.32% / 94.11% | 678 (2.87%) |
+
+For precision, F1 and the full counts, see [section 9.6 of the report](PROJECT_REPORT.md#96-model-upgrade-and-final-evaluation).
+From the project folder, `.\.venv312\Scripts\python.exe verify_ml.py` checks the saved
+scores without running the models again.
 
 ## Practice exercise
 
