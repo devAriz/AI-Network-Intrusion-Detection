@@ -26,6 +26,7 @@ are in the ignored `.verification/` folder, which is not part of the Git reposit
 | Screenshots, 8 page states × 6 sizes | `node browser/capture.mjs opus2` | `No console errors or horizontal overflow.` (final build) |
 | Fresh clone from GitHub, training repeated | [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) steps 5–6 (commit `8d9f8c4`) | Four regenerated files byte-identical; 22, 27, 38 checks and 39 tests pass in the clone |
 | Slide deck | rendered in PowerPoint after each round of edits | 14 slides inspected each time; 31 intended text changes, 7 new screenshots, and on slide 8 a new number colour and dashed borders for the two mistake cells; no other changes |
+| Submission ZIP | `package_submission.py`, then extracted and installed in a new folder | 130 files verified, 0 unwanted; clean install; 44 tests, 87 checks and 40 page-logic tests pass ([section 8](#8-the-submission-zip)) |
 
 ## 1. Python (backend, data and models)
 
@@ -194,7 +195,29 @@ captures with the previous ones and confirmed the fixes in the table below.
 
 ## 8. The submission ZIP
 
-*To be filled in from the final check of the ZIP.*
+Command: `.\.venv312\Scripts\python.exe package_submission.py` (and `--verify`). The ZIP was
+built from a **clean clone of commit `08d43cb`**, plus the five large data files that Git
+does not track (the raw and prepared NSL-KDD files and both `heldout_predictions.csv`), whose
+SHA-256 fingerprints the packager checks. Then it was extracted into a new, empty folder and
+installed by following [INSTALLATION_GUIDE.md](INSTALLATION_GUIDE.md) steps 2, 4 and 6:
+
+| Check | Observed |
+|-------|----------|
+| Build and verify | `Verified 130 project files and NIDS/SHA256SUMS.txt`; 7,228,734 bytes |
+| Contents | Top level `NIDS` only; 131 files, 33.2 MB; **0 unwanted files** (no environments, `node_modules`, Git data, logs, development notes or old automation); every source and text file has Windows line endings |
+| Python setup | New environment from Python 3.12.14; `pip install` exit 0; `No broken requirements found.`; installed exactly scikit-learn 1.9.1, NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0, pandas 3.1.1, Streamlit 1.67.0, Altair 6.3.0 |
+| Web page | `npm ci` added 27 packages; build succeeded; the JavaScript and CSS files are byte-identical to the build tested in section 3 (`index.html` differs only by one line-ending byte) |
+| Command line | 7 practice rows; decision tree 3 Normal / 4 Suspicious (c02, c04, c06, c07); 3-feature forest 4 / 3 (c04 becomes Normal); the invalid demo stops with the `-20` message, exit 1, and writes no file |
+| Tests | `Ran 44 tests` … `OK (skipped=1)` (the Git coverage test skips, because the ZIP has no Git data); 125,973 rows; 22, 27 and 38 checks passed; Node `tests 40`, `pass 40` |
+
+**Not run from the extracted folder:** the launcher (`start_dashboard.cmd`), a live Streamlit
+session and the browser suite. Each needs a running server, and the dashboard server had just
+been stopped by the development tool because the computer was low on memory. The browser suite
+passed on the same page build in the project folder (section 3), and the Streamlit views are
+covered by `tests/test_streamlit.py`, which passed in the extracted folder.
+
+The ZIP handed in was rebuilt the same way after this section was written, so it also
+contains these results.
 
 ## 9. Independent reviews
 
