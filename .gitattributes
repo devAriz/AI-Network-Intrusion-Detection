@@ -4,3 +4,8 @@ artifacts/stage6/evaluation.json text eol=crlf
 artifacts/**/*.joblib binary
 documentation/*.pptx binary
 start_dashboard.cmd text eol=crlf
+artifacts/ml_v1/*.json text eol=lf
+artifacts/ml_v1/*.npz binary
+data/example_ml.csv text eol=lf
+MODEL_COMPARISON.csv text eol=lf
+frontend/src/data/ml.json text eol=lf

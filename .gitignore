@@ -31,3 +31,7 @@ playwright-report/
 !/artifacts/stage3/
 !/artifacts/stage6/
 /artifacts/*/heldout_predictions.csv
+!/artifacts/ml_v1/
+/artifacts/ml_v1/candidates/
+/artifacts/ml_v1/work/
+catboost_info/

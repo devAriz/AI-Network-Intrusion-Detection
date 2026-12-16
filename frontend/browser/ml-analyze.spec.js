@@ -1,0 +1,180 @@
+// Uses the real local server and predict_csv.py. Keep the original four-model
+// regression journeys independent from these wider input schemas.
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ADDITIONAL_MODELS, cli, PROJECT, sentence } from "./cli.js";
+
+const expanded = "data/example_ml.csv";
+const sample = readFileSync(join(PROJECT, expanded), "utf8").trimEnd().split(/\r?\n/);
+const select = (page) => page.locator("#analyze-model");
+const upload = (page) => page.locator('input[type="file"]');
+const button = (page, name) => page.getByRole("button", { name, exact: true });
+const tab = (page, id) => page.locator(`nav a[href="#/${id}"]`).click();
+const current = (page) => page.locator(".results:not(.is-stale) .results-source").first();
+
+async function download(page, name) {
+  const [file] = await Promise.all([page.waitForEvent("download"), button(page, name).click()]);
+  return readFileSync(await file.path());
+}
+
+async function runExample(page) {
+  await page.locator("details.examples summary").click();
+  await page.locator(".examples-panel button", { hasText: "Expanded example" }).click();
+  await expect(current(page)).toContainText("example_ml.csv");
+}
+
+async function checkOverflow(page) {
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+    .toBeLessThanOrEqual(0);
+}
+
+test.beforeEach(async ({ page }) => {
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (event) => { if (event.type() === "error") errors.push(event.text()); });
+  page.errors = errors;
+  await page.goto("/#/analyze");
+});
+
+test.afterEach(async ({ page }) => {
+  expect(page.errors).toEqual([]);
+});
+
+for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
+  test(`${id} template, expanded example, and alerts match the real CLI`, async ({ page }) => {
+    test.setTimeout(600000);
+    const model = ADDITIONAL_MODELS.find((m) => m.id === id);
+    expect(model).toBeDefined();
+    await expect(select(page).locator("optgroup")).toHaveCount(2);
+    await expect(select(page).locator("optgroup").first().locator("option")).toHaveCount(4);
+    await expect(select(page).locator("optgroup").last().locator("option")).toHaveCount(2);
+    await expect(select(page).locator("option", { hasText: "Recommended" })).toHaveCount(1);
+    await select(page).selectOption(id);
+    const template = await download(page, "Download a template");
+    const names = template.toString("utf8").split("\r\n")[0].split(",");
+    expect(names[0]).toBe("connection_id");
+    expect(names.length).toBe(width + 1);
+    const help = page.locator(".needs-details summary");
+    await help.click();
+    await expect(page.locator(".wide-needs dt")).toHaveText(names.slice(1));
+    await page.locator(".wide-needs").press("End");
+    await expect(page.locator(".wide-needs dt").last()).toBeInViewport();
+    await help.click();
+
+    const single = await cli(template, id);
+    expect(single.ok).toBe(true);
+    await upload(page).setInputFiles({ name: "template.csv", mimeType: "text/csv", buffer: template });
+    await expect(current(page)).toContainText(`${model.name} from template.csv`);
+    expect(await download(page, "Download CSV with predictions")).toEqual(single.csv);
+
+    const expected = await cli(expanded, id);
+    expect(expected.ok).toBe(true);
+    const lines = expected.csv.toString("utf8").trimEnd().split("\r\n");
+    const flagged = lines.slice(1).filter((line) => line.endsWith(",Suspicious"));
+    expect(lines).toHaveLength(401);
+    expect(flagged.length).toBeGreaterThan(0);
+    await runExample(page);
+    await expect(current(page)).toContainText(model.name);
+    await expect(page.locator(".result-counts .is-suspicious .count-value")).toHaveText(`${flagged.length} of 400`);
+    expect(await download(page, "Download CSV with predictions")).toEqual(expected.csv);
+    await expect(page.locator("#record-inspector .values:not(.is-muted) dt")).toHaveCount(width);
+    await expect(page.locator("#record-inspector .values.is-muted dt")).toHaveCount(40 - width);
+    await checkOverflow(page);
+    await tab(page, "alerts");
+    await expect(current(page)).toContainText(model.name);
+    const expectedAlerts = Buffer.from([lines[0], ...flagged, ""].join("\r\n"));
+    expect(await download(page, "Download alerts CSV")).toEqual(expectedAlerts);
+    const card = page.locator(".alert-card").first();
+    await card.locator(".card-fields summary").first().click();
+    await expect(card.locator(".values:not(.is-muted) dt")).toHaveCount(width);
+    await button(page, "Table").click();
+    await expect(page.locator("#alert-details .values:not(.is-muted) dt")).toHaveCount(width);
+    await expect(page.locator(".trust-note")).toContainText("25,195");
+    await expect(page.locator(".trust-note")).not.toContainText("NaN");
+    await checkOverflow(page);
+
+    await tab(page, "attacks");
+    const traffic = page.locator("section.traffic");
+    await expect(traffic.locator(".results-source")).toContainText(model.name);
+    await button(traffic, "Compare all six models on this file").click();
+    await expect(traffic.locator(".compare-summary")).toContainText("6 models");
+    await expect(traffic.locator(".compare-table tbody tr")).toHaveCount(6);
+    await expect(traffic.locator(".compare-table .is-selected")).toContainText(model.name);
+    await expect(traffic.locator(".compare-table .is-selected td").first()).toContainText(String(flagged.length));
+    await button(traffic, "Overview example").click();
+    await expect(traffic.locator(".compare-table tbody tr")).toHaveCount(4);
+    await button(traffic, "Current analysis").click();
+    await expect(traffic.locator(".compare-table tbody tr")).toHaveCount(6);
+    await tab(page, "analyze");
+    await button(page, "Clear file").click();
+    await tab(page, "alerts");
+    await page.getByRole("button", { name: /Show alerts for the expanded example/ }).click();
+    await expect(current(page)).toContainText(`${model.name} from example_ml.csv`);
+  });
+}
+
+test("missing columns and invalid rates show Python’s error and recover without stale labels", async ({ page }) => {
+  test.setTimeout(600000);
+  await select(page).selectOption("ml_compact");
+  const template = await download(page, "Download a template");
+  await upload(page).setInputFiles({ name: "compact.csv", mimeType: "text/csv", buffer: template });
+  await expect(current(page)).toContainText("compact.csv");
+
+  const incompatible = await cli(template, "ml_full");
+  expect(incompatible.ok).toBe(false);
+  await select(page).selectOption("ml_full");
+  const error = page.locator(".analyze-error");
+  await expect(error).toContainText(sentence(incompatible.message));
+  await expect(error).toContainText("missing 24 of the 40");
+  await error.locator("summary").click();
+  await expect(error.locator("code")).toHaveCount(24);
+  await expect(page.locator(".results")).toHaveCount(0);
+  await expect(page.locator(".flag-count")).toHaveCount(0);
+  await error.getByRole("button", { name: /^Use .*16 features/ }).click();
+  await expect(select(page)).toHaveValue("ml_compact");
+  await expect(current(page)).toContainText("compact.csv");
+
+  const row = sample[1].split(",");
+  row[sample[0].split(",").indexOf("serror_rate")] = "1.2";
+  const buffer = Buffer.from([sample[0], row.join(","), ""].join("\r\n"));
+  const bad = await cli(buffer, "ml_compact");
+  expect(bad.ok).toBe(false);
+  await upload(page).setInputFiles({ name: "bad-rate.csv", mimeType: "text/csv", buffer });
+  await expect(error).toContainText(sentence(bad.message));
+  await expect(error).toContainText("serror_rate");
+  await expect(error.getByRole("button", { name: /^Use / })).toHaveCount(0);
+  await expect(page.locator(".results")).toHaveCount(0);
+  await upload(page).setInputFiles(join(PROJECT, "data", "example_unlabeled.csv"));
+  await expect(error).toContainText("missing 13 of the 16");
+  await button(error, "Try the expanded example").click();
+  await expect(current(page)).toContainText("example_ml.csv");
+  await expect(error).toHaveCount(0);
+});
+
+test("the phone layout scrolls inside the wide tables and preserves row focus", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await select(page).selectOption("ml_full");
+  await runExample(page);
+  await checkOverflow(page);
+  const table = page.getByRole("region", { name: "Prediction results" });
+  await table.focus();
+  await table.press("ArrowRight");
+  await expect.poll(() => table.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0);
+  const row = table.locator(".row-button").first();
+  const number = await row.innerText();
+  await row.press("Enter");
+  const inspector = page.locator("#record-inspector");
+  await expect(inspector).toBeFocused();
+  await expect(inspector.locator(".inspector-row")).toHaveText(`Row ${number}`);
+  await expect(inspector.locator("dt")).toHaveCount(40);
+  await inspector.press("End");
+  await expect(inspector.locator(".back-to-row")).toBeInViewport();
+  await inspector.locator(".back-to-row").click();
+  await expect(row).toBeFocused();
+  await checkOverflow(page);
+  const audit = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+  expect(audit.violations.map((v) => [v.id, v.nodes.map((node) => node.target)])).toEqual([]);
+});

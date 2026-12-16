@@ -1,0 +1,4 @@
+# Optional training benchmarks only. Use the pinned base requirements as well.
+xgboost==3.4.1
+lightgbm==4.7.0
+catboost==1.2.10

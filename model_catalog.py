@@ -1,8 +1,8 @@
 """The models and example files the React dashboard offers, in one place.
 
-Both export_overview_data.py (the Overview's saved predictions) and serve_dashboard.py
-(the local API behind the Analyze CSV page) read this list, so they always agree.
-verify_overview_data.py checks that the Overview's saved data still matches it.
+MODELS and EXAMPLES keep the historical Overview comparison reproducible.
+The local CSV prediction API also offers the upgraded models and wider example.
+verify_overview_data.py checks the saved results for the original four.
 """
 
 MODELS = [
@@ -17,6 +17,13 @@ MODELS = [
 ]
 DEFAULT_MODEL = "dt_3"
 
+UPGRADED_MODELS = [
+    {"id": "ml_compact", "name": "Compact model, 16 features",
+     "model_path": "artifacts/ml_v1/compact.joblib", "demo": "expanded"},
+    {"id": "ml_full", "name": "Expanded model, 40 features",
+     "model_path": "artifacts/ml_v1/full.joblib", "demo": "expanded"},
+]
+
 # Example files the Analyze CSV page can load with one click. Only these files can be
 # fetched through the API; the id is looked up here, never used as a path.
 EXAMPLES = [
@@ -28,4 +35,9 @@ EXAMPLES = [
      "title": "Held-out sample", "description": "400 real NSL-KDD records, labels removed"},
     {"id": "invalid", "file": "data/example_invalid.csv",
      "title": "A file with a mistake", "description": "shows what an error looks like"},
+]
+
+UPGRADED_EXAMPLES = [
+    {"id": "expanded", "file": "data/example_ml.csv",
+     "title": "Expanded example", "description": "NSL-KDD records for the compact and expanded models"},
 ]

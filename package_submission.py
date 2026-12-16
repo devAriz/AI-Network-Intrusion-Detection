@@ -1,7 +1,7 @@
 """Build a self-contained source ZIP or check it against this project folder.
 
 Run with Python 3.12 from the project folder. No installed packages are needed.
-The archive includes the data, saved evaluations and four trusted models.
+The archive includes the data, saved evaluations and six trusted models.
 Local environments and installed dependencies are intentionally excluded.
 """
 
@@ -32,6 +32,8 @@ REFERENCE_TEXT = {
 }
 # The Overview checks the exact evaluation bytes. .gitattributes preserves them.
 REFERENCE_BYTES = {
+    "data/raw/KDDTest+.txt": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+    "artifacts/ml_v1/freeze.json": "582a7eb6a2e9fe5f7fdf99a5b8178698b0e3f0e3c3e97b047ab3cb472008db5c",
     "data/raw/KDDTrain+.txt": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
     "data/prepared/nsl_kdd_train.csv": "7905598e18887a900a3f2bd408deaa0fd293be512757266a19f394c2c580d460",
     "data/prepared/nsl_kdd_train_extended.csv": "0e281bd2e12afbea6651541b533b9966a66bd06865039aa78c56742f091e42f4",
@@ -55,14 +57,22 @@ SOURCE_FILES = {
         predict_csv.py prepare_data.py prepare_extended.py serve_dashboard.py
         train_compare.py train_model.py validation_sensitivity.py
         verify_overview_data.py verify_stage3.py verify_stage6.py
+        ml_features.py ml_history.py ml_metrics.py ml_train.py ml_freeze.py
+        ml_evaluate.py ml_reference.py ml_examples.py ml_export.py requirements-ml.txt
     """,
+    "artifacts/ml_v1/": """
+        history.json features.json plan.json trials.json validation.npz compact.joblib full.joblib
+    """,
+    "data/": "example_ml.csv",
     "tests/": """
         test_api.py test_packaging.py test_prediction.py test_preparation.py
+        test_ml_protocol.py test_ml_inference.py test_ml_history.py
     """,
     "documentation/": """
         README.md DEMO_SCRIPT.md DEVELOPMENT_HISTORY.md FINAL_TEST_REPORT.md GROUP_RESPONSIBILITIES.md
         INSTALLATION_GUIDE.md PRESENTATION_GUIDE.md PROJECT_REPORT.md
         SYSTEM_ARCHITECTURE.md VIVA_GUIDE.md AI_Network_Intrusion_Detection.pptx
+        ML_HISTORICAL_AUDIT.md FEATURE_GUIDE.md
     """,
     "frontend/": """
         .gitignore README.md index.html package.json package-lock.json
@@ -97,6 +107,7 @@ SOURCE_FILES = {
 # checks that every other file in the repository is listed above, so none goes missing.
 DEVELOPMENT_ONLY = {
     "AGENTS.md", "CLAUDE.md", "OPUS_HANDOFF.md", "PROJECT_PROGRESS.md",
+    "ML_PROGRESS.md",
     "STAGE_2_HANDOFF.md", "STAGE_4_HANDOFF.md", "check-stage.ps1", "run-build.ps1",
 }
 
