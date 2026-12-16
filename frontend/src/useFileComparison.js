@@ -1,11 +1,10 @@
 import { useRef, useState } from "react";
 import { predict } from "./api.js";
-import { MODELS } from "./overview.js";
-import { analysisReady } from "./stats.js";
+import { analysisReady, comparisonModels } from "./stats.js";
 
 /**
- * Runs the other three models on the file the Analyze CSV page last analyzed, so Attack
- * Statistics can compare all four on the same records. Python (predict_csv.py through the
+ * Runs the other models on the file the Analyze CSV page last analyzed, so Attack
+ * Statistics can compare them on the same records. Python (predict_csv.py through the
  * local server) gives every label; nothing is reused from a different file.
  *
  * The answers belong to one analysis. When a new file or model is analyzed, or the file is
@@ -23,7 +22,7 @@ export default function useFileComparison(analyze) {
     const { result, file } = analyze;
     const runKey = result.analysisId;
     setState({ key: runKey, answers: {}, running: true });
-    for (const model of MODELS) {
+    for (const model of comparisonModels(result)) {
       if (model.id === result.model.id) continue;
       const answer = await predict(file.bytes, model.id);
       if (latestKey.current !== runKey) return; // the analysis changed meanwhile: drop it

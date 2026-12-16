@@ -14,12 +14,13 @@ export default function saveTextFile(text, fileName) {
 // "connections.csv" -> "connections"
 export const baseName = (fileName) => fileName.replace(/\.csv$/i, "");
 
+function escapeCell(value) {
+  return /[",\r\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
+}
+
 // Match the Python CSV writer for a subset of records, including quoted notes
 // containing commas or newlines. Never split a CSV into lines to filter it.
 export function filteredCsv(result, rowNumbers) {
-  function escapeCell(value) {
-    return /[",\r\n]/.test(value) ? '"' + value.replaceAll('"', '""') + '"' : value;
-  }
   const lines = [[...result.header, "prediction"].map(escapeCell).join(",")];
   for (const row of rowNumbers) {
     const cells = [...result.rows[row - 1], result.predictions[row - 1]];
@@ -28,13 +29,18 @@ export function filteredCsv(result, rowNumbers) {
   return lines.join("\r\n") + "\r\n";
 }
 
-// A CSV to start from: an ID column, the model's required columns in its order, and one
-// example row (the first record of the classroom demo that fits this model), so the file
-// can be analyzed as it is and then filled with real records.
+// Use the matching classroom record or the wider model's saved example. Never
+// fill an absent measurement with zero or with a value from another column.
 export function templateCsv(model, example) {
   const columns = ["connection_id", ...model.inputs];
-  const values = [example.id ?? "example-1", ...model.inputs.map((name) => String(example.values[name]).trim())];
-  return columns.join(",") + "\r\n" + values.join(",") + "\r\n";
+  const sample = example?.values ?? model.sample;
+  const values = [example?.id ?? sample.id ?? "example-1", ...model.inputs.map((name) => {
+    if (sample[name] == null || String(sample[name]).trim() === "") {
+      throw new Error(`The template is missing a value for ${name}.`);
+    }
+    return String(sample[name]).trim();
+  })];
+  return columns.join(",") + "\r\n" + values.map((v) => escapeCell(String(v))).join(",") + "\r\n";
 }
 
 export const templateName = (model) => `nids_template_${model.inputs.length}_columns.csv`;

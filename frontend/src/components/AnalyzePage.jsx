@@ -3,9 +3,10 @@ import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, FileText,
 import {
   COLUMN_HELP, COLUMN_LABELS, DEFAULT_MODEL_ID, formatCell, formatCount, getFile, getModel, MODELS, shortModelName,
 } from "../overview.js";
+import { isUpgraded, UPGRADED } from "../mlCatalog.js";
 import { RESULT_PAGE_SIZE, useExamples } from "../useAnalyzeState.js";
 import { describeColumns, inputText } from "../alerts.js";
-import explainError, { sentence } from "../explainError.js";
+import explainError, { sentence, smallerModel } from "../explainError.js";
 import { SERVER_DOWN } from "../api.js";
 import saveTextFile, { baseName, filteredCsv, firstLines, templateCsv, templateName } from "../download.js";
 import { ShapeIcon } from "./Breakdown.jsx";
@@ -14,6 +15,12 @@ import BusyBar from "./BusyBar.jsx";
 import "../analyze.css";
 
 function ModelStep({ model, onModel }) {
+  const upgraded = isUpgraded(model.id);
+  function downloadTemplate() {
+    const record = upgraded ? undefined : getFile(model.demo_dataset).records[0];
+    saveTextFile(templateCsv(model, record), templateName(model));
+  }
+
   return (
     <section className="step" aria-labelledby="step-model">
       <h3 id="step-model" className="step-title">
@@ -22,33 +29,47 @@ function ModelStep({ model, onModel }) {
       <div className="select-wrap">
         <label className="visually-hidden" htmlFor="analyze-model">Model</label>
         <select id="analyze-model" value={model.id} onChange={(event) => onModel(event.target.value)}>
-          {MODELS.map((m) => (
-            <option key={m.id} value={m.id}>{shortModelName(m)}</option>
-          ))}
+          <optgroup label="Original models">
+            {MODELS.map((m) => (
+              <option key={m.id} value={m.id}>{shortModelName(m)}</option>
+            ))}
+          </optgroup>
+          <optgroup label="Upgraded models">
+            {UPGRADED.map((m) => (
+              <option key={m.id} value={m.id}>{shortModelName(m)}{m.recommended && " · Recommended"}</option>
+            ))}
+          </optgroup>
         </select>
         <ChevronDown size={18} aria-hidden="true" />
       </div>
+      {upgraded && (
+        <p className="model-choice-note">
+          {model.recommended && <strong>Recommended by training validation. </strong>}
+          {model.algorithm} flags a record when its score reaches {model.threshold}.
+        </p>
+      )}
       <p className="needs-title">
         {model.id === DEFAULT_MODEL_ID && "The original Stage 3 model, used by default. "}
         Include these {model.inputs.length} columns in any order. Extra columns are kept.
       </p>
-      <p className="needs-names">
-        {model.inputs.map((column) => <code key={column}>{column}</code>)}
-      </p>
+      {!upgraded && (
+        <p className="needs-names">
+          {model.inputs.map((column) => <code key={column}>{column}</code>)}
+        </p>
+      )}
       <div className="template-line">
-        <button type="button" className="button button-quiet"
-          onClick={() => saveTextFile(templateCsv(model, getFile(model.demo_dataset).records[0]), templateName(model))}>
+        <button type="button" className="button button-quiet" onClick={downloadTemplate}>
           <Download size={16} aria-hidden="true" /> Download a template
         </button>
-        <span>These {model.inputs.length} columns plus an ID, with one example row from the classroom demo. Replace it with your own records.</span>
+        <span>Includes an optional ID and one {upgraded ? "NSL-KDD" : "classroom demo"} row. Replace it with your own records.</span>
       </div>
-      <details className="needs-details">
-        <summary>Column meanings and allowed values</summary>
-        <dl className="needs">
+      <details className="needs-details" key={model.id}>
+        <summary>{upgraded ? `All ${model.inputs.length} columns and allowed values` : "Column meanings and allowed values"}</summary>
+        <dl className={upgraded ? "needs wide-needs" : "needs"} tabIndex={upgraded ? 0 : undefined} aria-label="Required columns">
           {model.inputs.map((column) => (
             <div key={column}>
               <dt><code>{column}</code></dt>
-              <dd>{COLUMN_HELP[column][0]}: {COLUMN_HELP[column][1]}</dd>
+              <dd>{COLUMN_HELP[column][0]} — {COLUMN_HELP[column][1]}</dd>
             </div>
           ))}
         </dl>
@@ -57,10 +78,13 @@ function ModelStep({ model, onModel }) {
   );
 }
 
-function FileStep({ examples, retryExamples, file, running, onUpload, onExample, onClear }) {
+function FileStep({ examples, retryExamples, file, running, upgraded, onUpload, onExample, onClear }) {
   const [dragging, setDragging] = useState(false);
   const menuRef = useRef(null);
   const uploadRef = useRef(null);
+  const choices = upgraded && examples
+    ? [...examples].sort((a, b) => Number(b.id === "expanded") - Number(a.id === "expanded"))
+    : examples;
 
   function closeMenu() {
     menuRef.current.open = false;
@@ -134,7 +158,7 @@ function FileStep({ examples, retryExamples, file, running, onUpload, onExample,
             Try an example CSV
           </summary>
           <ul className="examples-panel">
-            {examples.map((example) => (
+            {choices.map((example) => (
               <li key={example.id}>
                 <button type="button" onClick={() => pickExample(example)}>
                   <strong>{example.title}</strong>
@@ -147,6 +171,11 @@ function FileStep({ examples, retryExamples, file, running, onUpload, onExample,
         )}
       </div>
       <p className="drop-hint" id="file-hint">Or drop a UTF-8 CSV here. Up to 20 MB and 100,000 lines.</p>
+      {upgraded && (
+        <p className="model-choice-note">
+          Choose <strong>Expanded example</strong> to try this model. The classroom demos and 400-record sample have fewer columns.
+        </p>
+      )}
       <p className="file-status" aria-live="polite">
         {running
           ? `Analyzing ${file?.name ?? "the file"}…`
@@ -158,10 +187,14 @@ function FileStep({ examples, retryExamples, file, running, onUpload, onExample,
   );
 }
 
-function ErrorPanel({ error, model, onRetry, onClear }) {
+function ErrorPanel({ error, model, onRetry, onClear, examples, onExample, onModel }) {
   // The hint is about the model that produced this error, even if another is selected now.
   const errorModel = error.modelId ? getModel(error.modelId) : model;
   const hint = error.serverDown ? null : explainError(error.message, errorModel, error.columns);
+  const missing = /^required column '.+?' is missing/.test(error.message);
+  const alternative = missing && smallerModel(errorModel, error.columns);
+  const expanded = missing && isUpgraded(errorModel.id) && examples && examples.find((e) => e.id === "expanded");
+  const missingNames = missing && error.columns && errorModel.inputs.filter((name) => !error.columns.includes(name));
   return (
     <section className="analyze-error" role="alert" aria-labelledby="error-title">
       <h3 id="error-title" className="section-title">
@@ -176,14 +209,31 @@ function ErrorPanel({ error, model, onRetry, onClear }) {
       )}
       <p className="error-message">{sentence(error.message)}</p>
       {hint && <p className="error-hint">{hint}</p>}
+      {missingNames?.length > 1 && (
+        <details className="needs-details">
+          <summary>Show all {missingNames.length} missing columns</summary>
+          <p className="needs-names">{missingNames.map((name) => <code key={name}>{name}</code>)}</p>
+        </details>
+      )}
       {!error.serverDown && !error.retryable && (
         <p className="error-next">
-          Nothing was labelled. Fix the file and upload it again, choose another model, or try an
-          example.
+          Nothing was labelled. {alternative
+            ? `Your header includes all ${alternative.inputs.length} columns needed by the smaller model below. Switching models checks the same file again.`
+            : "Fix the file and upload it again, choose another model, or try an example."}
         </p>
       )}
-      {(onRetry || onClear) && (
+      {(onRetry || onClear || alternative || expanded) && (
         <div className="file-recovery">
+          {alternative && (
+            <button type="button" className="button button-outline" onClick={() => onModel(alternative.id)}>
+              Use {shortModelName(alternative)}
+            </button>
+          )}
+          {expanded && (
+            <button type="button" className="button button-outline" onClick={() => onExample(expanded)}>
+              Try the expanded example
+            </button>
+          )}
           {onRetry && <button type="button" className="button button-outline" onClick={onRetry}>Try again</button>}
           {onClear && <button type="button" className="text-button" onClick={onClear}>Dismiss</button>}
         </div>
@@ -211,7 +261,7 @@ function ResultInspector({ result, row, columns }) {
   const prediction = result.predictions[row - 1];
   const { inputs, idIndex, others } = columns;
   return (
-    <section className="inspector" id="record-inspector" tabIndex={-1} aria-labelledby="result-inspector-title">
+    <section className="inspector" id="record-inspector" tabIndex={result.header.length >= 16 ? 0 : -1} aria-labelledby="result-inspector-title">
       <h4 id="result-inspector-title" className="section-title">Selected record</h4>
       <div aria-live="polite">
         <p className="inspector-head">
@@ -228,7 +278,7 @@ function ResultInspector({ result, row, columns }) {
       <dl className="values">
         {inputs.map(({ name, index }) => (
           <div key={name}>
-            <dt>{COLUMN_LABELS[name] ?? name}</dt>
+            <dt title={name}>{COLUMN_LABELS[name] ?? name}</dt>
             <dd>{formatCell(inputText(values, index))}</dd>
           </div>
         ))}
@@ -268,6 +318,7 @@ function ResultsTable({ result, rows, page, onPage, selectedRow, onSelect, colum
 
   function turnPage(next) {
     onPage(next);
+    tableRef.current.scrollTop = 0;
     tableRef.current.focus();
     tableRef.current.scrollIntoView({ block: "start" });
   }
@@ -431,10 +482,13 @@ function Results({ state }) {
           </button>
         )}
       </div>
-      <div className="results-body">
+      {result.header.length >= 16 && rows.length > 0 && (
+        <p className="table-key">Scroll across for more columns or select a row to read its values together.</p>
+      )}
+      <div className={result.header.length >= 16 ? "results-body wide-records" : "results-body"} key={result.analysisId}>
         <ResultsTable result={result} rows={rows} page={page} onPage={actions.setPage}
           selectedRow={selectedRow} onSelect={actions.selectRow} columns={columns} search={search} />
-        {selectedRow && <ResultInspector result={result} row={selectedRow} columns={columns} />}
+        {selectedRow && <ResultInspector key={selectedRow} result={result} row={selectedRow} columns={columns} />}
       </div>
       <details className="download-preview">
         <summary>Preview the downloaded file</summary>
@@ -469,7 +523,7 @@ export default function AnalyzePage({ state }) {
 
       <div className="steps">
         <ModelStep model={model} onModel={actions.changeModel} />
-        <FileStep examples={examples} retryExamples={retryExamples} file={file} running={running}
+        <FileStep examples={examples} retryExamples={retryExamples} file={file} running={running} upgraded={isUpgraded(model.id)}
           onUpload={actions.uploadFile} onExample={actions.loadExample} onClear={actions.clearFile} />
       </div>
 
@@ -480,6 +534,7 @@ export default function AnalyzePage({ state }) {
         </section>
       )}
       {error && <ErrorPanel error={error} model={model}
+        examples={examples} onExample={actions.loadExample} onModel={actions.changeModel}
         onRetry={error.retryable ? actions.retry : null} onClear={!file ? actions.clearFile : null} />}
       {!error && result && <Results state={state} />}
       {!error && !result && !examplesUnavailable && (

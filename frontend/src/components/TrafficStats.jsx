@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { ArrowRight, Scale } from "lucide-react";
 import { COLUMN_LABELS, formatCount, getDatasetInfo, MODELS } from "../overview.js";
-import { agreement, disagreements, modelResults, trafficDistributions } from "../stats.js";
+import { agreement, comparisonModels, disagreements, modelResults, trafficDistributions } from "../stats.js";
 import { plural, rowList } from "../alerts.js";
 import { ShapeIcon } from "./Breakdown.jsx";
 import "../stats.css";
@@ -43,30 +43,35 @@ function Distribution({ column, bins, largest, total }) {
   );
 }
 
-// All four models on the same records: how many each flags and how often it agrees with the
+// Models on the same records: how many each flags and how often it agrees with the
 // model that labelled this source.
 function ModelComparison({ source, comparison }) {
   const fromPython = source.id === "analysis";
   const results = modelResults(source, fromPython ? comparison.answers : {});
   const base = results[source.model.id];
   const total = source.predictions.length;
-  const known = MODELS.filter((m) => results[m.id]);
-  const complete = known.length === MODELS.length;
+  const models = comparisonModels(source);
+  const upgraded = models.length > MODELS.length;
+  const count = upgraded ? "six" : "four";
+  const known = models.filter((m) => results[m.id]);
+  const complete = known.length === models.length;
   const split = complete ? disagreements(results) : [];
   const readable = known.filter((m) => results[m.id].ok).length;
   const serverDown = Object.values(comparison.answers).some((a) => a.serverDown);
 
   return (
     <section className="model-compare" aria-labelledby="model-compare-title">
-      <h4 id="model-compare-title" className="subsection-title"><Scale size={18} aria-hidden="true" /> All four models on this file</h4>
+      <h4 id="model-compare-title" className="subsection-title"><Scale size={18} aria-hidden="true" />
+        {upgraded ? "Original and upgraded models on this file" : "All four original models on this file"}
+      </h4>
       {fromPython && !comparison.asked ? (
         <div className="compare-ask">
           <p>
-            The other three models haven&apos;t labelled this file yet. Python will run each one on the
-            same {plural(total, "record", "records", formatCount)}; the file stays on this computer.
+            Python will check the other {upgraded ? "five" : "three"} models on the same {plural(total, "record", "records", formatCount)}.
+            {" "}If any columns are missing, you’ll see which models need them. The file stays on this computer.
           </p>
           <button type="button" className="button button-outline" onClick={comparison.compare}>
-            Compare all four models on this file
+            Compare all {count} models on this file
           </button>
         </div>
       ) : (
@@ -82,11 +87,11 @@ function ModelComparison({ source, comparison }) {
                   <th scope="col">Model</th>
                   <th scope="col" className="num">Suspicious</th>
                   <th scope="col" className="num">Normal</th>
-                  <th scope="col" className="num">Same label as the model above</th>
+                  <th scope="col" className="num">Agrees with selected model</th>
                 </tr>
               </thead>
               <tbody aria-live="polite">
-                {MODELS.map((m) => {
+                {models.map((m) => {
                   const r = results[m.id];
                   const isBase = m.id === source.model.id;
                   return (

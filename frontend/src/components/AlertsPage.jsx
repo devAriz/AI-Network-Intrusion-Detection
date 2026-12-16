@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 import { COLUMN_LABELS, formatCell, formatCount, getFile, getModel, HELDOUT_SET } from "../overview.js";
+import { isUpgraded } from "../mlCatalog.js";
 import { SERVER_DOWN } from "../api.js";
 import { useExamples } from "../useAnalyzeState.js";
 import { sentence } from "../explainError.js";
@@ -29,6 +30,22 @@ function InputValues({ cells, inputs }) {
   );
 }
 
+// Keep the three shared measurements visible across cards. A full record
+// can have forty inputs, so reveal the rest on request for that record only.
+function CardInputs({ cells, inputs }) {
+  if (inputs.length <= 9) return <InputValues cells={cells} inputs={inputs} />;
+  const otherInputs = inputs.slice(3);
+  return (
+    <>
+      <InputValues cells={cells} inputs={inputs.slice(0, 3)} />
+      <details className="card-fields">
+        <summary>Show {otherInputs.length} more inputs</summary>
+        <InputValues cells={cells} inputs={otherInputs} />
+      </details>
+    </>
+  );
+}
+
 function AlertCard({ result, row, columns }) {
   const cells = result.rows[row - 1];
   const id = columns.idIndex >= 0 ? cells[columns.idIndex] : null;
@@ -40,16 +57,14 @@ function AlertCard({ result, row, columns }) {
         <span className="inspector-of">of {formatCount(result.rows.length)}</span>
         {id && <span className="inspector-id">{id}</span>}
       </p>
-      <InputValues cells={cells} inputs={columns.inputs} />
+      <CardInputs cells={cells} inputs={columns.inputs} />
       {columns.others.length > 0 && (
-        <dl className="values is-muted alert-others">
-          {columns.others.map(({ name, index }) => (
-            <div key={`${name}-${index}`}>
-              <dt>{Object.hasOwn(COLUMN_LABELS, name) ? COLUMN_LABELS[name] : name || `Column ${index + 1}`}</dt>
-              <dd>{cells[index] === "" ? "(empty)" : cells[index]}</dd>
-            </div>
-          ))}
-        </dl>
+        columns.others.length > 9
+          ? <details className="card-fields">
+              <summary>{columns.others.length} extra columns in this file</summary>
+              <ExtraValues cells={cells} others={columns.others} />
+            </details>
+          : <ExtraValues cells={cells} others={columns.others} />
       )}
     </li>
   );
@@ -65,7 +80,7 @@ function GroupCard({ result, group, columns }) {
         <ShapeIcon label="Suspicious" />
         <span className="alert-row">{title}</span>
       </p>
-      <InputValues cells={result.rows[group.rows[0] - 1]} inputs={columns.inputs} />
+      <CardInputs cells={result.rows[group.rows[0] - 1]} inputs={columns.inputs} />
       <p className="group-rows">
         {capitalize(rowList(group.rows))}
         {ids && <> · {ids.join(", ")}</>}
@@ -76,6 +91,19 @@ function GroupCard({ result, group, columns }) {
 
 const otherName = (name, index) =>
   Object.hasOwn(COLUMN_LABELS, name) ? COLUMN_LABELS[name] : name || `Column ${index + 1}`;
+
+function ExtraValues({ cells, others }) {
+  return (
+    <dl className="values is-muted alert-others">
+      {others.map(({ name, index }) => (
+        <div key={`${name}-${index}`}>
+          <dt title={name}>{otherName(name, index)}</dt>
+          <dd>{cells[index] === "" ? "(empty)" : cells[index]}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
 
 // One line per alert, with the values the model read. Selecting a row shows its details.
 function AlertTable({ result, rows, columns, selectedRow, onSelect, sizeOf }) {
@@ -88,7 +116,7 @@ function AlertTable({ result, rows, columns, selectedRow, onSelect, sizeOf }) {
             <th scope="col" className="num">Row</th>
             {columns.idIndex >= 0 && <th scope="col">ID</th>}
             {columns.inputs.map(({ name }) => (
-              <th key={name} scope="col" className={NUMERIC.has(name) ? "num" : undefined} title={name}>{COLUMN_LABELS[name] ?? name}</th>
+              <th key={name} scope="col" className={TEXT_COLUMNS.has(name) ? undefined : "num"} title={name}>{COLUMN_LABELS[name] ?? name}</th>
             ))}
             {sizeOf && <th scope="col" className="num" title="How many alerts, this one included, have exactly these inputs">Alerts with these inputs</th>}
           </tr>
@@ -109,7 +137,7 @@ function AlertTable({ result, rows, columns, selectedRow, onSelect, sizeOf }) {
                 </td>
                 {columns.idIndex >= 0 && <td>{cells[columns.idIndex]}</td>}
                 {columns.inputs.map(({ name, index }) => (
-                  <td key={name} className={NUMERIC.has(name) ? "num" : undefined}>{formatCell(inputText(cells, index))}</td>
+                  <td key={name} className={TEXT_COLUMNS.has(name) ? undefined : "num"}>{formatCell(inputText(cells, index))}</td>
                 ))}
                 {sizeOf && <td className="num">{sizeOf(row) > 1 ? formatCount(sizeOf(row)) : "–"}</td>}
               </tr>
@@ -120,7 +148,7 @@ function AlertTable({ result, rows, columns, selectedRow, onSelect, sizeOf }) {
     </div>
   );
 }
-const NUMERIC = new Set(["duration_seconds", "bytes_sent", "bytes_received", "wrong_fragment", "urgent", "land"]);
+const TEXT_COLUMNS = new Set(["protocol_type", "service", "flag"]);
 
 // Everything about the selected alert: what the model read, the rest of the row, the other
 // alerts with the same inputs, and which traffic filters it matches.
@@ -131,7 +159,7 @@ function AlertDetails({ result, row, columns, twins }) {
   const tags = TRAFFIC_FILTERS.filter((f) => f.test(values));
   const others = twins ? twins.filter((r) => r !== row) : [];
   return (
-    <section className="inspector" id="alert-details" tabIndex={-1} aria-labelledby="alert-details-title">
+    <section className="inspector" id="alert-details" tabIndex={result.header.length >= 16 ? 0 : -1} aria-labelledby="alert-details-title">
       <h4 id="alert-details-title" className="section-title">Alert details</h4>
       <div aria-live="polite">
         <p className="inspector-head">
@@ -146,14 +174,7 @@ function AlertDetails({ result, row, columns, twins }) {
       {columns.others.length > 0 && (
         <>
           <p className="values-heading">Also in the file</p>
-          <dl className="values is-muted">
-            {columns.others.map(({ name, index }) => (
-              <div key={`${name}-${index}`}>
-                <dt>{otherName(name, index)}</dt>
-                <dd>{cells[index] === "" ? "(empty)" : cells[index]}</dd>
-              </div>
-            ))}
-          </dl>
+          <ExtraValues cells={cells} others={columns.others} />
         </>
       )}
       {tags.length > 0 && (
@@ -266,6 +287,8 @@ function AlertList({ analyze, alerts }) {
 
   function turnPage(next) {
     alerts.actions.setPage(next);
+    const table = listRef.current.querySelector(".table-wrap");
+    if (table) table.scrollTop = 0;
     listRef.current.focus();
     listRef.current.scrollIntoView({ block: "start" });
   }
@@ -384,9 +407,12 @@ function AlertList({ analyze, alerts }) {
               </button>
             </p>
           )}
+          {table && shown.length > 0 && columns.inputs.length > 9 && (
+            <p className="table-key">Scroll across for more columns or select a row to read its values together.</p>
+          )}
           {table ? (
             shown.length > 0 && (
-              <div className="results-body" ref={listRef} tabIndex={-1}>
+              <div className={result.header.length >= 16 ? "results-body wide-records" : "results-body"} ref={listRef} tabIndex={-1}>
                 <AlertTable result={result} rows={shown} columns={columns} selectedRow={selectedRow}
                   onSelect={(row) => {
                     alerts.actions.selectRow(row);
@@ -395,7 +421,7 @@ function AlertList({ analyze, alerts }) {
                       requestAnimationFrame(() => document.getElementById("alert-details")?.focus());
                     }
                   }} sizeOf={twinsOf && ((row) => twinsOf(row).length)} />
-                <AlertDetails result={result} row={selectedRow} columns={columns} twins={twinsOf && twinsOf(selectedRow)} />
+                <AlertDetails key={selectedRow} result={result} row={selectedRow} columns={columns} twins={twinsOf && twinsOf(selectedRow)} />
               </div>
             )
           ) : (
@@ -439,9 +465,10 @@ function StartPanel({ analyze }) {
       </section>
     );
   }
-  // The classroom demo that fits the selected model, and the real held-out sample.
-  const demo = examples?.find((e) => e.file === getFile(model.demo_dataset).path);
-  const sample = examples?.find((e) => e.file === getFile("sample").path);
+  // The 400-record sample has nine inputs. Only offer compatible examples here.
+  const upgraded = isUpgraded(model.id);
+  const demo = examples?.find((e) => upgraded ? e.id === "expanded" : e.file === getFile(model.demo_dataset).path);
+  const sample = !upgraded && examples?.find((e) => e.file === getFile("sample").path);
   return (
     <section className="start" aria-labelledby="start-title">
       <h3 id="start-title" className="section-title">No file analyzed yet</h3>
@@ -451,13 +478,15 @@ function StartPanel({ analyze }) {
       </p>
       <div className="start-choices">
         <button type="button" className="start-choice is-primary" disabled={!demo} onClick={() => actions.loadExample(demo)}>
-          <strong>Show alerts for the classroom demo</strong>
+          <strong>Show alerts for the {upgraded ? "expanded example" : "classroom demo"}</strong>
           <span>{demo ? `${demo.file.split("/").pop()}: ${demo.description}` : examples ? "Unavailable" : "Loading…"}</span>
         </button>
-        <button type="button" className="start-choice" disabled={!sample} onClick={() => actions.loadExample(sample)}>
-          <strong>Show alerts for the held-out sample</strong>
-          <span>{sample ? `${sample.file.split("/").pop()}: ${sample.description}` : examples ? "Unavailable" : "Loading…"}</span>
-        </button>
+        {!upgraded && (
+          <button type="button" className="start-choice" disabled={!sample} onClick={() => actions.loadExample(sample)}>
+            <strong>Show alerts for the held-out sample</strong>
+            <span>{sample ? `${sample.file.split("/").pop()}: ${sample.description}` : examples ? "Unavailable" : "Loading…"}</span>
+          </button>
+        )}
       </div>
       <p className="start-other">
         Model: <strong>{model.name}</strong>. To use your own file or another model,{" "}
@@ -493,7 +522,7 @@ export default function AlertsPage({ analyze, alerts }) {
   const { result, error, running, file, model } = analyze;
   let body;
   if (error) body = <AlertsError error={error} actions={analyze.actions} />;
-  else if (result) body = <AlertList analyze={analyze} alerts={alerts} />;
+  else if (result) body = <AlertList key={result.analysisId} analyze={analyze} alerts={alerts} />;
   else if (running) body = <p className="results-empty" role="status">Analyzing {file?.name ?? "the file"} with {model.name}…<BusyBar /></p>;
   else body = <StartPanel analyze={analyze} />;
 

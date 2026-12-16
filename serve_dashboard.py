@@ -41,7 +41,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import predict_csv
-from model_catalog import EXAMPLES, MODELS
+from model_catalog import EXAMPLES, MODELS, UPGRADED_EXAMPLES, UPGRADED_MODELS
 
 PROJECT_FOLDER = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_FOLDER = os.path.join(PROJECT_FOLDER, "frontend")
@@ -62,8 +62,9 @@ LOCAL_PORTS = (PORT, 5173, 4173)
 ALLOWED_HOSTS = {f"{name}:{port}" for name in ("127.0.0.1", "localhost") for port in LOCAL_PORTS}
 ALLOWED_ORIGINS = {f"http://{host}" for host in ALLOWED_HOSTS}
 
-MODELS_BY_ID = {model["id"]: model for model in MODELS}
-EXAMPLES_BY_ID = {example["id"]: example for example in EXAMPLES}
+MODELS_BY_ID = {model["id"]: model for model in MODELS + UPGRADED_MODELS}
+EXAMPLES_BY_ID = {example["id"]: example for example in EXAMPLES + UPGRADED_EXAMPLES}
+UPGRADED_IDS = {model["id"] for model in UPGRADED_MODELS}
 _loaded_models = {}
 _model_lock = threading.Lock()
 
@@ -73,7 +74,11 @@ def get_model(model_id):
     with _model_lock:
         if model_id not in _loaded_models:
             path = os.path.join(PROJECT_FOLDER, MODELS_BY_ID[model_id]["model_path"])
-            _loaded_models[model_id] = predict_csv.load_model(path)
+            model = predict_csv.load_model(path)
+            expected_id = model_id if model_id in UPGRADED_IDS else None
+            if model.id != expected_id:
+                raise predict_csv.ModelError(f"'{path}' does not contain the expected model '{model_id}'.")
+            _loaded_models[model_id] = model
         return _loaded_models[model_id]
 
 
@@ -110,12 +115,15 @@ def analyze(data, model_id):
         raise predict_csv.InputError(f"the file has more than {MAX_LINES:,} lines, the limit for this page.")
     text = predict_csv.decode_upload(data)
     model = get_model(model_id)
+    name = model.name if model_id in UPGRADED_IDS else MODELS_BY_ID[model_id]["name"]
     try:
         header, rows, values = predict_csv.read_rows(io.StringIO(text, newline=""),
                                                      model.features, model.categories)
     except predict_csv.InputError as error:
         error.columns = header_names(text)   # lets the page give an exact hint
+        error.model_name = name
         raise
+    del text
     predictions = predict_csv.predict(model, values)
     total = len(predictions)
     counts = {label: predictions.count(label) for label in predict_csv.LABELS}
@@ -127,7 +135,10 @@ def analyze(data, model_id):
     positions = predict_csv.find_feature_columns(header, model.features)
     pattern_of = {}
     patterns = [pattern_of.setdefault(tuple(row_values), len(pattern_of)) for row_values in values]
+    # Release the wider numeric tables before building both in-memory downloads.
+    del values, pattern_of
     return {
+        "model": {"id": model_id, "name": name},
         "header": header,
         "rows": rows,
         "predictions": predictions,
@@ -282,7 +293,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             return self.send_json(200, {"ok": True})
         if path == "/api/examples":
             return self.send_json(200, [{k: e[k] for k in ("id", "title", "description", "file")}
-                                        for e in EXAMPLES])
+                                        for e in EXAMPLES_BY_ID.values()])
         if path.startswith("/api/examples/"):
             example = EXAMPLES_BY_ID.get(path.removeprefix("/api/examples/"))
             if example is None:
@@ -344,7 +355,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
             if len(data) != length:
                 return self.send_json(400, {"ok": False, **about, "error": "the upload was cut off. Try again."})
             result = analyze(data, model_id)
-            return self.send_json(200, {"ok": True, **about, **result})
+            return self.send_json(200, {"ok": True, **result})
         except predict_csv.ModelError as error:
             # The user can still view the dashboard and try another model.
             print(f"Model {model_id} unavailable: {error}", file=sys.stderr)
@@ -353,6 +364,7 @@ class DashboardHandler(SimpleHTTPRequestHandler):
         except predict_csv.InputError as error:
             # The file was checked and can't be used: a normal answer, not a server failure,
             # so it is sent with status 200 and "ok": false (and the browser console stays clean).
+            about["model"]["name"] = getattr(error, "model_name", model["name"])
             return self.send_json(200, {"ok": False, **about, "error": str(error),
                                         "columns": getattr(error, "columns", None)})
         except TimeoutError:

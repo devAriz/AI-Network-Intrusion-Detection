@@ -3,8 +3,9 @@
 // runs a model or guesses an attack type (the models only answer Normal or Suspicious).
 import { describeColumns, inputText, stripLikePython } from "./alerts.js";
 import { getResult, LABELS, MODELS } from "./overview.js";
+import { ANALYSIS_MODELS, isUpgraded, UPGRADED } from "./mlCatalog.js";
 
-// These three measurements are read by all four models, so every source has them.
+// These three measurements are read by every model, so every source has them.
 export const TRAFFIC_COLUMNS = ["duration_seconds", "bytes_sent", "bytes_received"];
 
 // The ranges each measurement is counted in. Zero always has its own range, because "no
@@ -49,11 +50,13 @@ export function trafficSources(overview, analyze) {
   const sources = [];
   if (analysisReady(analyze)) {
     const { result } = analyze;
-    const at = Object.fromEntries(describeColumns(result).inputs.map(({ name, index }) => [name, index]));
+    const { header, inputs } = describeColumns(result);
+    const at = Object.fromEntries(inputs.map(({ name, index }) => [name, index]));
     sources.push({
       id: "analysis",
       key: `analysis:${result.analysisId}`,
       fileName: result.fileName,
+      header,
       model: result.model,
       predictions: result.predictions,
       counts: result.counts,
@@ -110,6 +113,15 @@ function labelCounts(predictions) {
   };
 }
 
+// The historical Overview has saved results for four models only. A wider
+// upload keeps its six-model comparison even after switching to the original tree.
+export function comparisonModels(source) {
+  if (source.id === "overview") return MODELS;
+  if (isUpgraded(source.model.id)) return ANALYSIS_MODELS;
+  const names = new Set(source.header?.map(stripLikePython));
+  return UPGRADED.some((m) => m.inputs.every((name) => names.has(name))) ? ANALYSIS_MODELS : MODELS;
+}
+
 /**
  * Every model's labels for the source's file, or why a model can't read it.
  * - Overview files: the predictions saved in overview.json (made by predict_csv.py).
@@ -118,7 +130,7 @@ function labelCounts(predictions) {
  */
 export function modelResults(source, fetched = {}) {
   const results = {};
-  for (const model of MODELS) {
+  for (const model of comparisonModels(source)) {
     if (model.id === source.model.id) {
       results[model.id] = labelCounts(source.predictions);
     } else if (source.id === "overview") {

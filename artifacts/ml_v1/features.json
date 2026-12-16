@@ -1,0 +1,589 @@
+{
+  "constants": [
+    "num_outbound_cmds"
+  ],
+  "development_rows": 100778,
+  "inputs": {
+    "bytes_received": {
+      "categories": null,
+      "field": 6,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        400291060.0
+      ],
+      "unique": 7597
+    },
+    "bytes_sent": {
+      "categories": null,
+      "field": 5,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        1379963888.0
+      ],
+      "unique": 2811
+    },
+    "count": {
+      "categories": null,
+      "field": 23,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        511.0
+      ],
+      "unique": 512
+    },
+    "diff_srv_rate": {
+      "categories": null,
+      "field": 30,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 94
+    },
+    "dst_host_count": {
+      "categories": null,
+      "field": 32,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        255.0
+      ],
+      "unique": 256
+    },
+    "dst_host_diff_srv_rate": {
+      "categories": null,
+      "field": 35,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 101
+    },
+    "dst_host_rerror_rate": {
+      "categories": null,
+      "field": 40,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 101
+    },
+    "dst_host_same_src_port_rate": {
+      "categories": null,
+      "field": 36,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 101
+    },
+    "dst_host_same_srv_rate": {
+      "categories": null,
+      "field": 34,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 101
+    },
+    "dst_host_serror_rate": {
+      "categories": null,
+      "field": 38,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 101
+    },
+    "dst_host_srv_count": {
+      "categories": null,
+      "field": 33,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        255.0
+      ],
+      "unique": 256
+    },
+    "dst_host_srv_diff_host_rate": {
+      "categories": null,
+      "field": 37,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 68
+    },
+    "dst_host_srv_rerror_rate": {
+      "categories": null,
+      "field": 41,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 101
+    },
+    "dst_host_srv_serror_rate": {
+      "categories": null,
+      "field": 39,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 100
+    },
+    "duration_seconds": {
+      "categories": null,
+      "field": 1,
+      "kind": "duration",
+      "missing": 0,
+      "range": [
+        0.0,
+        42888.0
+      ],
+      "unique": 2060
+    },
+    "flag": {
+      "categories": [
+        "OTH",
+        "REJ",
+        "RSTO",
+        "RSTOS0",
+        "RSTR",
+        "S0",
+        "S1",
+        "S2",
+        "S3",
+        "SF",
+        "SH"
+      ],
+      "field": 4,
+      "kind": "category",
+      "missing": 0,
+      "range": null,
+      "unique": 11
+    },
+    "hot": {
+      "categories": null,
+      "field": 10,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        77.0
+      ],
+      "unique": 26
+    },
+    "is_guest_login": {
+      "categories": null,
+      "field": 22,
+      "kind": "zero_or_one",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 2
+    },
+    "is_host_login": {
+      "categories": null,
+      "field": 21,
+      "kind": "zero_or_one",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 2
+    },
+    "land": {
+      "categories": null,
+      "field": 7,
+      "kind": "zero_or_one",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 2
+    },
+    "logged_in": {
+      "categories": null,
+      "field": 12,
+      "kind": "zero_or_one",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 2
+    },
+    "num_access_files": {
+      "categories": null,
+      "field": 19,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        8.0
+      ],
+      "unique": 9
+    },
+    "num_compromised": {
+      "categories": null,
+      "field": 13,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        7479.0
+      ],
+      "unique": 61
+    },
+    "num_failed_logins": {
+      "categories": null,
+      "field": 11,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        4.0
+      ],
+      "unique": 5
+    },
+    "num_file_creations": {
+      "categories": null,
+      "field": 17,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        43.0
+      ],
+      "unique": 32
+    },
+    "num_outbound_cmds": {
+      "categories": null,
+      "field": 20,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        0.0
+      ],
+      "unique": 1
+    },
+    "num_root": {
+      "categories": null,
+      "field": 16,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        7468.0
+      ],
+      "unique": 57
+    },
+    "num_shells": {
+      "categories": null,
+      "field": 18,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        2.0
+      ],
+      "unique": 3
+    },
+    "protocol_type": {
+      "categories": [
+        "icmp",
+        "tcp",
+        "udp"
+      ],
+      "field": 2,
+      "kind": "category",
+      "missing": 0,
+      "range": null,
+      "unique": 3
+    },
+    "rerror_rate": {
+      "categories": null,
+      "field": 27,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 82
+    },
+    "root_shell": {
+      "categories": null,
+      "field": 14,
+      "kind": "zero_or_one",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 2
+    },
+    "same_srv_rate": {
+      "categories": null,
+      "field": 29,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 101
+    },
+    "serror_rate": {
+      "categories": null,
+      "field": 25,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 89
+    },
+    "service": {
+      "categories": [
+        "IRC",
+        "X11",
+        "Z39_50",
+        "aol",
+        "auth",
+        "bgp",
+        "courier",
+        "csnet_ns",
+        "ctf",
+        "daytime",
+        "discard",
+        "domain",
+        "domain_u",
+        "echo",
+        "eco_i",
+        "ecr_i",
+        "efs",
+        "exec",
+        "finger",
+        "ftp",
+        "ftp_data",
+        "gopher",
+        "harvest",
+        "hostnames",
+        "http",
+        "http_2784",
+        "http_443",
+        "http_8001",
+        "imap4",
+        "iso_tsap",
+        "klogin",
+        "kshell",
+        "ldap",
+        "link",
+        "login",
+        "mtp",
+        "name",
+        "netbios_dgm",
+        "netbios_ns",
+        "netbios_ssn",
+        "netstat",
+        "nnsp",
+        "nntp",
+        "ntp_u",
+        "other",
+        "pm_dump",
+        "pop_2",
+        "pop_3",
+        "printer",
+        "private",
+        "red_i",
+        "remote_job",
+        "rje",
+        "shell",
+        "smtp",
+        "sql_net",
+        "ssh",
+        "sunrpc",
+        "supdup",
+        "systat",
+        "telnet",
+        "tftp_u",
+        "tim_i",
+        "time",
+        "urh_i",
+        "urp_i",
+        "uucp",
+        "uucp_path",
+        "vmnet",
+        "whois"
+      ],
+      "field": 3,
+      "kind": "category",
+      "missing": 0,
+      "range": null,
+      "unique": 70
+    },
+    "srv_count": {
+      "categories": null,
+      "field": 24,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        511.0
+      ],
+      "unique": 508
+    },
+    "srv_diff_host_rate": {
+      "categories": null,
+      "field": 31,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 59
+    },
+    "srv_rerror_rate": {
+      "categories": null,
+      "field": 28,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 60
+    },
+    "srv_serror_rate": {
+      "categories": null,
+      "field": 26,
+      "kind": "rate",
+      "missing": 0,
+      "range": [
+        0.0,
+        1.0
+      ],
+      "unique": 82
+    },
+    "su_attempted": {
+      "categories": null,
+      "field": 15,
+      "kind": "su",
+      "missing": 0,
+      "range": [
+        0.0,
+        2.0
+      ],
+      "unique": 3
+    },
+    "urgent": {
+      "categories": null,
+      "field": 9,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        2.0
+      ],
+      "unique": 3
+    },
+    "wrong_fragment": {
+      "categories": null,
+      "field": 8,
+      "kind": "count",
+      "missing": 0,
+      "range": [
+        0.0,
+        3.0
+      ],
+      "unique": 3
+    }
+  },
+  "strong_rank_correlations": [
+    {
+      "left": "serror_rate",
+      "right": "srv_serror_rate",
+      "spearman": 0.9763024477977533
+    },
+    {
+      "left": "serror_rate",
+      "right": "dst_host_serror_rate",
+      "spearman": 0.9525196685099233
+    },
+    {
+      "left": "serror_rate",
+      "right": "dst_host_srv_serror_rate",
+      "spearman": 0.9432772615490679
+    },
+    {
+      "left": "srv_serror_rate",
+      "right": "dst_host_serror_rate",
+      "spearman": 0.9384213685765397
+    },
+    {
+      "left": "srv_serror_rate",
+      "right": "dst_host_srv_serror_rate",
+      "spearman": 0.962727858523752
+    },
+    {
+      "left": "rerror_rate",
+      "right": "srv_rerror_rate",
+      "spearman": 0.9695103349191051
+    },
+    {
+      "left": "rerror_rate",
+      "right": "dst_host_srv_rerror_rate",
+      "spearman": 0.9073373451121636
+    },
+    {
+      "left": "srv_rerror_rate",
+      "right": "dst_host_srv_rerror_rate",
+      "spearman": 0.9198760179470213
+    },
+    {
+      "left": "dst_host_srv_count",
+      "right": "dst_host_same_srv_rate",
+      "spearman": 0.9336961499328249
+    },
+    {
+      "left": "dst_host_serror_rate",
+      "right": "dst_host_srv_serror_rate",
+      "spearman": 0.9390515540759818
+    }
+  ]
+}

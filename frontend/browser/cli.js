@@ -11,9 +11,12 @@ const PYTHON = process.env.NIDS_PYTHON ||
   [join(PROJECT, ".venv312", "Scripts", "python.exe"), join(PROJECT, ".venv", "Scripts", "python.exe")].find(existsSync);
 
 // The model list, read from model_catalog.py so the tests never drift from the server's list.
-export const MODELS = [...readFileSync(join(PROJECT, "model_catalog.py"), "utf8")
+const ALL_MODELS = [...readFileSync(join(PROJECT, "model_catalog.py"), "utf8")
   .matchAll(/"id": "(\w+)", "name": "([^"]+)",\s*"model_path": "([^"]+)"/g)]
   .map(([, id, name, path]) => ({ id, name, path }));
+// Keep the historical regression matrix separate from the new schema journeys.
+export const MODELS = ALL_MODELS.filter(({ id }) => !id.startsWith("ml_"));
+export const ADDITIONAL_MODELS = ALL_MODELS.filter(({ id }) => id.startsWith("ml_"));
 
 let counter = 0;
 const scratch = join(PROJECT, ".verification", "cli", `${process.pid}-${Date.now()}`);
@@ -28,7 +31,7 @@ export async function cli(input, modelId) {
   let inputPath = typeof input === "string" ? join(PROJECT, input) : join(scratch, `input-${counter}.csv`);
   if (typeof input !== "string") writeFileSync(inputPath, input);
   const output = join(scratch, `output-${counter}.csv`);
-  const model = MODELS.find((m) => m.id === modelId);
+  const model = ALL_MODELS.find((m) => m.id === modelId);
   try {
     await run(PYTHON, ["predict_csv.py", inputPath, output, "--model", model.path], { cwd: PROJECT, timeout: 240000 });
     return { ok: true, csv: readFileSync(output) };

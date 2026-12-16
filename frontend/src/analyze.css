@@ -28,6 +28,107 @@
   margin-top: 12px;
 }
 
+.model-choice-note {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--paper-2);
+}
+
+.model-choice-note strong {
+  color: var(--action);
+}
+
+.analyze .step,
+.analyze .needs-names code,
+.analyze .file-recovery .button {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.wide-needs {
+  max-height: min(50vh, 25rem);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.analyze .wide-needs > div {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.wide-needs dt {
+  font-size: 14px;
+}
+
+.card-fields {
+  margin-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+.card-fields summary {
+  padding-top: 8px;
+  color: var(--action);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.card-fields .values {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: 8px;
+}
+
+/* A wide file can have forty inputs. Keep row numbers and headings visible
+   while scrolling, and make all values reachable from the keyboard. */
+.wide-records .table-wrap,
+.wide-records .inspector {
+  max-height: min(68vh, 46rem);
+  overflow: auto;
+}
+
+.wide-records .table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+.wide-records .table td:first-child,
+.wide-records .table th:first-child {
+  position: sticky;
+  left: 0;
+  box-shadow: 1px 0 var(--rule);
+}
+
+.wide-records .table td:first-child {
+  z-index: 1;
+  background: var(--ink-1);
+}
+
+.wide-records .table th:first-child {
+  z-index: 3;
+}
+
+.wide-records .table .row-button {
+  scroll-margin-block: 52px 12px;
+}
+
+.wide-records .table tr.is-selected td:first-child {
+  background: #193546;
+}
+
+.wide-records .values {
+  row-gap: 8px;
+}
+
+.wide-records .values dt,
+.card-fields .values dt {
+  line-height: 1.25;
+}
+
+.wide-records .values dd,
+.card-fields .values dd {
+  margin-top: 3px;
+}
+
 /* In the right-hand file pane, open the list toward the middle of the page. */
 .analyze .examples-panel {
   right: 0;
@@ -118,6 +219,11 @@
 }
 
 @media (max-width: 600px) {
+  .analyze .step select {
+    padding: 0 32px 0 10px;
+    font-size: 15px;
+  }
+
   .analyze .step,
   .analyze .results,
   .alerts .results {
