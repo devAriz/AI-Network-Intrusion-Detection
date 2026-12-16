@@ -9,6 +9,8 @@ dist/
 build-logs/
 .claude/
 .codex/
+.agents/
+.agent/
 .vscode/
 .env
 .env.*

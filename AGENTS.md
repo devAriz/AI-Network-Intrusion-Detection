@@ -1,112 +1,136 @@
-# Project guide for Codex
+# Unified Multi-Agent Project Guide (`AGENTS.md`)
 
-This is a first-semester AI-Based Network Intrusion Detection System for defensive,
-offline analysis of recorded CSV files. Keep the system local. It classifies connections
-as Normal or Suspicious. Predictions are estimates, never proof of an intrusion.
+> **Loaded automatically by:** Google Antigravity (`Gemini 4 Neon / Carbon / Hydrogen`), OpenAI Codex CLI (`GPT-6.3 Astra`), and Claude Code (`Claude Opus 5.5`, via `@AGENTS.md` in `CLAUDE.md`).
 
-## Current work
+This is a first-semester **AI-Based Network Intrusion Detection System (NIDS)** for defensive, offline analysis of recorded CSV files. Keep the system local. It classifies network connection records as `Normal` or `Suspicious`. Predictions are statistical estimates, never proof of an intrusion.
 
-Use PROJECT_PROGRESS.md to resume, including failures, current task and next checks.
-The project already includes data preparation, a seed-42 grouped split, four trained
-models (trees and forests with 3 or 9 features), CSV prediction, a Python loopback API
-and a React/Vite dashboard. The Streamlit app (Stages 5 and 6) was removed at the user's
-request on 16 December 2026, so there is one dashboard; do not restore it.
-Complete, test, review and document the entire working application autonomously.
-Older stage handoffs, CLAUDE.md and build logs are historical context only.
+---
 
-## Model improvement (asked for by the user, 16 December 2026)
+## 1. Live Status & Source of Truth
 
-The user wants a better model and spoke of "90% accuracy". Held-out accuracy is already
-96.0% (the default tree), and always answering Normal would score 93.9%, so accuracy is not
-the weak point. The weak point is recall: 670 of 1,532 held-out attacks caught (43.7%; 47.3%
-at best). Agree the target with the user in those terms, and report recall and false alarms
-next to accuracy. Unfinished, untested earlier work is on the local branch
-`codex-ml-upgrade-wip` (73f2f6e). Keep the four current models and their saved results for
-comparison, and keep using training-only grouped validation (see Workflow).
+1. **Always start by reading [`HANDOFF.md`](HANDOFF.md)** for the active branch, uncommitted files in flight, latest test evidence, and exact next task.
+2. Consult [`ML_PROGRESS.md`](ML_PROGRESS.md) for the frozen ML upgrade (`artifacts/ml_v1/`) and [`PROJECT_PROGRESS.md`](PROJECT_PROGRESS.md) for full application milestones and Phase 10 review logs.
+3. Older stage handoffs (`STAGE_2_HANDOFF.md`, `STAGE_4_HANDOFF.md`, `OPUS_HANDOFF.md`, `ASTRA_HANDOFF.md`) are historical evidence—do not re-run one-shot locked evaluations described in them.
+4. **Single UI:** The React/Vite dashboard (`frontend/`) served by `serve_dashboard.py` (`http://127.0.0.1:8765`) is the sole UI. The retired Streamlit app (Stages 5–6) was removed on 16 December 2026—**do not restore it**.
 
-## Workflow
+---
 
-- Use GPT-6.3 Astra exclusively, with the highest available reasoning effort. Never
-  invoke Claude, Anthropic tools, other advisory models or run-build.ps1.
-- Inspect before editing. Preserve uncommitted work, data, trusted model bundles,
-  evaluation files and demo files. Make a recoverable checkpoint before major refactors.
-  Regenerate comparisons under a separate scratch path. Do not publish uploads or save
-  them on the server. Never load a user-uploaded model.
-- Parallelize independent reviews or disjoint implementation tasks with GPT-6.3 Astra
-  when available. Otherwise do the work directly. Recheck fixes and review major changes.
-- Audit, implement, run real tests, inspect the rendered UI and keyboard behavior,
-  fix failures and record actual evidence and remaining issues. Reassess after three
-  unsuccessful attempts. Proceed through all requested work without waiting between
-  milestones. Pause only for an external blocker or a decision requiring authorization.
-- Choose settings using training-only grouped validation. Preserve the historical
-  evaluation for comparison. Never optimize on held-out results. Report precision,
-  recall, F1, accuracy, confusion counts, class balance, baseline and limitations.
-- Keep code readable, give short reasons in comments and limit dependencies.
-  Explain new terms and give exact PowerShell commands from the project folder.
-  Include the important files, a short demonstration and optional practice exercise.
-  Never report predicted output as observed. Never weaken checks to get a pass.
+## 2. Multi-Agent "Brothers" Protocol (Zero File Collisions)
 
-## Stage 1 checks
+Three subscriptions share this repository across independent 5-hour/weekly quota windows: **Google AI Pro (Antigravity)**, **Claude Pro (Claude Code)**, and **ChatGPT Plus (Codex CLI)**. Follow these rules strictly so agents never overwrite each other's work:
 
+### Rule A — Never Run Two Agents Concurrently in the Same Working Folder
+- Before editing **any** file, run `git status -sb` and check [`HANDOFF.md`](HANDOFF.md).
+- If uncommitted edits exist from another agent session, **inspect `git diff` first and preserve them**—never run `git checkout --`, `git reset --hard`, or overwrite dirty files without explicit user approval.
+- Only **one** agent edits the main working directory at a time.
+
+### Rule B — Parallel Work Uses Separate `git worktree` Folders + Disjoint Paths
+When the user wants 2–3 agents working simultaneously, isolate each agent in its own physical folder on its own branch:
 ```powershell
-python check_csv.py data\practice_traffic.csv          # expect OK, 7 rows, exit code 0
-python check_csv.py data\practice_missing_column.csv   # expect error naming bytes_received, exit code 1
+git worktree add ..\nids-antigravity -b agy/<topic>-YYYYMMDD
+git worktree add ..\nids-codex       -b codex/<topic>-YYYYMMDD
+```
+Keep parallel branches on **disjoint file sets** (e.g., `frontend/` vs. `documentation/` vs. `tests/`) and merge only after passing tests.
+
+### Rule C — Division of Labor Across Subscriptions
+- **Google AI Pro — Antigravity (`Gemini 4 Neon`, `Carbon`, `Hydrogen`, `Orchestrator`):**
+  - **1M-Context & Security/ML Audits (`Carbon` / `Neon`):** Audit diffs (`git diff`) for train/test leakage, metric mismatches, CSV parser edge cases, and security issues; ingest full docs/logs at once; run Phase 10 four-role independent reviews via parallel read-only subagents.
+  - **Dashboard Visual & Browser QA:** Inspect and test the live React UI on `http://127.0.0.1:8765` via Antigravity's Browser subagent.
+  - **Quota Failover & Orchestrator:** Take over feature or test work whenever Claude or Codex hits a 5-hour cap. Use **Orchestrator** (`Neon`/`Carbon` planner + `Hydrogen` executor) or **Hydrogen** directly for routine tests/scripts to conserve Pro quota.
+- **Claude Pro — Claude Code (`Claude Opus 5.5`):**
+  - Multi-file React (`frontend/src/`) and Python (`serve_dashboard.py`, `tests/`) implementation, UI accessibility/layout polish, and report/viva/slide alignment (`documentation/`).
+  - Keep effort at `Medium` (default) to conserve the 5-hour Pro limit; reserve `Fable 5.2` strictly for multi-attempt deadlocks.
+- **ChatGPT Plus — Codex CLI (`GPT-6.3 Astra`):**
+  - Low-level ML verification, Windows/PowerShell/packaging edge cases, tricky CLI/test debugging, and architectural trade-offs. Avoid leaving Persistent Mode (`∞`) on unnecessarily on Plus.
+
+### Rule D — Mandatory Handoff Update Before Stopping
+Whenever you finish a milestone, pause for user input, or approach a usage limit:
+1. Run the relevant verification commands and record **actual observed output** (never predicted output).
+2. Update [`HANDOFF.md`](HANDOFF.md) (5–10 concise lines: branch, dirty/committed files, observed checks, next step).
+
+---
+
+## 3. Immutable Files & SHA-256 Hash Locks (DO NOT BREAK)
+
+Several files are cryptographically pinned by `artifacts/ml_v1/freeze.json`, `artifacts/ml_v1/pre_evaluation.json`, and `package_submission.py`. **Never modify, reformat, or change line endings on these without explicit user authorization:**
+
+1. **Frozen ML Pipeline & Scoring Code (SHA-256 pinned in `freeze.json` & `pre_evaluation.json`):**
+   - `ml_features.py`, `ml_freeze.py`, `ml_metrics.py`, `ml_train.py`
+   - `ml_evaluate.py`, `model_catalog.py`, `pipeline_files.py`, `predict_csv.py`, `prepare_data.py`, `train_model.py`
+   *(Even changing a comment or docstring changes their SHA-256 and trips pre-evaluation/freeze locks.)*
+2. **Pinned Models, Score Archives & Reference Data (`REFERENCE_BYTES` & `REFERENCE_TEXT` in `package_submission.py`):**
+   - `artifacts/ml_v1/`: `compact.joblib`, `full.joblib`, `freeze.json`, `pre_evaluation.json`, `history.json`, `scores.npz`
+   - `artifacts/stage3/` & `artifacts/stage6/`: all `.joblib` models, `evaluation.json`, and `heldout_predictions.csv`
+   - `data/`: `raw/KDDTrain+.txt`, `raw/KDDTest+.txt`, `prepared/nsl_kdd_train*.csv`, `example_ml_training.csv`, and all 6 classroom/demo CSVs.
+   - **Line-ending guard:** Respect `.gitattributes` (`artifacts/ml_v1/*.json`, `MODEL_COMPARISON.csv`, `frontend/src/data/ml*.json`, and `data/example_ml*.csv` must stay **LF**; `artifacts/stage3/evaluation.json` and `artifacts/stage6/evaluation.json` must stay **CRLF**).
+3. **Submission Packaging Guard (`tests/test_packaging.py`):**
+   - Every Git-tracked file (`git ls-files --cached`) **must** appear either in `SOURCE_FILES` (shipped in student ZIP) or `DEVELOPMENT_ONLY` (AI/handoff notes excluded from student ZIP) inside `package_submission.py`, and every file in `DEVELOPMENT_ONLY` must be Git-tracked.
+4. **Security & Privacy Invariants:**
+   - Keep all inference local (`127.0.0.1`). `serve_dashboard.py` processes uploaded CSV bytes in memory only—never write uploads to disk and **never** load a user-uploaded model bundle.
+
+---
+
+## 4. ML Evaluation & Reporting Rules
+
+- **Locked Final Evaluation:** The single clean test pass on `KDDTest+` has **already been executed and locked** in `artifacts/ml_v1/scores.npz` (`SHA-256: a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765`). **Never re-run `ml_evaluate.py` to overwrite `scores.npz`, and never tune models or thresholds against `KDDTest+` or held-out scores.** Use `verify_ml.py` and `ml_export.py` on the cached archive only.
+- **Clean vs. Retrospective Separation:**
+  - **`KDDTest+` (22,544 rows: 12,833 attacks / 9,711 normal)** is the **only clean independent test** and covers the 4 original models (`dt_3`, `rf_3`, `dt_ext`, `rf_ext`) plus `ml_compact` (80.54% recall, 84.66% accuracy, 962 / 9,711 false alarms = 9.91%). `ml_full` is intentionally excluded from `KDDTest+`.
+  - **`KDDTrain+` seed-42 holdout (25,195 rows: 1,532 attacks / 23,663 normal)** is **retrospective only** (earlier errors were studied before fixing the 16-feature compact schema, and `data/example_ml.csv` drew from it).
+- **Honest Metrics:** Always report **recall** and **false alarms (count and rate)** alongside accuracy, precision, F1, confusion matrix counts, class balance, majority baseline, and limitations. Note clearly that no tested model met both ≥90% recall and ≥90% accuracy simultaneously.
+
+---
+
+## 5. Coding Style & Environment
+
+- **Python Runtime:** Always use `.\.venv312\Scripts\python.exe` (Python 3.12 from python.org). Do not create new virtual environments or add unapproved dependencies.
+- **Windows Application Control Note:** Windows Application Control occasionally blocks a native DLL (`scikit-learn`, `rpds`) on first load; retry once before treating it as a blocker.
+- **Code & Commands:** Keep code clear and readable with brief comments explaining *why*. Give exact Windows PowerShell commands run from the project root. Never weaken a test or assertion to get a pass.
+
+---
+
+## 6. Verification & Acceptance Commands
+
+Run from the project root using `.\.venv312\Scripts\python.exe` (keep scratch outputs inside `.verification\`):
+
+### Core Stage & ML Verifiers
+```powershell
+# Stage 1 — CSV checker (expect 7 rows exit 0; then missing bytes_received exit 1)
+.\.venv312\Scripts\python.exe check_csv.py data\practice_traffic.csv
+.\.venv312\Scripts\python.exe check_csv.py data\practice_missing_column.csv
+
+# Stage 3, Stage 6 & Overview data verifiers (expect 22/22, 27/27, 38/38, all exit 0)
+.\.venv312\Scripts\python.exe verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3
+.\.venv312\Scripts\python.exe verify_stage6.py
+.\.venv312\Scripts\python.exe verify_overview_data.py
+
+# Stage 4 — CLI prediction parity (expect 3 Normal, 4 Suspicious on default tree)
+.\.venv312\Scripts\python.exe predict_csv.py data\example_unlabeled.csv .verification\demo.csv
+
+# ML Upgrade — frozen catalog & cached score verification (expect OK / exit 0)
+.\.venv312\Scripts\python.exe export_ml_catalog.py --check
+.\.venv312\Scripts\python.exe verify_ml.py
 ```
 
-## Stage 2 checks
-
-Run the padded-header regression in STAGE_2_HANDOFF.md (expect 320, 850, 60; 7 rows; exit 0). Then run:
-
+### Automated Test Suites, Build & Packaging
 ```powershell
-python prepare_data.py data\raw\KDDTrain+.txt data\prepared\nsl_kdd_train.csv  # 125973 considered, 0 excluded, 67343 Normal, 58630 Suspicious
-python check_csv.py data\prepared\nsl_kdd_train.csv                           # 125973 rows, exit 0
-```
+# Python unit & packaging coverage suite
+.\.venv312\Scripts\python.exe -m unittest discover -s tests
 
-## Stage 3 checks (activate `.venv312` first; see documentation/INSTALLATION_GUIDE.md)
-
-```powershell
-python train_model.py data\prepared\nsl_kdd_train.csv artifacts\stage3 --seed 42         # 100778 train / 25195 held-out
-python verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3                 # 22 of 22 checks passed, exit 0
-python train_model.py data\prepared\nsl_kdd_train.csv artifacts\stage3_repeat --seed 42  # then Get-FileHash both heldout_predictions.csv: identical
-```
-
-## Additional acceptance checks
-
-Use the project Python, `.\.venv312\Scripts\python.exe` (Python 3.12.10 from python.org).
-Keep output in a scratch folder.
-
-```powershell
-python predict_csv.py data\example_unlabeled.csv .verification\demo.csv
-python verify_stage6.py
-python verify_overview_data.py
-python -m unittest discover -s tests
+# Frontend unit tests & production Vite build
+npm.cmd --prefix frontend test
 npm.cmd --prefix frontend run build
-python serve_dashboard.py --no-browser
+
+# Reproducible submission ZIP check (writes to scratch path, never overwrites unrelated files)
+.\.venv312\Scripts\python.exe package_submission.py --output .verification\candidate_check.zip
+
+# Local dashboard + loopback API (http://127.0.0.1:8765) & Playwright browser suite
+.\.venv312\Scripts\python.exe serve_dashboard.py --no-browser
+npx --prefix frontend playwright test
 ```
 
-Stage 4 must give 3 Normal and 4 Suspicious, and reproduce every held-out prediction
-with reordered padded headers (24,388 Normal and 807 Suspicious). Test invalid rows,
-missing columns, existing outputs and input aliases as described in STAGE_4_HANDOFF.md.
-Preserve the original 27 Stage 6 checks and 38 Overview checks. Verify the three-column
-demo flags rows 2, 4, 6, 7 with the tree and 3 rows with the forest. Check identical
-input grouping, both nine-feature models, the 400-record sample and rejected inputs.
-For the original tree, Attack Statistics should show 670 of 1,532 detected, portsweep
-450 of 451 and nmap 0 of 245.
-
-## Phase 10 — four independent reviewers
-
-Before final sign-off, launch four separate GPT-6.3 Astra subagents in parallel.
-Give each the same candidate revision, read-only review scope and evidence from tests.
-The preliminary interruption review does not count as final sign-off.
-
-1. Senior software engineer — test startup, API, CSV errors, downloads and regressions.
-2. Machine learning engineer — verify splits, leakage, predictions, metrics and limits.
-3. Professional UI/UX designer — inspect rendered desktop and mobile views, accessibility,
-   navigation, animation and visual consistency across all six pages.
-4. University examiner — assess reproducibility, report, slides, demo and viva answers
-   against the code and real evaluation results.
-
-Collect four separate reports with verdict, severity, evidence, suggested fixes and
-untested items. The lead fixes issues, reruns tests and requests re-review from affected
-roles. Report each verdict and outstanding limitations in the final test report and
-to the user. If agents are unavailable, keep this sign-off pending and continue other work.
+### Phase 10 — Four Independent Read-Only Reviewers (Before Final Release Sign-Off)
+Launch four independent read-only review subagents in parallel on the exact same candidate revision and test evidence:
+1. **Senior Software Engineer** — startup, loopback API status codes/disconnects, CSV error handling, downloads, packaging coverage, regressions.
+2. **Machine Learning Engineer** — grouped splits, leakage boundaries, clean `KDDTest+` vs. retrospective `KDDTrain+` reporting, hashes, metrics, limitations.
+3. **Professional UI/UX Designer** — desktop & phone viewports, 3-D/flat fallback, reduced motion, keyboard accessibility, visual consistency across all six views.
+4. **University Examiner** — reproducibility from extracted ZIP, `PROJECT_REPORT.md`, slides (`.pptx`), `DEMO_SCRIPT.md`, and `VIVA_GUIDE.md` consistency with real observed numbers.
