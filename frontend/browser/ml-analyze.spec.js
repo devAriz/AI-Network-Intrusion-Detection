@@ -6,8 +6,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ADDITIONAL_MODELS, cli, PROJECT, sentence } from "./cli.js";
 
-const expanded = "data/example_ml.csv";
-const sample = readFileSync(join(PROJECT, expanded), "utf8").trimEnd().split(/\r?\n/);
+const trainingExample = "data/example_ml_training.csv";
+const sample = readFileSync(join(PROJECT, trainingExample), "utf8").trimEnd().split(/\r?\n/);
 const select = (page) => page.locator("#analyze-model");
 const upload = (page) => page.locator('input[type="file"]');
 const button = (page, name) => page.getByRole("button", { name, exact: true });
@@ -21,8 +21,8 @@ async function download(page, name) {
 
 async function runExample(page) {
   await page.locator("details.examples summary").click();
-  await page.locator(".examples-panel button", { hasText: "Expanded example" }).click();
-  await expect(current(page)).toContainText("example_ml.csv");
+  await page.locator(".examples-panel button", { hasText: "Training example, 40 columns" }).click();
+  await expect(current(page)).toContainText("example_ml_training.csv");
 }
 
 async function checkOverflow(page) {
@@ -61,7 +61,7 @@ test("the recommended example changes both choices with one prediction request",
   await expect(shortcut).toBeFocused();
   await shortcut.press("Enter");
   await expect(select(page)).toHaveValue(recommended.id);
-  await expect(current(page)).toContainText(`${recommended.name} from example_ml.csv`);
+  await expect(current(page)).toContainText(`${recommended.name} from example_ml_training.csv`);
   expect(requests).toEqual([recommended.id]);
   await expect(shortcut).toBeFocused();
   await expect(page.locator(".change-note")).toHaveCount(0);
@@ -70,11 +70,11 @@ test("the recommended example changes both choices with one prediction request",
   await expect(page.getByRole("combobox", { name: "Model", exact: true })).toHaveValue("dt_3");
   await tab(page, "analyze");
   await expect(select(page)).toHaveValue(recommended.id);
-  await expect(current(page)).toContainText("example_ml.csv");
+  await expect(current(page)).toContainText("example_ml_training.csv");
 });
 
 for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
-  test(`${id} template, expanded example, and alerts match the real CLI`, async ({ page }) => {
+  test(`${id} template, training example, and alerts match the real CLI`, async ({ page }) => {
     test.setTimeout(600000);
     const model = ADDITIONAL_MODELS.find((m) => m.id === id);
     expect(model).toBeDefined();
@@ -83,6 +83,8 @@ for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
     await expect(select(page).locator("optgroup").last().locator("option")).toHaveCount(2);
     await expect(select(page).locator("option", { hasText: "Recommended" })).toHaveCount(1);
     await select(page).selectOption(id);
+    await expect(page.locator(".pending-note")).toContainText("Final test pending");
+    await expect(page.locator(".pending-note")).not.toContainText("%");
     const template = await download(page, "Download a template");
     const names = template.toString("utf8").split("\r\n")[0].split(",");
     expect(names[0]).toBe("connection_id");
@@ -100,7 +102,7 @@ for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
     await expect(current(page)).toContainText(`${model.name} from template.csv`);
     expect(await download(page, "Download CSV with predictions")).toEqual(single.csv);
 
-    const expected = await cli(expanded, id);
+    const expected = await cli(trainingExample, id);
     expect(expected.ok).toBe(true);
     const lines = expected.csv.toString("utf8").trimEnd().split("\r\n");
     const flagged = lines.slice(1).filter((line) => line.endsWith(",Suspicious"));
@@ -122,7 +124,7 @@ for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
     await expect(card.locator(".values:not(.is-muted) dt")).toHaveCount(width);
     await button(page, "Table").click();
     await expect(page.locator("#alert-details .values:not(.is-muted) dt")).toHaveCount(width);
-    await expect(page.locator(".trust-note")).toContainText("25,195");
+    await expect(page.locator(".trust-note")).toContainText("Final test pending");
     await expect(page.locator(".trust-note")).not.toContainText("NaN");
     await checkOverflow(page);
 
@@ -141,8 +143,8 @@ for (const [id, width] of [["ml_compact", 16], ["ml_full", 40]]) {
     await tab(page, "analyze");
     await button(page, "Clear file").click();
     await tab(page, "alerts");
-    await page.getByRole("button", { name: /Show alerts for the expanded example/ }).click();
-    await expect(current(page)).toContainText(`${model.name} from example_ml.csv`);
+    await page.getByRole("button", { name: /Show alerts for the training example/ }).click();
+    await expect(current(page)).toContainText(`${model.name} from example_ml_training.csv`);
   });
 }
 
@@ -179,8 +181,8 @@ test("missing columns and invalid rates show Python’s error and recover withou
   await expect(page.locator(".results")).toHaveCount(0);
   await upload(page).setInputFiles(join(PROJECT, "data", "example_unlabeled.csv"));
   await expect(error).toContainText("missing 13 of the 16");
-  await button(error, "Try the expanded example").click();
-  await expect(current(page)).toContainText("example_ml.csv");
+  await button(error, "Try the training example").click();
+  await expect(current(page)).toContainText("example_ml_training.csv");
   await expect(error).toHaveCount(0);
 });
 

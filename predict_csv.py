@@ -12,7 +12,7 @@ The default model is the decision tree saved by Stage 3 (artifacts/stage3/model.
 Stage 6 models (artifacts/stage6/*.joblib) can be chosen with --model. They carry
 their own list of input columns; the extended ones also need protocol_type,
 service, flag, land, wrong_fragment and urgent (see README).
-Use data\example_ml.csv for the compact and expanded models in artifacts\ml_v1.
+Use data\example_ml_training.csv for the compact and expanded models in artifacts\ml_v1.
 Only load model files you created yourself: joblib files can run code when loaded.
 """
 

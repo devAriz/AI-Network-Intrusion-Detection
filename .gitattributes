@@ -9,3 +9,5 @@ artifacts/ml_v1/*.npz binary
 data/example_ml.csv text eol=lf
 MODEL_COMPARISON.csv text eol=lf
 frontend/src/data/ml.json text eol=lf
+frontend/src/data/ml_models.json text eol=lf
+data/example_ml_training.csv text eol=lf

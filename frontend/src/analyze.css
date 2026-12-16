@@ -434,3 +434,12 @@
   font: 14px/1.5 var(--mono);
   color: var(--paper);
 }
+
+/* The upgraded models have not had their final test yet. */
+.pending-note {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-left: 3px solid var(--action);
+  font-size: 14px;
+  color: var(--paper-2);
+}

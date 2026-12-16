@@ -59,11 +59,14 @@ SOURCE_FILES = {
         verify_overview_data.py verify_stage3.py verify_stage6.py
         ml_features.py ml_history.py ml_metrics.py ml_train.py ml_freeze.py
         ml_evaluate.py ml_reference.py ml_examples.py ml_export.py requirements-ml.txt
+        export_ml_catalog.py
     """,
     "artifacts/ml_v1/": """
         history.json features.json plan.json trials.json validation.npz compact.joblib full.joblib
     """,
-    "data/": "example_ml.csv",
+    # Training records only. The held-out 40-column sample (data/example_ml.csv) stays out
+    # of the ZIP until the final evaluation: see DEVELOPMENT_ONLY.
+    "data/": "example_ml_training.csv",
     "tests/": """
         test_api.py test_packaging.py test_prediction.py test_preparation.py
         test_ml_protocol.py test_ml_inference.py test_ml_history.py
@@ -79,7 +82,7 @@ SOURCE_FILES = {
         playwright.config.js vite.config.js public/favicon.svg
     """,
     "frontend/src/": """
-        App.jsx data/overview.json main.jsx about.css analyze.css cube.css dashboard.css
+        App.jsx data/overview.json data/ml_models.json mlCatalog.js main.jsx about.css analyze.css cube.css dashboard.css
         stats.css styles.css alerts.js api.js architecture.js attacks.js download.js
         explainError.js fieldLayout.js fieldLayout3d.js importance.js motion.js overview.js
         stats.js useAlertsState.js useAnalyzeState.js useAttackState.js useFileComparison.js
@@ -93,11 +96,13 @@ SOURCE_FILES = {
         Settings.jsx TestScores.jsx TrafficStats.jsx
     """,
     "frontend/tests/": """
-        analyze.test.js fieldLayout3d.test.js importance.test.js motion.test.js stats.test.js
+        analyze.test.js fieldLayout3d.test.js importance.test.js mlAnalyze.test.js motion.test.js
+        stats.test.js
     """,
     "frontend/browser/": """
         a11y.spec.js alerts.spec.js capture.mjs cli.js demo-script.spec.js
-        interaction.spec.js journey.spec.js motion-check.mjs overview.spec.js pages.spec.js
+        interaction.spec.js journey.spec.js ml-analyze.spec.js motion-check.mjs overview.spec.js
+        pages.spec.js
         routes.spec.js
     """,
 }
@@ -108,6 +113,8 @@ SOURCE_FILES = {
 DEVELOPMENT_ONLY = {
     "AGENTS.md", "CLAUDE.md", "OPUS_HANDOFF.md", "PROJECT_PROGRESS.md",
     "ML_PROGRESS.md",
+    # Original held-out rows with 40 columns. ml_export.py needs it after the final evaluation.
+    "data/example_ml.csv",
     "STAGE_2_HANDOFF.md", "STAGE_4_HANDOFF.md", "check-stage.ps1", "run-build.ps1",
 }
 

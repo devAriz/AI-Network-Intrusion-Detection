@@ -3,14 +3,16 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { templateCsv, templateName } from "../src/download.js";
 import explainError, { smallerModel } from "../src/explainError.js";
-import { ANALYSIS_MODELS, isUpgraded, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP } from "../src/mlCatalog.js";
 import {
-  COLUMN_HELP, COLUMN_LABELS, getFile, getModel, HELDOUT_SET, MEASUREMENTS, MODELS, shortModelName,
+  ANALYSIS_MODELS, FINAL_TEST_NOTE, isUpgraded, ML_EXAMPLE, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP,
+} from "../src/mlCatalog.js";
+import {
+  COLUMN_HELP, COLUMN_LABELS, DATASETS, getFile, getModel, MEASUREMENTS, MODELS, shortModelName,
 } from "../src/overview.js";
 import { comparisonModels, modelResults, trafficSources } from "../src/stats.js";
 
-// This example contains only NSL-KDD fields and a record ID, with no quoted cells.
-const [first, ...records] = readFileSync(new URL("../../data/example_ml.csv", import.meta.url), "utf8")
+// The training example (ml_examples.py --write): NSL-KDD fields and a record ID, no quoted cells.
+const [first, ...records] = readFileSync(new URL(`../../${ML_EXAMPLE.file}`, import.meta.url), "utf8")
   .trimEnd().split(/\r?\n/);
 const header = first.split(",");
 const full = getModel("ml_full");
@@ -32,22 +34,27 @@ test("the six-model catalog keeps the original Overview and identifies one recom
   for (const model of UPGRADED) {
     assert.equal(shortModelName(model), `${model.algorithm} · ${model.inputs.length} features`);
     assert.ok(Number.isFinite(model.threshold) && model.threshold >= 0 && model.threshold <= 1);
-    const results = model.heldout;
-    const detected = results.true_positives ?? results.tp;
-    const missed = results.false_negatives ?? results.fn;
-    const falseAlarms = results.false_positives ?? results.fp;
-    const normal = results.true_negatives ?? results.tn;
-    assert.equal(detected + missed, HELDOUT_SET.attacks);
-    assert.equal(detected + missed + falseAlarms + normal, HELDOUT_SET.records);
   }
 });
 
-test("the expanded example adds measurements to the same 400 records, with no answer columns", () => {
+test("before the final test the upgraded models carry no scores and the Overview keeps its three files", () => {
+  assert.match(FINAL_TEST_NOTE, /^Final test pending\./);
+  const allowed = ["algorithm", "id", "inputs", "name", "recommended", "sample", "schema", "threshold"];
+  for (const model of UPGRADED) assert.deepEqual(Object.keys(model).sort(), allowed);
+  assert.deepEqual(DATASETS.map((d) => d.id), ["demo_3", "demo_9", "sample"]);
+});
+
+test("the training example has 400 training records with all 40 inputs and no answer columns", () => {
+  assert.equal(ML_EXAMPLE.file, "data/example_ml_training.csv");
   assert.equal(records.length, 400);
   assert.deepEqual(header, ["record_id", ...full.inputs]);
   assert.equal(header.length, 41);
   assert.equal(new Set(header).size, 41);
-  assert.deepEqual(records.map((line) => line.split(",")[0]), getFile("sample").records.map((r) => r.id));
+  const ids = records.map((line) => line.split(",")[0]);
+  assert.equal(new Set(ids).size, 400);
+  // None of them is in the held-out sample (the full check is in tests/test_ml_inference.py).
+  const heldOut = new Set(getFile("sample").records.map((r) => r.id));
+  assert.equal(ids.filter((id) => heldOut.has(id)).length, 0);
   for (const name of ["label", "attack_type", "difficulty", "prediction", "num_outbound_cmds"]) {
     assert.ok(!header.includes(name));
   }

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 import { COLUMN_LABELS, formatCell, formatCount, getFile, getModel, HELDOUT_SET } from "../overview.js";
-import { isUpgraded } from "../mlCatalog.js";
+import { FINAL_TEST_NOTE, isUpgraded, ML_EXAMPLE } from "../mlCatalog.js";
 import { SERVER_DOWN } from "../api.js";
 import { useExamples } from "../useAnalyzeState.js";
 import { sentence } from "../explainError.js";
@@ -216,6 +216,15 @@ function TrafficFilters({ counts, active, onToggle, onClear, disabled }) {
 // What the model's test results say about its alerts. They describe the model, not the
 // file, so they sit in their own note.
 function TrustNote({ model }) {
+  // The upgraded models have no test results yet: say so instead of showing any.
+  if (isUpgraded(model.id)) {
+    return (
+      <aside className="note trust-note" aria-label="How far to trust an alert">
+        <strong>How far to trust an alert.</strong> {FINAL_TEST_NOTE} Treat every alert as a
+        record to review, not as proof of an attack.
+      </aside>
+    );
+  }
   const r = model.heldout;
   const detected = r.true_positives ?? r.tp;
   const falseAlarms = r.false_positives ?? r.fp;
@@ -470,7 +479,7 @@ function StartPanel({ analyze }) {
   }
   // The 400-record sample has nine inputs. Only offer compatible examples here.
   const upgraded = isUpgraded(model.id);
-  const demo = examples?.find((e) => upgraded ? e.id === "expanded" : e.file === getFile(model.demo_dataset).path);
+  const demo = examples?.find((e) => upgraded ? e.id === ML_EXAMPLE.id : e.file === getFile(model.demo_dataset).path);
   const sample = !upgraded && examples?.find((e) => e.file === getFile("sample").path);
   return (
     <section className="start" aria-labelledby="start-title">
@@ -481,7 +490,7 @@ function StartPanel({ analyze }) {
       </p>
       <div className="start-choices">
         <button type="button" className="start-choice is-primary" disabled={!demo} onClick={() => actions.loadExample(demo)}>
-          <strong>Show alerts for the {upgraded ? "expanded example" : "classroom demo"}</strong>
+          <strong>Show alerts for the {upgraded ? "training example" : "classroom demo"}</strong>
           <span>{demo ? `${demo.file.split("/").pop()}: ${demo.description}` : examples ? "Unavailable" : "Loading…"}</span>
         </button>
         {!upgraded && (

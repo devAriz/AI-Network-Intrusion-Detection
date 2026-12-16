@@ -1,10 +1,12 @@
-// The three original datasets and four models remain in the verified overview.json.
-// ml.json adds a separate wide example with saved predictions from all six models.
-// Nothing in the frontend runs a model.
+// Everything the Overview shows comes from data/overview.json. That file is written by
+// export_overview_data.py from the project's saved models, demo files and evaluation.json,
+// and checked by verify_overview_data.py. Nothing in the frontend runs a model.
+// The upgraded models (mlCatalog.js) appear on Analyze CSV and Alerts only: they have no
+// saved results yet, because their final test is still pending.
 import data from "./data/overview.json" with { type: "json" };
-import { ANALYSIS_MODELS, EXPANDED_SAMPLE, UPGRADED_HELP, UPGRADED_LABELS } from "./mlCatalog.js";
+import { ANALYSIS_MODELS, UPGRADED_HELP, UPGRADED_LABELS } from "./mlCatalog.js";
 
-const datasets = { ...data.datasets, expanded: EXPANDED_SAMPLE };
+const datasets = data.datasets;
 
 export const MODELS = data.models;
 export const DEFAULT_MODEL_ID = data.default_model;
@@ -15,7 +17,7 @@ export const BENCHMARK = data.benchmark;
 export const ATTACK_STATS = data.attack_stats;
 export const LABELS = ["Normal", "Suspicious"];
 
-// The files in the order the Dataset menu lists them.
+// The three files, in the order the Dataset menu lists them, described in plain words.
 export const DATASETS = [
   {
     id: "demo_3",
@@ -34,12 +36,6 @@ export const DATASETS = [
     name: "Held-out sample, 400 real records",
     origin: "NSL-KDD sample",
     description: "Unseen in training, labels hidden",
-  },
-  {
-    id: "expanded",
-    name: "Expanded sample, 40 columns",
-    origin: "400 NSL-KDD records",
-    description: "Same sample with all 40 measurements",
   },
 ];
 
@@ -83,8 +79,9 @@ export function getDatasetInfo(id) {
   return DATASETS.find((dataset) => dataset.id === id) ?? DATASETS[0];
 }
 
-export function overviewModels(datasetId) {
-  return datasetId === "expanded" ? ANALYSIS_MODELS : MODELS;
+// The Overview compares the original four models only.
+export function overviewModels() {
+  return MODELS;
 }
 
 // The records of one file. They never depend on the model, so a record keeps its row
@@ -102,9 +99,7 @@ export function getFile(datasetId) {
     path: dataset.file,
     fileName: dataset.file.split("/").pop(),
     kind: dataset.kind,
-    columns: datasetId === "expanded"
-      ? header.filter((name) => Object.hasOwn(COLUMN_LABELS, name))
-      : MEASUREMENTS.filter((name) => header.includes(name)),
+    columns: MEASUREMENTS.filter((name) => header.includes(name)),
     hasIds: idIndex >= 0,
     hasNotes: noteIndex >= 0,
     records: dataset.rows.map((row, index) => ({
@@ -131,8 +126,7 @@ export function getResult(datasetId, modelId) {
     const columns = getFile(datasetId).columns;
     return {
       ok: false,
-      // Only the original pairings have a saved CLI error.
-      reason: dataset.unavailable[modelId] ?? `This model requires ${model.inputs.length} columns. Use the expanded sample.`,
+      reason: dataset.unavailable[modelId], // predict_csv.py's own message
       missing: model.inputs.filter((name) => !columns.includes(name)),
     };
   }

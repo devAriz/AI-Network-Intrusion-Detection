@@ -4,7 +4,7 @@ Each row describes **one recorded connection**. A feature is a value the model r
 
 ## Try a file
 
-In **Analyze CSV**, choose a model, then open its column list or select **Download a template**. The template has an optional ID and one example row. Replace that row with your records before analyzing. To try the 16- or 40-input model with the supplied data, select **Expanded example**.
+In **Analyze CSV**, choose a model, then open its column list or select **Download a template**. The template has an optional ID and one example row. Replace that row with your records before analyzing. To try the 16- or 40-input model with the supplied data, select **Training example, 40 columns** (`data/example_ml_training.csv`). The models were trained on these 400 records, so the example shows how to use them, not how well they work. Their test results are shown as **Final test pending** until the final evaluation.
 
 | File or template | Model input counts it supports |
 | --- | --- |
@@ -12,7 +12,7 @@ In **Analyze CSV**, choose a model, then open its column list or select **Downlo
 | `data/example_extended.csv` | 3 and 9 |
 | `data/demo_heldout_sample.csv` | 3 and 9 |
 | 16-input template | 3 and 16 |
-| 40-input template or `data/example_ml.csv` | 3, 9, 16 and 40 |
+| 40-input template or `data/example_ml_training.csv` | 3, 9, 16 and 40 |
 
 The count refers to required features. A 40-input template with an ID has **41 CSV columns**. The ID is for matching rows and never enters the classifier.
 
@@ -149,7 +149,7 @@ $py = '.\.venv312\Scripts\python.exe'
 & $py ml_examples.py --verify .verification\feature-practice --templates
 ```
 
-The default selects 400 training records without replacement. The new folder contains `example_ml.csv` and, with `--templates`, two single-row files named `nids_template_16_columns.csv` and `nids_template_40_columns.csv`. Both templates use the first selected record. Every sample keeps its original one-based source row number in an ID like `nslkdd-123`. The script loads no fitted model and makes no predictions.
+The default selects 400 training records without replacement. The new folder contains `example_ml.csv` and, with `--templates`, two single-row files named `nids_template_16_columns.csv` and `nids_template_40_columns.csv`. Both templates use the first selected record. Every sample keeps its original one-based source row number in an ID like `nslkdd-123`. The script loads no fitted model and makes no predictions. The dashboard's `data/example_ml_training.csv` was made this way. (`data/example_ml.csv` is different: it holds the 400 original held-out records with 40 columns, so it stays out of the dashboard and the submission ZIP until the final evaluation.)
 
 To try the compact model locally, use the trusted project bundle and choose a fresh prediction filename. The predictor replaces an existing output at that path.
 

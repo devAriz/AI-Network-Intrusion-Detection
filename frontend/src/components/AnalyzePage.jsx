@@ -3,7 +3,7 @@ import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Download, FileText,
 import {
   COLUMN_HELP, COLUMN_LABELS, DEFAULT_MODEL_ID, formatCell, formatCount, getFile, getModel, MODELS, shortModelName,
 } from "../overview.js";
-import { isUpgraded, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP } from "../mlCatalog.js";
+import { FINAL_TEST_NOTE, isUpgraded, ML_EXAMPLE, RECOMMENDED_MODEL, UPGRADED, UPGRADED_HELP } from "../mlCatalog.js";
 import { RESULT_PAGE_SIZE, useExamples } from "../useAnalyzeState.js";
 import { describeColumns, inputText } from "../alerts.js";
 import explainError, { sentence, smallerModel } from "../explainError.js";
@@ -44,10 +44,13 @@ function ModelStep({ model, onModel }) {
         <ChevronDown size={18} aria-hidden="true" />
       </div>
       {upgraded && (
-        <p className="model-choice-note">
-          {model.recommended && <strong>Recommended based on checks within the training data. </strong>}
-          The {model.algorithm.toLowerCase()} flags records with a score of {model.threshold} or higher.
-        </p>
+        <>
+          <p className="model-choice-note">
+            {model.recommended && <strong>Recommended based on checks within the training data. </strong>}
+            The {model.algorithm.toLowerCase()} flags records with a score of {model.threshold} or higher.
+          </p>
+          <p className="pending-note" role="note">{FINAL_TEST_NOTE}</p>
+        </>
       )}
       <p className="needs-title" id="model-columns">
         {model.id === DEFAULT_MODEL_ID && "The original Stage 3 model, used by default. "}
@@ -62,7 +65,7 @@ function ModelStep({ model, onModel }) {
         <button type="button" className="button button-quiet" onClick={downloadTemplate}>
           <Download size={16} aria-hidden="true" /> Download a template
         </button>
-        <span>Includes an optional ID and one {upgraded ? "NSL-KDD" : "classroom demo"} row. Replace it with your own records.</span>
+        <span>Includes an optional ID and one {upgraded ? "NSL-KDD training" : "classroom demo"} row. Replace it with your own records.</span>
       </div>
       <details className="needs-details" key={model.id}>
         <summary>{upgraded ? `All ${model.inputs.length} columns and allowed values` : "Column meanings and allowed values"}</summary>
@@ -83,9 +86,9 @@ function FileStep({ examples, retryExamples, file, running, upgraded, onUpload, 
   const [dragging, setDragging] = useState(false);
   const menuRef = useRef(null);
   const uploadRef = useRef(null);
-  const expanded = examples && examples.find((example) => example.id === "expanded");
+  const expanded = examples && examples.find((example) => example.id === ML_EXAMPLE.id);
   const choices = upgraded && examples
-    ? [...examples].sort((a, b) => Number(b.id === "expanded") - Number(a.id === "expanded"))
+    ? [...examples].sort((a, b) => Number(b.id === ML_EXAMPLE.id) - Number(a.id === ML_EXAMPLE.id))
     : examples;
 
   function closeMenu() {
@@ -175,7 +178,8 @@ function FileStep({ examples, retryExamples, file, running, upgraded, onUpload, 
       <p className="drop-hint" id="file-hint">Or drop a UTF-8 CSV here. Up to 20 MB and 100,000 lines.</p>
       {upgraded && expanded && (
         <p className="model-choice-note">
-          Choose <strong>Expanded example</strong> for this model. The classroom demos and the original sample have too few columns.
+          Choose <strong>{expanded.title}</strong> for this model. The classroom demos and the original sample have too few columns.
+          The models were trained on these records, so the example shows how to use them, not how well they work.
         </p>
       )}
       <p className="file-status" aria-live="polite">
@@ -194,7 +198,7 @@ function FileStep({ examples, retryExamples, file, running, upgraded, onUpload, 
             Try the recommended model on an example <ArrowRight size={16} aria-hidden="true" />
           </button>
           <p id="recommended-description">
-            Run the {RECOMMENDED_MODEL.inputs.length}-column {RECOMMENDED_MODEL.algorithm.toLowerCase()} on 400 NSL-KDD records.
+            Run the {RECOMMENDED_MODEL.inputs.length}-column {RECOMMENDED_MODEL.algorithm.toLowerCase()} on 400 NSL-KDD training records.
             {file && " This replaces the current analysis."}
           </p>
         </div>
@@ -209,7 +213,7 @@ function ErrorPanel({ error, model, onRetry, onClear, examples, onExample, onMod
   const hint = error.serverDown ? null : explainError(error.message, errorModel, error.columns);
   const missing = /^required column '.+?' is missing/.test(error.message);
   const alternative = missing && smallerModel(errorModel, error.columns);
-  const expanded = missing && isUpgraded(errorModel.id) && examples && examples.find((e) => e.id === "expanded");
+  const expanded = missing && isUpgraded(errorModel.id) && examples && examples.find((e) => e.id === ML_EXAMPLE.id);
   const missingNames = missing && error.columns && errorModel.inputs.filter((name) => !error.columns.includes(name));
   return (
     <section className="analyze-error" role="alert" aria-labelledby="error-title">
@@ -247,7 +251,7 @@ function ErrorPanel({ error, model, onRetry, onClear, examples, onExample, onMod
           )}
           {expanded && (
             <button type="button" className="button button-outline" onClick={() => onExample(expanded)}>
-              Try the expanded example
+              Try the training example
             </button>
           )}
           {onRetry && <button type="button" className="button button-outline" onClick={onRetry}>Try again</button>}
