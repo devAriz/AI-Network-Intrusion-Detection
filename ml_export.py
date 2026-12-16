@@ -163,16 +163,19 @@ def comparison_csv(folder, report):
             **{k: metrics[k] for k in METRICS}, "all_targets": meets(metrics),
         })
 
-    def trial_info(key):
+    def trial_info(key, *, frozen_bytes=None):
         r = records[key]
         spec = r["spec"]
-        return {
+        info = {
             "trial": key, "algorithm": spec["algorithm"], "feature_set": spec["schema"],
             "feature_count": len(spec["features"]), "weights": spec["weights"], "seed": spec["seed"],
             "params": json.dumps(spec["params"], sort_keys=True),
-            **{k: r[k] for k in ("cv_train_seconds", "cv_predict_seconds", "train_seconds",
-                                  "predict_seconds", "model_bytes")},
         }
+        if frozen_bytes is not None:
+            # Trial timings describe validation, not the frozen evaluation run.
+            return {**info, "model_bytes": frozen_bytes}
+        return {**info, **{k: r[k] for k in ("cv_train_seconds", "cv_predict_seconds",
+                                             "train_seconds", "predict_seconds", "model_bytes")}}
 
     for key, entry in records.items():
         for point in ("default", "tuned"):
@@ -183,10 +186,12 @@ def comparison_csv(folder, report):
         append(selection["id"], m, trial_info(selection["key"]),
                "KDDTrain+ grouped OOF 2027", "fixed sensitivity", m["threshold"])
     for cohort, label in DATASETS.items():
-        for name, result in report[cohort]["models"].items():
+        # Saved JSON sorts object keys. Keep the CSV in the original frozen order.
+        for name in lock[cohort]:
+            result = report[cohort]["models"][name]
             if name.startswith("ml_"):
                 entry = lock["selected"][name[3:]]
-                info = trial_info(entry["key"])
+                info = trial_info(entry["key"], frozen_bytes=entry["bytes"])
                 rule, cut = "frozen >=", entry["threshold"]
             else:
                 original = history[name]

@@ -30,8 +30,11 @@ REFERENCE_TEXT = {
     "data/practice_missing_column.csv": "21921c0960af53c897cfe29084aa0fc0051dbeb5abca35226c0022b7187a9bfa",
     "data/practice_traffic.csv": "229df7ed6fe4b0cd2b992089a041f5c3bff91801b6100fdba78c10e8875dadd7",
 }
-# The Overview checks the exact evaluation bytes. .gitattributes preserves them.
+# Keep the trusted bundles, evidence and training example byte-for-byte intact.
 REFERENCE_BYTES = {
+    "artifacts/ml_v1/compact.joblib": "92c90574665bd2f79839708e349d0767778782efa596cab7908091f8de123022",
+    "artifacts/ml_v1/full.joblib": "221ec05bccd16edde2ca0f00c03c958693f644e64455c5ef074416860be19e4e",
+    "data/example_ml_training.csv": "bdaa8c0b6f178d6a9e68af6e3ff51f542ac87e31aef54271c02fdb03d7cb86fa",
     "artifacts/ml_v1/scores.npz": "a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765",
     "data/raw/KDDTest+.txt": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
     "artifacts/ml_v1/freeze.json": "582a7eb6a2e9fe5f7fdf99a5b8178698b0e3f0e3c3e97b047ab3cb472008db5c",
@@ -65,10 +68,8 @@ SOURCE_FILES = {
         export_ml_catalog.py verify_ml.py MODEL_COMPARISON.csv
     """,
     "artifacts/ml_v1/": """
-        features.json plan.json trials.json validation.npz compact.joblib full.joblib evaluation.json
+        features.json plan.json trials.json validation.npz evaluation.json
     """,
-    # Only training records are used for the wider templates and sample.
-    "data/": "example_ml_training.csv",
     "tests/": """
         test_api.py test_packaging.py test_prediction.py test_preparation.py
         test_ml_protocol.py test_ml_inference.py test_ml_history.py test_verify_ml.py

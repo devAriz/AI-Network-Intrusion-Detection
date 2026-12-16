@@ -14,11 +14,15 @@ diagram: click any box to see what it does, which files hold it and what it neve
 
 ## 1. The big picture
 
+The left side shows the original four models. The two newer forests join the
+same prediction path on the right. Section 2 explains how their results reach
+the dashboard without running the final evaluation again.
+
 ```
  OFFLINE (run once, from PowerShell)                       LIVE (each time the dashboard is used)
 
  NSL-KDD KDDTrain+.txt                                      Your CSV file
- 125,973 records, 43 fields                                 (or one of the four examples)
+ 125,973 records, 43 fields                                 (or one of the five examples)
         |                                                          |
         v                                                          v
  prepare_data.py / prepare_extended.py                      Web page (React, in the browser)
@@ -36,7 +40,7 @@ diagram: click any box to see what it does, which files hold it and what it neve
         v                                                          v
  export_overview_data.py                                    Saved model (.joblib)
  -> frontend/src/data/overview.json                         one label per row
- (held-out scores, demo results,                                   |
+ (retrospective scores, demo results,                              |
   attack statistics, feature importance)                           v
                                                             JSON answer -> tables, alerts,
                                                             charts, downloads (CLI's format)
@@ -54,6 +58,15 @@ diagram: click any box to see what it does, which files hold it and what it neve
 | Re-check | `verify_stage3.py`, `verify_stage6.py` | Recompute every saved number from the saved files. | 22 of 22 and 27 of 27 checks |
 | Export for the page | `export_overview_data.py` | Runs the same prediction code as the CLI on the demo files for all four models and copies the held-out results. | `frontend/src/data/overview.json` |
 | Re-check the export | `verify_overview_data.py` | Recounts the export from the saved models and predictions. | 38 of 38 checks |
+| Check the frozen evaluation | `verify_ml.py` | Checks the fingerprints, source labels and saved score arrays, then independently recomputes all metrics. | Five results on KDDTest+ and six retrospective results |
+| Publish saved results locally | `ml_export.py` | Reads `artifacts/ml_v1/scores.npz` at the fixed thresholds. The browser receives aggregate results only. | `artifacts/ml_v1/evaluation.json`, `MODEL_COMPARISON.csv` and `frontend/src/data/ml.json` |
+| Check the model descriptions | `export_ml_catalog.py --check` | Compares the catalogue with the frozen choices. | `frontend/src/data/ml_models.json` |
+
+KDDTest+ (22,544 records) is the only clean test. The evaluation plan included
+the four original models and the compact forest there. The full forest has no
+KDDTest+ result. The 25,195 records reserved from KDDTrain+ are **retrospective**
+because earlier errors informed the choice of inputs. The one-time scoring
+step is complete. Neither the server nor the dashboard runs it.
 
 ### The grouped split (why the held-out set is unusual)
 
@@ -84,14 +97,14 @@ together: whole groups go to whichever fold has the fewest rows so far.
 | `dt_3` | Decision tree (the original Stage 3 model, the default) | 3 | depth 6, leaf 20 | Fixed in Stage 3 |
 | `rf_3` | Random forest | 3 | 100 trees, depth 16, leaf 10 | Best of 6 settings by validation F1 |
 | `dt_ext` | Decision tree | 9 | depth 6, leaf 20 | Same settings as `dt_3` |
-| `rf_ext` | Random forest | 9 | 100 trees, depth 16, leaf 1 | Best of 6 settings; highest validation F1 overall (0.921) |
+| `rf_ext` | Random forest | 9 | 100 trees, depth 16, leaf 1 | Highest validation F1 among the original four (0.921) |
+| `ml_compact` | Compact random forest | 16 | 64 trees, threshold 0.20 | Training validation with four grouped folds, trial c23 |
+| `ml_full` | Full random forest | 40 | 96 trees, threshold 0.17 | Training validation with four grouped folds, trial c24 |
 
-No setting was chosen with the held-out set: the forests' settings and the "winner" come
-from cross-validation on the training part only. (The
-[development history](DEVELOPMENT_HISTORY.md#stage-6-model-comparison-and-presentation-dashboard)
-records that an earlier
-single-split run had already printed held-out scores before the comparison was designed, so
-we do not claim the held-out set was never looked at, only that nothing was tuned on it.)
+The baseline is a reference calculation. The six selectable models use settings
+fixed before the final evaluation. The original models flag scores above 0.50.
+The two new forests flag scores at or above their respective thresholds.
+See the [project report](PROJECT_REPORT.md) for the training-only selection rule.
 
 ## 3. The live path, step by step
 
@@ -103,7 +116,7 @@ we do not claim the held-out set was never looked at, only that nothing was tune
    - the `Host` header is `127.0.0.1` or `localhost` on an expected port (this blocks
      *DNS rebinding*, where another website pretends to be your computer);
    - the `Origin` header, if any, is this page;
-   - the content type is `text/csv` and the model ID is one of the four in `model_catalog.py`;
+   - the content type is `text/csv` and the model ID is one of the six in `model_catalog.py`;
    - there is exactly one size header, and the file is at most **20 MB**, arrives within
      **60 seconds** and has at most **100,000 lines**;
    - no more than **two** analyses run at once (a third waits up to 60 seconds, then gets a
@@ -126,7 +139,7 @@ prints only the path (`/api/predict`), never the file name or contents.
 | Method and path | Answer |
 |-----------------|--------|
 | `GET /api/health` | `{"ok": true}` |
-| `GET /api/examples` | The four example files: id, title, description, file |
+| `GET /api/examples` | The five examples with their IDs, titles, descriptions and filenames |
 | `GET /api/examples/<id>` | One example's CSV (only IDs from the list; never a path) |
 | `POST /api/predict?model=<id>` | Predictions for the uploaded CSV (see above) |
 | `GET /` and page files | The built dashboard from `frontend/dist` (no folder listings) |
@@ -162,7 +175,7 @@ React 19 and Vite 8. The address after `#` chooses the view, so Back and Forward
 | Analyze CSV | `AnalyzePage.jsx`, `useAnalyzeState.js`, `download.js` | The live API |
 | Alerts | `AlertsPage.jsx`, `alerts.js`, `useAlertsState.js` | The current Analyze CSV results |
 | Attack Statistics | `AttacksPage.jsx`, `attacks.js`, `TrafficStats.jsx` | `attack_stats` in `overview.json`, plus the current file |
-| Model Performance | `PerformancePage.jsx`, `importance.js` | Held-out scores and feature importance in `overview.json` |
+| Model Performance | `PerformancePage.jsx`, `importance.js` | Clean and retrospective scores in `ml.json` plus original model details in `overview.json` |
 | About the Model | `AboutPage.jsx`, `ArchitectureDiagram.jsx`, `architecture.js` | Fixed text, checked against the code |
 
 Each page's choices live in a small *hook* (a reusable piece of React state) kept in
@@ -194,6 +207,7 @@ appears automatically.
 |-------|-------|-------|
 | Python: preparation, prediction, API, packaging | `tests/test_*.py` (`unittest`) | see [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) |
 | Saved results | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | 22, 27, 38 checks |
+| Frozen evaluation | `verify_ml.py` | 11 model results on two datasets |
 | Page logic | `frontend/tests/*.test.js` (Node's test runner) | see the report |
 | Whole dashboard in Edge | `frontend/browser/*.spec.js` (Playwright), including an accessibility audit | see the report |
 | Animations, with motion allowed and with reduced motion | `frontend/browser/motion-check.mjs` | see the report |

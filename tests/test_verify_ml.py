@@ -11,11 +11,33 @@ import numpy as np
 import pandas as pd
 
 import verify_ml
+from ml_export import comparison_csv
 from ml_features import ROOT, sha256
 from ml_freeze import STUDY, read_json
 
 
 class PublishedResultsTests(unittest.TestCase):
+    def test_comparison_distinguishes_trial_measurements_from_frozen_bundles(self):
+        trials = read_json(STUDY / "trials.json")
+        selected = read_json(STUDY / "freeze.json")["selected"]
+        history = read_json(STUDY / "history.json")["models"]
+        exported = comparison_csv(STUDY, read_json(STUDY / "evaluation.json"))
+        self.assertEqual(exported, (ROOT / "MODEL_COMPARISON.csv").read_text(encoding="utf-8"))
+        timings = ("cv_train_seconds", "cv_predict_seconds", "train_seconds", "predict_seconds")
+        for row in csv.DictReader(io.StringIO(exported)):
+            model = row["model"]
+            with self.subTest(dataset=row["dataset"], model=model, point=row["point"]):
+                if "grouped OOF" in row["dataset"]:
+                    trial = trials[row["trial"]]
+                    for field in (*timings, "model_bytes"):
+                        value = trial[field]
+                        self.assertEqual(row[field], "" if value is None else str(value))
+                else:
+                    entry = selected[model[3:]] if model.startswith("ml_") else history[model]
+                    self.assertEqual(int(row["model_bytes"]), entry["bytes"])
+                    for field in timings:
+                        self.assertEqual(row[field], "")
+
     def test_published_cohorts_and_exports_match_the_frozen_evaluation(self):
         report = read_json(STUDY / "evaluation.json")
         dashboard = read_json(ROOT / "frontend/src/data/ml.json")

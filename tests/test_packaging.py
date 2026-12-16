@@ -138,6 +138,24 @@ class RepositoryCoverageTests(unittest.TestCase):
 
 
 class ReferenceFileTests(unittest.TestCase):
+    def test_replaced_upgrade_bundles_and_training_example_block_packaging(self):
+        for name in ("artifacts/ml_v1/compact.joblib", "artifacts/ml_v1/full.joblib",
+                     "data/example_ml_training.csv"):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                original = (package.ROOT / name).read_bytes()
+                root = Path(folder).resolve()
+                copy = root / name
+                copy.parent.mkdir(parents=True)
+                copy.write_bytes(original)
+                output = root / "submission.zip"
+                with patch.object(package, "ROOT", root), \
+                        patch.object(package, "submission_files", return_value=[name]):
+                    self.assertEqual(package.source_bytes(name), original)
+                    copy.write_bytes(original + b"changed")
+                    with self.assertRaisesRegex(ValueError, "Changed reference file"):
+                        package.build_archive(output)
+                    self.assertFalse(output.exists())
+
     def test_reference_files_in_this_folder_still_match(self):
         # A deliberate change to one of these files must also update its hash in
         # package_submission.py, or the ZIP can't be built. That once happened unnoticed,

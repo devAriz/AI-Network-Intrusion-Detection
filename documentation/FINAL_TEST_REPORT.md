@@ -1,5 +1,161 @@
 # Final test report
 
+## 17 December 2026 · Final ML evaluation and dashboard
+
+**No model reached both 90% recall and 90% accuracy.** The compact forest
+caught 10,336 of 12,833 attacks on KDDTest+, the only clean test. Recall was
+80.54% and accuracy was 84.66%. It flagged 962 of 9,711 normal rows (9.91%).
+The full model was outside the clean test plan. Earlier inspection of errors
+makes the 25,195-row KDDTrain+ comparison retrospective. Section 9.6 of the
+[project report](PROJECT_REPORT.md) gives all 11 results, baselines, false-alarm
+denominators, input overlap, confusion counts and limitations.
+
+### Evidence and safeguards
+
+1. Before scoring, commit `f2a4c30` added a separate `pre_evaluation.json`.
+   It locks `predict_csv.py`, `model_catalog.py`, `ml_evaluate.py` and their
+   split and preparation dependencies. Both sets of Python hashes treat CRLF
+   and LF as equivalent. The original `freeze.json` remains byte-for-byte intact.
+2. The training preflight reported “All six bundles agree with the CLI on the
+   training preflight.” One locked scoring run wrote `artifacts/ml_v1/scores.npz`.
+   Its SHA-256 is `a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765`.
+   Commit `2f7333b` saved it. No one changed the selected models or thresholds.
+   The compact and full thresholds remain 0.20 and 0.17 respectively.
+3. We implemented `verify_ml.py` so someone can independently check the fixed
+   evidence. It checks archive identity, model lists, row order, labels, the
+   four historical confusion matrices and all 16 metrics for each result
+   against the report. The verifier and exporter read saved scores without
+   repeating the final evaluation.
+4. The comparison in `c5734db` and dashboard in `29e0c48` use the two populations
+   separately. Model Performance opens on the clean test. Its CSV download covers
+   both populations. The original model details remain retrospective.
+
+### Recorded results after review fixes
+
+The following checks ran locally with Python 3.12.10, Node and Edge. Run the
+commands in PowerShell from the project folder. Use the [installation guide](INSTALLATION_GUIDE.md)
+to restore missing datasets or install the pinned dependencies first.
+
+| Check | Observed result |
+| --- | --- |
+| `python -m unittest discover -s tests` with the project interpreter | 72 tests in 77.336 seconds, OK. The first pass had 70 before two regression tests were added. |
+| Practice CSVs, prepared training CSV | 7 valid rows, missing `bytes_received` rejected with exit 1, 125,973 prepared rows |
+| `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | 22/22, 27/27 and 38/38. All four original models reproduced all 25,195 saved labels. |
+| `predict_csv.py` | 3 Normal and 4 Suspicious out of 7. The invalid example failed on row 2 with negative `bytes_sent` and no output. |
+| `verify_ml.py`, `export_ml_catalog.py --check` | Frozen scores, historical matrices and catalogue matched. The 400-row training example and both input templates also verified. |
+| `npm.cmd --prefix frontend test` | 47 passed, 0 failed, 0 skipped |
+| `npm.cmd --prefix frontend run build` | Production build succeeded in 13.25 seconds |
+| `npm.cmd --prefix frontend run test:browser` | 60 passed in 6.5 minutes, including 28 automated accessibility checks, keyboard flows, downloads, error handling and both score tables |
+| `node browser/motion-check.mjs` from `frontend` | 19 checks passed, including reduced motion |
+| Visual review | Six viewport sizes from 390 × 844 to 1920 × 1080. Captures covered all six pages and two additional states. The Performance page was captured again after the mobile changes. No console errors or page overflow were reported. |
+| Presentation | PowerPoint 16.0 opened and rendered all 14 slides without text overflow. Structural checks confirmed two native charts, the editable table, layout and reimport. Slide 7 has no totals row, so the arithmetic checker skipped it. The examiner compared the table with the saved results manually. |
+
+The initial comparison CSV used trial sizes and timings for the upgraded models.
+Two scratch comparisons stopped before writing because one split quoted fields
+incorrectly and the next compared different row orders. We used a CSV parser and
+the frozen model order to confirm exactly 15 metadata fields changed across
+three rows. No metrics changed. The slides needed their embedded chart sheets
+preserved through export. The final deck retains both editable charts.
+
+```powershell
+$python = '.\.venv312\Scripts\python.exe'
+& $python verify_ml.py
+& $python export_ml_catalog.py --check
+& $python verify_stage3.py data\prepared\nsl_kdd_train.csv artifacts\stage3
+& $python verify_stage6.py
+& $python verify_overview_data.py
+& $python -m unittest discover -s tests
+npm.cmd --prefix frontend test
+npm.cmd --prefix frontend run build
+& $python serve_dashboard.py --no-browser
+```
+
+With the server running on 127.0.0.1 port 8765, use a second PowerShell window.
+
+```powershell
+npm.cmd --prefix frontend run test:browser
+Set-Location frontend
+node browser/motion-check.mjs
+```
+
+### Independent reviews
+
+Four GPT-6.3 Astra reviewers examined the same candidate, `29e0c48`, with
+the original test logs. The session allowed three reviewers alongside the lead,
+so the fourth started as soon as a slot opened. Each review was read-only.
+
+| Role | Initial verdict and evidence | Action |
+| --- | --- | --- |
+| Senior software engineer | Pass with a medium packaging issue. Source, API and regression checks passed, but the archive builder could accept changed copies of two upgraded bundles and the training sample. | Pin all three SHA-256 values and test rejection of replacements. |
+| Machine learning engineer | Pass with low-severity reporting issues. The split, labels, thresholds and scores agreed. Trial metadata could be mistaken for measured final performance. Some test inputs also occur in training. | Report the actual frozen file sizes and omit trial timings on final rows. Document overlap and attack-type counts from the fixed predictions. |
+| UI/UX designer | Pass with low-severity usability findings. Narrow screens did not signal additional columns clearly. The historical detail panel needed a dataset label. | Add a scroll hint, wrap the unavailable result and label the original model details. Cover the mobile case in Playwright. |
+| University examiner | Changes required. High severity for stale slides and speaker notes, medium for missing KDDTest+ setup instructions. The report and viva scores agreed with the cache. | Correct the deck, notes, demo, presentation and installation guides. Verify both raw hashes and explain how to check scores from a Git checkout. |
+
+All four reviewers **passed** the re-review of Git tree
+`1795c333cd1c7308ac05b6dbf8ef123f02510d92`. The same test logs and isolated
+source were available to each. These were independent evidence reviews.
+The lead ran the tests and rendered the application and presentation.
+
+| Reviewer | Re-review evidence and limits |
+| --- | --- |
+| Senior software engineer | **Pass.** The three file pins and rejection tests cover the original finding. The reviewer used manifests and recorded tests. The lead checked the actual files in a fresh archive. |
+| Machine learning engineer | **Pass.** All 11 result rows, overlap counts and frozen file sizes agreed. No retraining or new scoring. The report also clarifies which trials supplied the sensitivity timing fields and gives the training-majority baseline on the clean test. |
+| UI/UX designer | **Pass.** All three findings were resolved in the captures and keyboard tests. The reviewer inspected the six views, including Performance at six sizes. Physical phones and screen readers were outside this review. |
+| University examiner | **Pass.** All 14 slides and exported speaker notes, both source hashes, demo fallback, report section 9.6 and viva 67–71 matched. The reviewer used local evidence and did not download either dataset. |
+
+### Fresh ZIP extraction
+
+The isolated checkout initially lacked the two ignored historical prediction
+CSVs. Packaging stopped as intended. We restored the original copies after
+checking their SHA-256 values. The local candidate contained 164 project files,
+one checksum manifest and zero development-only files. We checked the package
+against the isolated source before extracting it.
+
+- With the project interpreter, `verify_ml.py` and the catalogue check passed.
+  The three original verifiers passed 22, 27 and 38 checks again.
+- The extraction ran 72 Python tests in 122.212 seconds. 71 passed. The one
+  skipped check needs the project's Git index and passed in the repository.
+- An offline npm install used the local cache. All 47 Node tests passed. The
+  build took 2.47 seconds and produced the same application asset names.
+- The server running from the extraction passed 14 targeted Edge tests in
+  2.6 minutes. They exercised the six views, both upgraded models, keyboard
+  navigation, narrow screens, invalid files, the demo and CSV downloads.
+
+The final review notes and baseline clarifications only change the two Markdown
+reports. The dashboard code, tests, deck, models and saved results are the same
+as in the tested candidate.
+
+### Files changed
+
+- Scoring and evidence include `ml_evaluate.py`, `verify_ml.py`, `ml_export.py`,
+  `export_ml_catalog.py`, `MODEL_COMPARISON.csv` and `artifacts/ml_v1/` files
+  `pre_evaluation.json`, `scores.npz` and `evaluation.json`.
+- The dashboard changes cover `frontend/src/data/ml.json` and `ml_models.json`,
+  the six views, score labels, dataset selection, exports, model descriptions,
+  mobile styles and their tests.
+- Packaging and tests cover `package_submission.py`, `tests/test_ml_protocol.py`,
+  `tests/test_verify_ml.py`, `tests/test_packaging.py` and the browser and Node
+  checks in `frontend/`.
+- The handoff and progress files, READMEs, report, viva, guides, architecture,
+  slides and this test report describe the completed run. The original model
+  bundles, raw data, historical predictions and `freeze.json` were preserved.
+
+### Scope and limitations
+
+The recorded application tests ran on this Windows machine with Edge. Automated
+accessibility checks cannot establish full screen-reader support. This exercise
+does not establish performance on modern traffic, other machines or other
+browsers. The group must supply its real names and attest to contributions.
+The logs under `.verification/final-ml-20261217/` are local working evidence.
+The original submission ZIP was left in place.
+
+---
+
+## Historical runs from 16 December 2026
+
+The remaining sections record the earlier four-model application. Their test
+counts, environment details and packaging results describe that earlier build.
+
 **Date:** 16 December 2026 · **Computer:** Windows 11 Pro · **Python** 3.12.14
 (scikit-learn 1.9.1 with NumPy 2.5.5 and SciPy 1.18.1, pandas 3.1.1) · **Node.js** 26.12.1 with npm 12.2.1
 (installed separately; Node's bundled npm is 11.20.0) · **Browser** Microsoft Edge through

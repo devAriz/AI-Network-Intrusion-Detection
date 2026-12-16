@@ -109,12 +109,17 @@ a.button {text-decoration:none}
 .final-results .table tbody th {color:var(--paper)}
 .final-results .table tbody tr[data-model="ml_compact"] th {color:var(--action)}
 .final-results .metric-choices button {min-height:36px}
+.final-results .scroll-hint {display:none}
 .original-export {margin-top:14px}
+@media (max-width:967px) {
+  .final-results .scroll-hint {display:block;margin-bottom:8px;font-size:14px;color:var(--action)}
+}
 @media (max-width:600px) {
   .final-results .table th:first-child {white-space:normal;min-width:112px;max-width:112px}
   .final-results .metric-choices button {flex-basis:100%}
   .final-results .table th, .final-results .table td {padding:9px 8px}
   .final-results td.unscored {white-space:normal}
+  .final-results td.unscored span {display:block;max-width:8rem}
 }
 .comparison th button, .metric-choices button {
   font:inherit;color:var(--paper-2);background:none;border:0;cursor:pointer;font-weight:650
