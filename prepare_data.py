@@ -68,7 +68,7 @@ def main():
 
     if not os.path.isfile(input_path):
         print(f"ERROR: Could not find the raw input file '{input_path}'.")
-        print("See the README section 'Getting the dataset' for download steps.")
+        print("See the README section 'The dataset (NSL-KDD, Stage 2)' for download steps.")
         sys.exit(1)
 
     considered = 0

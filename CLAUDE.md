@@ -14,7 +14,7 @@ Build one stage at a time. Do not start a later stage early.
    required headers, prints a preview and counts the rows. Standard library only.
 2. **Stage 2 (done, Codex PASS): public dataset.** `prepare_data.py` converts
    NSL-KDD `KDDTrain+.txt` (in `data/raw/`) into `data/prepared/nsl_kdd_train.csv`.
-   README.md records the source, terms, field mapping and checks. Standard library only.
+   README.md records the source, terms and field mapping; documentation/DEVELOPMENT_HISTORY.md the stage notes. Standard library only.
 3. **Stage 3 (done, 22/22 checks): training and evaluation.** `train_model.py`
    does a grouped split by predictor triple (seed 42), trains a decision tree and compares
    it with a training-majority baseline, saving to `artifacts/stage3/`. `verify_stage3.py`
@@ -107,7 +107,7 @@ python prepare_data.py data\raw\KDDTrain+.txt data\prepared\nsl_kdd_train.csv  #
 python check_csv.py data\prepared\nsl_kdd_train.csv                           # 125973 rows, exit 0
 ```
 
-## Stage 3 checks (activate `.venv` first; see README)
+## Stage 3 checks (activate `.venv312` first; see documentation/INSTALLATION_GUIDE.md)
 
 ```powershell
 python train_model.py data\prepared\nsl_kdd_train.csv artifacts\stage3 --seed 42         # 100778 train / 25195 held-out
@@ -118,7 +118,7 @@ python train_model.py data\prepared\nsl_kdd_train.csv artifacts\stage3_repeat --
 ## Stage 4 checks
 
 ```powershell
-.\.venv\Scripts\python.exe predict_csv.py data\example_unlabeled.csv predictions.csv   # 7 records: Normal 3, Suspicious 4, exit 0
+.\.venv312\Scripts\python.exe predict_csv.py data\example_unlabeled.csv predictions.csv   # 7 records: Normal 3, Suspicious 4, exit 0
 ```
 
 Plus the held-out comparison and error tests in STAGE_4_HANDOFF.md (expect 0 mismatches,
@@ -127,16 +127,16 @@ Plus the held-out comparison and error tests in STAGE_4_HANDOFF.md (expect 0 mis
 ## Stage 6 checks
 
 ```powershell
-.\.venv\Scripts\python.exe verify_stage6.py                      # 27 of 27 checks passed, exit 0
+.\.venv312\Scripts\python.exe verify_stage6.py                   # 27 of 27 checks passed, exit 0
 .\start_dashboard.cmd                                              # Overview opens on the demo: 4 of 7 Suspicious (57.1%)
 ```
 
 ## Overview prototype checks
 
 ```powershell
-.\.venv\Scripts\python.exe verify_overview_data.py   # 35 of 35 checks passed, exit 0
+.\.venv312\Scripts\python.exe verify_overview_data.py   # 38 of 38 checks passed, exit 0
 cd frontend; npm run dev                              # http://127.0.0.1:5173 ; opens on the demo: 4 of 7 Suspicious (57.1%)
-.\.venv\Scripts\python.exe serve_dashboard.py         # page + API at http://127.0.0.1:8765 ; Analyze CSV: example_unlabeled.csv -> 4 of 7 (tree), 3 of 7 (3-feature forest)
+.\.venv312\Scripts\python.exe serve_dashboard.py      # page + API at http://127.0.0.1:8765 ; Analyze CSV: example_unlabeled.csv -> 4 of 7 (tree), 3 of 7 (3-feature forest)
                                                       # Alerts > Show alerts for the classroom demo -> 4 of 7, rows 2, 4, 6, 7; Group by inputs -> c02 + c06 together
                                                       # Attack Statistics (original tree) -> caught 670 of 1,532; portsweep 450 of 451; nmap 0 of 245
 ```
@@ -144,4 +144,7 @@ cd frontend; npm run dev                              # http://127.0.0.1:5173 ; 
 Windows Application Control sometimes blocks a compiled library file (DLL) the first time it
 loads (seen with scikit-learn and rpds). Retry once before treating it as a blocker.
 
-The unattended runner uses the CLI permissions already configured for this project. See the README for model roles and run commands.
+The project's Python is `.venv312`, built from Python 3.12.10 from python.org (16 December
+2026; the earlier one used a Python inside Codex's runtime folder and is kept as
+`.venv312-codex-backup`). The old `.venv` (Python 3.15) is the one Application Control blocked.
+The stage-by-stage notes moved from README.md to documentation/DEVELOPMENT_HISTORY.md.

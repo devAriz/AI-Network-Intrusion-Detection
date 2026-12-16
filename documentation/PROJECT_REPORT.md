@@ -85,7 +85,7 @@ simulated traffic and are not meant to protect a real network.
 
 | Area | Technology (version used) | Why |
 |------|---------------------------|-----|
-| Language | Python 3.12.14 | Readable; the standard for teaching ML |
+| Language | Python 3.12 | Readable; the standard for teaching ML |
 | ML | scikit-learn 1.9.1 [4] (with NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0) | Well-documented trees and forests; saves models with joblib |
 | Data handling | pandas 3.1.1 | Tables for training and comparison |
 | First dashboard (removed) | Streamlit 1.67.0, altair 6.3.0 | A first dashboard in pure Python (Stages 5–6). The React dashboard replaced it; it was removed on 16 December 2026 so there is one dashboard to run, test and explain |

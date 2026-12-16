@@ -87,7 +87,9 @@ together: whole groups go to whichever fold has the fewest rows so far.
 | `rf_ext` | Random forest | 9 | 100 trees, depth 16, leaf 1 | Best of 6 settings; highest validation F1 overall (0.921) |
 
 No setting was chosen with the held-out set: the forests' settings and the "winner" come
-from cross-validation on the training part only. (The README records that an earlier
+from cross-validation on the training part only. (The
+[development history](DEVELOPMENT_HISTORY.md#stage-6-model-comparison-and-presentation-dashboard)
+records that an earlier
 single-split run had already printed held-out scores before the comparison was designed, so
 we do not claim the held-out set was never looked at, only that nothing was tuned on it.)
 

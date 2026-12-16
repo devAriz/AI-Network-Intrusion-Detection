@@ -14,6 +14,16 @@ request on 16 December 2026, so there is one dashboard; do not restore it.
 Complete, test, review and document the entire working application autonomously.
 Older stage handoffs, CLAUDE.md and build logs are historical context only.
 
+## Model improvement (asked for by the user, 16 December 2026)
+
+The user wants a better model and spoke of "90% accuracy". Held-out accuracy is already
+96.0% (the default tree), and always answering Normal would score 93.9%, so accuracy is not
+the weak point. The weak point is recall: 670 of 1,532 held-out attacks caught (43.7%; 47.3%
+at best). Agree the target with the user in those terms, and report recall and false alarms
+next to accuracy. Unfinished, untested earlier work is on the local branch
+`codex-ml-upgrade-wip` (73f2f6e). Keep the four current models and their saved results for
+comparison, and keep using training-only grouped validation (see Workflow).
+
 ## Workflow
 
 - Use GPT-6.3 Astra exclusively, with the highest available reasoning effort. Never
@@ -52,7 +62,7 @@ python prepare_data.py data\raw\KDDTrain+.txt data\prepared\nsl_kdd_train.csv  #
 python check_csv.py data\prepared\nsl_kdd_train.csv                           # 125973 rows, exit 0
 ```
 
-## Stage 3 checks (activate `.venv` first; see README)
+## Stage 3 checks (activate `.venv312` first; see documentation/INSTALLATION_GUIDE.md)
 
 ```powershell
 python train_model.py data\prepared\nsl_kdd_train.csv artifacts\stage3 --seed 42         # 100778 train / 25195 held-out
@@ -62,7 +72,8 @@ python train_model.py data\prepared\nsl_kdd_train.csv artifacts\stage3_repeat --
 
 ## Additional acceptance checks
 
-Use the working project Python from README.md. Keep output in a scratch folder.
+Use the project Python, `.\.venv312\Scripts\python.exe` (Python 3.12.10 from python.org).
+Keep output in a scratch folder.
 
 ```powershell
 python predict_csv.py data\example_unlabeled.csv .verification\demo.csv
@@ -76,7 +87,7 @@ python serve_dashboard.py --no-browser
 Stage 4 must give 3 Normal and 4 Suspicious, and reproduce every held-out prediction
 with reordered padded headers (24,388 Normal and 807 Suspicious). Test invalid rows,
 missing columns, existing outputs and input aliases as described in STAGE_4_HANDOFF.md.
-Preserve the original 27 Stage 6 checks and 35 Overview checks. Verify the three-column
+Preserve the original 27 Stage 6 checks and 38 Overview checks. Verify the three-column
 demo flags rows 2, 4, 6, 7 with the tree and 3 rows with the forest. Check identical
 input grouping, both nine-feature models, the 400-record sample and rejected inputs.
 For the original tree, Attack Statistics should show 670 of 1,532 detected, portsweep

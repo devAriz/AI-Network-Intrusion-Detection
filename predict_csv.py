@@ -1,7 +1,7 @@
 r"""Stage 4: label each row of an unlabeled CSV as Normal or Suspicious.
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe predict_csv.py data\example_unlabeled.csv predictions.csv
+    .\.venv312\Scripts\python.exe predict_csv.py data\example_unlabeled.csv predictions.csv
 
 Input:  a CSV with the columns duration_seconds, bytes_sent and bytes_received
         (any order, extra columns allowed, no label needed).

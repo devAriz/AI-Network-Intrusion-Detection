@@ -7,7 +7,7 @@ from artifacts\stage6\evaluation.json. Everything goes into one file:
 frontend\src\data\overview.json.
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe export_overview_data.py
+    .\.venv312\Scripts\python.exe export_overview_data.py
 
 Run it again whenever a model, a demo file or evaluation.json changes.
 verify_overview_data.py checks that the file still matches.

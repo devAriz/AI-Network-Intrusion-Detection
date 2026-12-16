@@ -25,7 +25,7 @@ try:
     from sklearn.tree import DecisionTreeClassifier
 except (ImportError, OSError):
     print("ERROR: joblib/scikit-learn is not installed for this Python.")
-    print(r"Activate the virtual environment first:  .\.venv\Scripts\Activate.ps1")
+    print(r"Activate the virtual environment first:  .\.venv312\Scripts\Activate.ps1")
     sys.exit(1)
 
 FEATURES = ["duration_seconds", "bytes_sent", "bytes_received"]

@@ -1,7 +1,7 @@
 r"""Stage 6 checks: independently verify the saved comparison.
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe verify_stage6.py
+    .\.venv312\Scripts\python.exe verify_stage6.py
 
 It re-reads artifacts\stage6 and artifacts\stage3, recomputes what it can, runs the
 prediction command for every model on the full held-out set, and prints PASS or FAIL

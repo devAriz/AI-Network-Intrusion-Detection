@@ -1,7 +1,7 @@
 r"""Stage 6: create the two extra demo files (run once after train_compare.py).
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe make_demo_data.py
+    .\.venv312\Scripts\python.exe make_demo_data.py
 
 Writes:
     data\example_extended.csv     the same 7 made-up rows as data\example_unlabeled.csv,

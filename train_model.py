@@ -30,8 +30,8 @@ try:
     from sklearn.tree import DecisionTreeClassifier
 except (ImportError, OSError) as error:
     print(f"ERROR: scikit-learn could not be loaded for this Python ({error}).")
-    print(r"Activate the virtual environment first:  .\.venv\Scripts\Activate.ps1")
-    print("(see the README section 'Stage 3' for setup steps)")
+    print(r"Activate the virtual environment first:  .\.venv312\Scripts\Activate.ps1")
+    print(r"(see documentation\INSTALLATION_GUIDE.md for setup steps)")
     sys.exit(1)
 
 FEATURES = ["duration_seconds", "bytes_sent", "bytes_received"]

@@ -1,7 +1,7 @@
 r"""Stage 6: compare a decision tree, a random forest and a baseline, fairly.
 
 How to run (from the project folder):
-    .\.venv\Scripts\python.exe train_compare.py data\prepared\nsl_kdd_train_extended.csv artifacts\stage6
+    .\.venv312\Scripts\python.exe train_compare.py data\prepared\nsl_kdd_train_extended.csv artifacts\stage6
 
 The steps, in order:
 1. Held-out set: exactly the Stage 3 split (grouped by the three-number triple,
