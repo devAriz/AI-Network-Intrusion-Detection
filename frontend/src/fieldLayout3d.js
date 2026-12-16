@@ -33,12 +33,15 @@ export function formatPower(power, unit) {
   return `${10 ** (power - index * 3)} ${BYTE_UNITS[index]}`;
 }
 
+// Zero carries its unit, so a "0" near a corner of the cube can't be read as another axis's.
+const zeroLabel = (unit) => (unit === "seconds" ? "0 s" : "0 B");
+
 /** One axis of the cube for a list of values: where zero and each decade go. */
 export function unitAxis(values, unit) {
   const positives = values.filter((v) => v > 0);
   const hasZero = values.some((v) => v === 0);
   if (!positives.length) {
-    return { hasZero: true, hasPositive: false, position: () => ZERO_AT, ticks: [{ at: ZERO_AT, label: "0", zero: true }] };
+    return { hasZero: true, hasPositive: false, position: () => ZERO_AT, ticks: [{ at: ZERO_AT, label: zeroLabel(unit), zero: true }] };
   }
   const lo = Math.floor(round9(Math.log10(Math.min(...positives))));
   let hi = Math.ceil(round9(Math.log10(Math.max(...positives))));
@@ -49,7 +52,7 @@ export function unitAxis(values, unit) {
   const decades = hi - lo;
   const step = Math.max(1, Math.ceil(decades / 5)); // at most about six labels per axis
   const ticks = [];
-  if (hasZero) ticks.push({ at: ZERO_AT, label: "0", zero: true });
+  if (hasZero) ticks.push({ at: ZERO_AT, label: zeroLabel(unit), zero: true });
   for (let power = lo; power <= hi; power += 1) {
     ticks.push({ at: position(10 ** power), label: (power - lo) % step === 0 ? formatPower(power, unit) : null, zero: false });
   }
@@ -153,19 +156,37 @@ const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bot
 
 /**
  * Which tick labels to draw. Where an axis points away from the viewer its decades crowd
- * together and their labels would pile up. Labels are taken in the order given (each axis
- * from zero upwards) and one is left out when it would overlap a label already kept or one
- * of the `fixed` labels (the axis titles). A crowded axis then shows every other decade;
- * its grid lines still show every one.
+ * together and their labels would pile up. `axes` holds each axis's labels from zero
+ * upwards (zero has `zero: true`). For each axis in turn, zero is kept if it fits, then the
+ * decades are thinned with one regular step (every decade, every second, every third…, the
+ * smallest that fits), so the labels that remain are evenly spaced on the ten-times scale.
+ * Labels of the same axis need `gap` pixels between them; labels of different axes and the
+ * `fixed` labels (the axis titles) need `apart` pixels, so two axes never seem to run
+ * together. Grid lines still show every decade.
  */
-export function spreadLabels(fixed, labels, height = 14, gap = 2) {
-  const taken = fixed.map((label) => labelBox(label, height, gap));
+export function spreadLabels(fixed, axes, height = 14, gap = 2, apart = 8) {
+  const others = fixed.map((label) => labelBox(label, height, apart));
   const kept = [];
-  for (const label of labels) {
-    const box = labelBox(label, height, gap);
-    if (taken.some((other) => overlaps(box, other))) continue;
-    taken.push(box);
-    kept.push(label);
+  for (const labels of axes) {
+    const fits = (chosen) => chosen.every((label, i) => {
+      const box = labelBox(label, height, gap);
+      return !others.some((other) => overlaps(box, other))
+        && !chosen.slice(0, i).some((earlier) => overlaps(box, labelBox(earlier, height, gap)));
+    });
+    const zero = labels.filter((label) => label.zero && fits([label]));
+    const decades = labels.filter((label) => !label.zero);
+    let chosen = zero;
+    search: for (let step = 1; step <= decades.length; step += 1) {
+      for (let offset = 0; offset < step; offset += 1) {
+        const pick = [...zero, ...decades.filter((_, i) => i % step === offset)];
+        if (fits(pick)) {
+          chosen = pick;
+          break search;
+        }
+      }
+    }
+    kept.push(...chosen);
+    others.push(...chosen.map((label) => labelBox(label, height, apart)));
   }
   return kept;
 }

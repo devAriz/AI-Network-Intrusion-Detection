@@ -130,7 +130,10 @@ baseline flags every row. On the test it gets F1 0.115 and 6.1% accuracy.
 
 A seed sets a repeatable starting point for a random process. Here it fixes shuffles
 and model randomness. Using the same data and software, we can compare prediction files
-with SHA-256 hashes. The number 42 gives no special accuracy advantage.
+with SHA-256 hashes. The seed also decides which groups of identical records reach the
+test set. A few groups are very large, so another seed could give a quite different test
+set and different scores. We used 42 throughout and did not compare other
+seeds.
 
 **19. What is cross-validation?**
 
@@ -240,7 +243,10 @@ For the default tree, bytes sent accounts for 94.67%, bytes received 4.97% and d
 
 Our forest combines 100 trees. Each tree learns from a random sample of training rows
 drawn with replacement, so a row can appear more than once. At each split it considers
-a random subset of inputs.
+a random subset of inputs (the square root of their number, rounded down). With three
+inputs that is a single, randomly chosen input per question. For the nine-input forest it
+counts the 90 encoded columns (each text value such as Service = http becomes its own
+yes/no column), so each question considers 9 of them.
 
 **37. Does each tree cast one yes/no vote?**
 
@@ -298,7 +304,10 @@ highest test F1 (0.583) and the fewest false alarms (96) among the four models.
 
 The default tree caught 450 of 451 `portsweep` records but 0 of 245 `nmap`, 0 of 50
 `guess_passwd` and 0 of 14 `buffer_overflow` records. These counts describe this test set.
-They cannot tell us why a particular row was missed.
+They cannot tell us why a particular row was missed, and we did not test why. They are also
+few independent examples: the 245 `nmap` records have only 3 distinct input triples, and the
+50 `guess_passwd` records 3. One visible factor is the grouped split: only 3 of the 53
+`guess_passwd` records were left for training.
 
 **47. Where did many false alarms occur?**
 

@@ -30,3 +30,13 @@ For a smaller group, combine data preparation with evaluation or the API with th
 ## Record actual contributions separately
 
 For each member, record their name, the work they personally completed, the relevant file or test, and how another member verified it. Credit shared work explicitly. If a contribution remains unverified, leave it out of the completed-work statement until the group can confirm it.
+
+### Contribution table (to be completed by the group)
+
+The [project report](PROJECT_REPORT.md) points here. Replace the example row with one row per
+member before submission. Include work done with AI assistants, and say how it was checked
+(see [section 13 of the report](PROJECT_REPORT.md#13-use-of-ai-tools)).
+
+| Member | Work they did themselves | Files, tests or slides | Checked by |
+|---|---|---|---|
+| *(name)* | *(for example: ran and checked Stage 2, explained the split on slide 5)* | *(for example: `prepare_data.py`, slide 5)* | *(name)* |

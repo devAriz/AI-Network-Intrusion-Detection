@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowRight, ChevronDown, Download } from "lucide-react";
 import { ATTACK_STATS, BENCHMARK, HELDOUT_SET, MODELS, formatCount as count, shortModelName } from "../overview.js";
 import saveTextFile from "../download.js";
@@ -29,13 +29,13 @@ function Matrix({ model }) {
       <p>Rows show the true label. Columns show the prediction.</p>
       <table>
         <caption className="visually-hidden">Test outcomes for {shortName(model)}</caption>
-        <thead><tr><th scope="col">True label</th><th scope="col">Normal</th><th scope="col">Suspicious</th></tr></thead>
+        <thead><tr><th scope="col">True label</th><th scope="col">Predicted Normal</th><th scope="col">Predicted Suspicious</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Normal</th>
+          <tr><th scope="row">Really Normal</th>
             <td><strong>{count(r.true_negatives)}</strong>Correct normal</td>
             <td className="mistake"><strong>{count(r.false_positives)}</strong>False alarms</td>
           </tr>
-          <tr><th scope="row">Suspicious</th>
+          <tr><th scope="row">Really an attack</th>
             <td className="mistake"><strong>{count(r.false_negatives)}</strong>Missed attacks</td>
             <td><strong>{count(r.true_positives)}</strong>Caught attacks</td>
           </tr>
@@ -55,7 +55,7 @@ function Explain({ model }) {
     <section className="panel readout">
       <h3 className="section-title">What the scores mean</h3>
       <p><b>Accuracy</b> counts every correct prediction. Normal records make up {percentage(HELDOUT_SET.normal / HELDOUT_SET.records)} of this test, so a high accuracy can hide many missed attacks.</p>
-      <p><b>Recall</b> measures attacks caught. This method caught {count(r.true_positives)} of {count(HELDOUT_SET.attacks)} ({percentage(r.recall)}).</p>
+      <p><b>Recall</b> measures attacks caught. This model caught {count(r.true_positives)} of {count(HELDOUT_SET.attacks)} ({percentage(r.recall)}).</p>
       <p><b>Precision</b> measures how often a flag was correct. Of {count(r.true_positives + r.false_positives)} flags, {count(r.false_positives)} were false alarms.</p>
       <p><b>F1</b> combines precision and recall. A low value for either pulls F1 down.</p>
       {details ? <p className="detail-note">Most misses by type came from <b>{missed[0].name}</b> ({count(missed[0].n)}).
@@ -109,6 +109,20 @@ function Importance({ model }) {
 
 export default function PerformancePage({ selected, onSelect }) {
   const [metric, setMetric] = useState("recall");
+  const tableRef = useRef(null);
+  // On a narrow screen the chosen column can be off to the right. Scroll it into view
+  // beside the model names, which stay fixed on the left, so the button visibly does something.
+  const showMetric = (key) => {
+    setMetric(key);
+    const wrap = tableRef.current;
+    const cell = wrap?.querySelector(`th[data-metric="${key}"]`);
+    const names = wrap?.querySelector("thead th");
+    if (!cell || !names) return;
+    const left = cell.offsetLeft - names.offsetWidth;
+    const right = cell.offsetLeft + cell.offsetWidth - wrap.clientWidth;
+    if (wrap.scrollLeft > left) wrap.scrollLeft = left;
+    else if (wrap.scrollLeft < right) wrap.scrollLeft = right;
+  };
   const model = rows.find(m => m.id === selected);
   const winner = MODELS.find(m => m.chosen_by_validation);
   const train = BENCHMARK.training;
@@ -125,25 +139,26 @@ export default function PerformancePage({ selected, onSelect }) {
           <h3 className="section-title">Compare test results</h3>
           <div className="metric-choices" role="group" aria-label="Metric to highlight">
             {Object.entries(metrics).map(([key, label]) => <button key={key} aria-pressed={metric === key}
-              onClick={() => setMetric(key)}>{label}</button>)}
+              onClick={() => showMetric(key)}>{label}</button>)}
           </div>
         </div>
-        <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison table">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label="Comparison table" ref={tableRef}>
           <table className="table">
             <caption className="visually-hidden">Select a model to inspect its test results. Only validation F1 comes from training.</caption>
-            <thead><tr><th scope="col">Model</th><th scope="col">Validation F1</th>
-              {Object.entries(metrics).map(([key, label]) => <th scope="col" key={key}>{label}</th>)}
-              <th scope="col">False alarms</th><th scope="col">Missed</th></tr></thead>
+            <thead><tr><th scope="col">Model</th>
+              {Object.entries(metrics).map(([key, label]) => <th scope="col" key={key} data-metric={key}>{label}</th>)}
+              <th scope="col">False alarms</th><th scope="col">Missed</th>
+              <th scope="col" className="validation-f1">Validation F1</th></tr></thead>
             <tbody>{rows.map(m => (
               <tr key={m.id} className={selected === m.id ? "is-selected" : ""} onClick={() => onSelect(m.id)}>
                 <th scope="row"><button aria-pressed={selected === m.id} onClick={() => onSelect(m.id)}>
                   {shortName(m)}</button></th>
-                <td>{score(m.validation_f1)}</td>
                 {Object.keys(metrics).map(key => <td key={key} className={key === metric ? "comp-highlight" : ""}>
                   {key === "f1" ? score(m.heldout[key]) : percentage(m.heldout[key])}
                   {key === metric && <span style={{width: percentage(m.heldout[key])}} />}
                 </td>)}
                 <td>{count(m.heldout.false_positives)}</td><td>{count(m.heldout.false_negatives)}</td>
+                <td className="validation-f1">{score(m.validation_f1)}</td>
               </tr>
             ))}</tbody>
           </table>

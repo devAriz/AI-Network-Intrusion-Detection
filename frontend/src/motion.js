@@ -30,7 +30,8 @@ export function animate(ms, draw) {
   const step = (now) => {
     if (previous !== null) elapsed += Math.min(MAX_FRAME_STEP, Math.max(0, now - previous));
     previous = now;
-    const t = Math.min(1, elapsed / ms);
+    // A length of zero (or less) means "jump to the end": dividing by it would give NaN.
+    const t = ms > 0 ? Math.min(1, elapsed / ms) : 1;
     draw(1 - (1 - t) ** 3);
     if (t < 1) frame = requestAnimationFrame(step);
   };

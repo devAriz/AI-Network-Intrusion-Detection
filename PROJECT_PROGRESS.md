@@ -105,9 +105,101 @@ Incoming state: clean tree, local `main` = `origin/main` = `72612ad`. Python com
 - [x] FINAL_TEST_REPORT rewritten with this session's numbers, both intermittent browser
   timeouts and the new bugs; PROJECT_REPORT §9.5 updated. Its sentence "All of them passed
   on the final build" must be re-confirmed by the last full run.
-- [ ] ZIP build and installation from the extracted ZIP; Phase 10 reviews; final full run.
+- [x] Pushed `ff10059` (deck, test report, report §9.5). Its commit subject begins with an
+  invisible byte-order mark written by PowerShell's `Out-File -Encoding utf8`; cosmetic,
+  left as is because fixing it would need a force-push. Later messages are written with
+  the editor instead.
+- [x] Candidate ZIP of `ff10059` in a scratch folder (`zip-check.log`): `Verified 130 project
+  files and NIDS/SHA256SUMS.txt`, ZIP SHA-256 `067045af…b0`; extracted top level `NIDS`
+  only; 131 files, 32.6 MB; **0 unwanted files** (no environments, `node_modules`,
+  `.verification`, Git data, logs, development notes or old runner). Fresh venv from the
+  same Python 3.12.14 (this computer's `py` launcher has no 3.12 registered, so `py -3.12`
+  itself was not exercised); `pip install` exit 0; `No broken requirements found.`;
+  `npm ci` added 27 packages; build produced the **same `index.html` hash** as the project
+  (`4B043EA2…CD74`). From the extracted folder: 7 practice rows; tree 3 Normal / 4
+  Suspicious (c02, c04, c06, c07); forest 4 / 3 (c04 becomes Normal); invalid demo exit 1
+  with no output file (rechecked directly; the log's `-1` came from the script cutting the
+  pipe); `Ran 39 tests` … `OK (skipped=1)` (the repository-coverage test skips outside a
+  Git folder, by design); 125973 rows; 22/22, 27/27, 38/38; Node 39/39.
+- [ ] Launcher, Streamlit and browser suite from an extracted ZIP: run on the final ZIP.
+- [x] Phase 10: four Opus reviewers (Senior Software Engineer, Machine Learning Engineer,
+  UI/UX Designer, University Examiner) reviewed `ff10059`. All four were cut off once by
+  the account's usage limit and resumed after it reset. Verdicts: all four **PASS WITH
+  MINOR ISSUES**. Findings and what was done with each are in Milestone 3.
 
-## Current handoff • 16 December 2026, Pakistan time
+### Milestone 3 — Phase 10 fixes (in progress)
+
+Backend (a feature-builder agent, then checked here):
+- [x] SE-1 a busy server reads and discards the upload before its 503, so the browser gets
+  the message; SE-2 a tab closed mid-reply gives one quiet line, no traceback and no second
+  reply; SE-6 the launcher builds with `npm ci`; SE-7 Streamlit upload limit 20 MB
+  (`.streamlit/config.toml`) and only 2 cached analyses; SE-8 four new API tests (busy 503,
+  duplicate Content-Length 400, generic 500 without details, quiet disconnect); SE-11 the
+  coverage test lists tracked files only (`git ls-files -z --cached`); ML-2 the Streamlit
+  attack descriptions lost their untested causes and gained a caption saying so.
+- [x] `Ran 43 tests in 35.517s` `OK` (the coverage test ran, inside Git); 38/38, 27/27, 22/22.
+
+Page (done in this session):
+- [x] UX-1 zero labels carry units ("0 B", "0 s"); each axis is thinned with one regular
+  step, and labels of different axes keep 8 px apart. UX-2 far marks stay at least 85%
+  bright in small files; the caption says size and brightness show depth only. UX-3 the
+  comparison table keeps model names fixed on phones, puts the test metrics first and
+  scrolls the chosen metric into view; Validation F1 moved to the end. UX-5/UX-6 confusion
+  matrix: "Really Normal / Really an attack" × "Predicted Normal / Predicted Suspicious";
+  blue and amber now mean the prediction only, mistakes are dashed. UX-8 every view's title
+  sits at the same height. UX-9 Alerts empty-state wording, "Alerts with these inputs",
+  ArrowRight for the in-app link, "This model caught".
+- [x] SE-12 `animate(0)` draws the end state once (new Node test); SE-10 BOM removed from
+  `fieldLayout3d.test.js`; SE-4 the eight-upload journey test gets 10 minutes; SE-5 the
+  file-chooser test waits 15 s and clicks once more if no event came, writing a `retry`
+  note on the report. Node `tests 40`, `pass 40`, `fail 0`.
+- [ ] Deferred, documented: SE-3 (superseded requests are not cancelled), UX-4 (scroll hint
+  and fixed first column on phone tables), UX-10 (empty space and wrapping nits).
+
+Documents and slides:
+- [x] SE-9 architecture guide: which answers are not JSON, 411 for a missing size; README
+  `npm ci` and the Streamlit 20 MB limit; EX-11 NumPy, SciPy, joblib and threadpoolctl
+  pinned in `requirements.txt`; presentation guide slide 9 hedge.
+- [x] Deck: slide 6 baseline "A low bar: it reads no inputs."; slide 14 bullets reworded
+  ("…on our held-out test"); notes 9 and 14 add the split facts and the uneven folds.
+  Rendered and inspected (`.verification/opus/deck-render3`).
+- [x] Deck, second round: slides 1 and 11 use `opus2` 1366×768 screenshots; slide 7 says
+  "features" throughout; slide 8's 862 is white with dashed borders on both mistake cells
+  (amber means only "predicted Suspicious", as on the dashboard); slide 12 and its notes say
+  43 Python and 40 page-logic tests. Rendered and inspected (`deck-render4`, `deck-render5`).
+  Final deck SHA-256 `31ED4FF2…9557`.
+
+Final runs on the final build (UX-8 spacing included):
+- [x] `browser-final2`: `54 passed (5.2m)`; JSON report expected 54, unexpected 0, flaky 0,
+  no `retry` notes. (`browser-final1`, before the spacing change: `54 passed (5.7m)`.)
+- [x] Motion check 19 PASS (`motion-final.log`, count shown 0 → 1 → 2 → 3 → 4).
+- [x] Screenshots `opus2`: `No console errors or horizontal overflow.` Inspected: axis labels
+  (a "missing" phone label was under the selection tag, not dropped), phone comparison,
+  confusion matrix.
+- [x] After the last text changes (`python-node-final2.log`): `Ran 43 tests in 26.567s` `OK`;
+  38/38, 27/27, 22/22; Node 40/40. `tests.test_streamlit` 6 OK after the app.py captions.
+
+Re-review (the same four agents, resumed after a usage-limit stop):
+- [x] All four **PASS WITH MINOR ISSUES**. Their last points were fixed: app.py and README
+  ping text now gives the observed split (686 of 687 normal pings held out; training had 1
+  normal ping in 6,977), README nmap/portsweep, "real-world" and "seem to help" wording,
+  VIVA Q36 (90 encoded columns, so 9 per question; checked on the saved model), report §7.1
+  one-seed wording and §9.5 counts, architecture note on closed tabs, the journey comment
+  (11 uploads, 10 CLI runs), a final newline, FINAL_TEST_REPORT §9 with all verdicts.
+- [x] The dashboard server was stopped by Claude Code while the session was idle, because
+  the computer was low on memory (2.3 GB free of 16 GB afterwards). It was not restarted.
+
+Still to do:
+- [ ] Commit and push this milestone.
+- [ ] Build the ZIP from a clean clone of that commit (plus the five large data files Git
+  doesn't track), verify, extract and test it, and fill in FINAL_TEST_REPORT §8.
+- [ ] Launcher and browser suite from the extracted ZIP: needs a dashboard server; waiting
+  for the user's go-ahead because of the memory stop.
+
+## Incoming handoff from GPT-6.3 Astra • 16 December 2026, Pakistan time (historical)
+
+*Superseded by the Claude Opus 5.5 release session at the top of this file, which took over
+each open item below. Kept unchanged as the record of what was handed over.*
 
 **Stopped at the user's request for transfer to Claude Opus 5.5.** This is a reviewed
 development checkpoint. Release work is still open. The active instructions and next

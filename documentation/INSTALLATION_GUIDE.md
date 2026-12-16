@@ -44,8 +44,9 @@ npm.cmd --prefix frontend run build
 ```
 
 `pip check` should report **No broken requirements found.** The
-[Python requirements](../requirements.txt) pin scikit-learn 1.9.1, Streamlit 1.67.0,
-pandas 3.1.1 and Altair 6.3.0. `npm.cmd ci` reinstalls the web packages from the
+[Python requirements](../requirements.txt) pin scikit-learn 1.9.1 and the packages it
+needs (NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0), plus Streamlit 1.67.0,
+pandas 3.1.1 and Altair 6.3.0. The saved models were made with exactly these versions. `npm.cmd ci` reinstalls the web packages from the
 [lock file](../frontend/package-lock.json). The build creates `frontend\dist`.
 Keep the supplied local model files. Loading a model from an unknown source can run code.
 

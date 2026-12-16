@@ -411,10 +411,10 @@ back. Its true label is **Suspicious**, but the model predicted **Normal**. In t
 (line 14) it is a `warezclient` attack over `ftp_data`. That means someone downloading
 illegally shared files from an FTP server.
 
-A **false negative** is an attack the detector let through. Our model only sees duration and
-byte counts, and a short 334-byte transfer looks exactly like ordinary FTP traffic. Telling
-the two apart would need other information, such as who logged in and which files were
-accessed. `warezclient` makes up 501 of the 862 missed attacks.
+A **false negative** is an attack the detector let through. All 425 `warezclient` records
+with exactly these values (0 s, 334 bytes sent, 0 received) went to the held-out set, so the
+model never trained on this pattern. We have not tested why the tree labels it Normal.
+`warezclient` makes up 501 of the 862 missed attacks.
 
 (For comparison, a **false positive** is a false alarm. Row 1041, `4, 0, 15`, is a normal
 telnet connection the model wrongly called Suspicious.)
@@ -518,7 +518,7 @@ file and never damages a `predictions.csv` from an earlier run.
 
 ## Stage 5: the first dashboard
 
-> **Note:** Stage 6 replaced `app.py` with the four-page dashboard. This section describes the
+> **Note:** Stage 6 replaced `app.py` with the six-view dashboard. This section describes the
 > Stage 5 version, which is kept unchanged as `app_stage5_baseline.py`. To run it, use
 > `.\.venv\Scripts\python.exe -m streamlit run app_stage5_baseline.py`.
 
@@ -660,11 +660,14 @@ Held-out set: 25,195 records, 1,532 of them attacks.
 
 | Model | Inputs | Validation F1 (mean of 5) | Precision | Recall | F1 | False alarms | Missed attacks |
 |-------|-------:|------:|------:|------:|------:|------:|------:|
-| Baseline (always Suspicious) | 0 | – | 0.061 | 1.000 | 0.115 | 23,663 | 0 |
+| Baseline (always Suspicious) | 0 | 0.277\* | 0.061 | 1.000 | 0.115 | 23,663 | 0 |
 | Decision tree, 3 features (Stage 3) | 3 | 0.521 | 0.830 | 0.437 | **0.573** | 137 | 862 |
 | Random forest, 3 features | 3 | 0.703 | **0.875** | 0.437 | **0.583** | **96** | 862 |
 | Decision tree, 9 features | 9 | 0.866 | 0.551 | 0.435 | 0.487 | 543 | 865 |
 | **Random forest, 9 features (selected)** | 9 | **0.921** | 0.517 | **0.473** | 0.494 | 678 | **807** |
+
+\* The baseline's validation score is for its cross-validation version, which predicts each fold's
+training majority (Normal in one fold). On the held-out set it always predicts Suspicious.
 
 - *Precision:* of the records flagged Suspicious, how many really were attacks.
 - *Recall:* of the real attacks, how many were caught.
@@ -676,20 +679,21 @@ Held-out set: 25,195 records, 1,532 of them attacks.
 
 - **Did the extra fields help?** Recall improved a little: the selected model caught 55 more
   attacks (recall 0.473 vs 0.437). But **F1 did not improve**, because false alarms rose from
-  137 to 678. 661 of those false alarms are *ping* traffic (`eco_i`/`ecr_i`). In training,
-  most ping traffic was part of `ipsweep` or `smurf` attacks, so the model learned that
-  "ping means attack". The held-out pings were normal.
+  137 to 678. 661 of those false alarms are *ping* traffic (`eco_i`/`ecr_i`). In the whole
+  `KDDTrain+` file only about 9% of ping records are normal (687 of 7,663), and the split put
+  686 of those 687 in the held-out set, so training had just 1 normal ping among 6,977. We
+  did not test whether that is why the model flagged them.
 - **Validation and held-out disagree.** The 9-feature models scored much better in
   cross-validation than on the held-out set. The held-out set is unusual: 94% Normal, with
-  rarer attack patterns. The extra fields seem to help on typical NSL-KDD training traffic,
+  rarer attack patterns. The extra fields scored better in our uneven cross-validation,
   but that did not carry over to this harder held-out set. We report it as it is and did not
   re-pick a model using the held-out scores.
 - **The random forest with 3 features** has the fewest false alarms (96) at the same recall as
   the tree. It is the most precise model on the held-out set.
 - **What every model misses:** `warezclient` (illegal FTP downloads: about 500 of 634 missed),
-  `nmap` (network scans) and `guess_passwd` (password guessing: all 50 missed). One
-  connection's basic fields look normal for these attacks. Catching them needs login details
-  or many connections viewed together.
+  `nmap` (network scans) and `guess_passwd` (password guessing: all 50 missed). We did not
+  test why. The grouped split sent some of these attack variants almost entirely to the
+  held-out set: only 3 of the 53 `guess_passwd` records were left for training.
 
 **Limits:** 1998 simulated military traffic. One dataset and one held-out split. The forest
 models were tuned on a small grid. Category values outside NSL-KDD are refused rather than
@@ -735,12 +739,12 @@ the original Stage 3 tree. The 9-feature models need a file with all nine column
 
 | Time | Do | Say |
 |------|----|-----|
-| 0:00 | Launch the app and show **Overview**. Click **Load Demo Data**. | "Seven recorded connections: 7 analyzed, **4 flagged**, 57.1%." |
+| 0:00 | Launch the app and show **Overview**. Click **Load Demo Data**. | "Seven made-up connections: 7 analyzed, **4 flagged**, 57.1%." |
 | 0:20 | Open **Alerts**. | "Row 2 is zero seconds and zero bytes. In training, that pattern was mostly SYN-flood attacks." |
 | 0:40 | Open **Analyze CSV** and upload `data\example_invalid.csv`. | "The app refuses bad data and names the cell: data row 2, column `bytes_sent`, value `-20`." |
 | 1:00 | Back on **Overview**, click **Load real held-out sample**. | "400 real records the model never trained on. Only a few are flagged." |
-| 1:20 | Open **Model Performance**. | "The forest with nine fields looked best in validation and catches more attacks, but it raised 678 false alarms, mostly ping traffic. Better validation scores don't guarantee better real-world results." |
-| 1:45 | Point at **What the model missed**. | "Attacks like illegal FTP downloads look exactly like normal traffic in these fields. This is a learning project on 1998 data." |
+| 1:20 | Open **Model Performance**. | "The forest with nine fields looked best in validation and catches more attacks, but it raised 678 false alarms, mostly ping traffic. Better validation scores don't guarantee better results on our held-out test." |
+| 1:45 | Point at **What the model missed**. | "Attacks like illegal FTP downloads were mostly missed. We did not test why. This is a learning project on 1998 data." |
 
 ### How it was tested
 
@@ -792,11 +796,12 @@ v26.12.1. From the project folder, run:
 
 ```powershell
 cd frontend
-npm install
+npm ci
 ```
 
-That creates `frontend\node_modules`: 22 packages, about 100 MB. Every version is fixed in
-`package.json` and `package-lock.json`.
+That creates `frontend\node_modules`: 22 packages, about 100 MB. `npm ci` installs exactly the
+versions recorded in `package-lock.json` and never changes that file (`npm install` may update
+it). `serve_dashboard.py` runs the same command the first time it builds the page.
 
 ### Launch
 
@@ -927,7 +932,7 @@ The open page updates by itself.
     6.2%) on the sample. On the sample, rows 165 and 222 swap between the two 3-feature
     models.
   - **Incompatible choices:** both are explained, and all three ways out work.
-  - **Astra's review fixes:**
+  - **Fixes from an AI-assisted design review (Astra, an OpenAI model):**
     - Shapes sit exactly on their measured points.
     - The selection label stays inside the plot, clear of other marks.
     - Switching dataset with the record picker open doesn't crash.
@@ -1011,6 +1016,8 @@ Browser (React page)  --CSV bytes-->  serve_dashboard.py  -->  predict_csv.read_
 - **Pages from other websites can't use the API.** The server answers only requests
   addressed to `127.0.0.1` or `localhost` that come from this dashboard. It accepts a file
   only as `text/csv` and refuses files over 20 MB.
+- **The Streamlit app has the same 20 MB limit**, set in `.streamlit/config.toml` (Streamlit's
+  own default is 200 MB). It keeps only the last two analysed files in memory.
 
 ### How it was tested
 
@@ -1217,10 +1224,13 @@ the models, not a file you upload, so it needs no server and works with `npm run
   records went to training. So the page can't say how the models handle them. The DoS row
   itself says so, because "24 of 29 caught" would otherwise look like strong DoS handling
   while 44,770 DoS records are not measured at all.
-- **Why many attacks are missed:**
-  - Some attacks stand out in one connection's basic measurements, such as portsweep.
-  - Others look ordinary in size and duration: nmap's tiny probes, password guessing and
-    buffer overflows.
+- **Why were many attacks missed?** The project did not test the cause. One visible factor:
+  - The split keeps identical records together, so some kinds of attack went almost entirely
+    to the test set. Only 3 of the 53 password-guessing records were left for training. The
+    test's nmap scans (UDP probes of 100–215 bytes) barely appear in training, where nmap is
+    mostly 8-byte pings.
+  - These are few distinct examples: the 245 held-out nmap records have 3 different sets of
+    values, and the 50 password guesses 3.
   - The test is hard on purpose. No test record has the same duration and byte counts as
     any training record, so every test record is a pattern the models have never seen.
 
@@ -1258,7 +1268,8 @@ the models, not a file you upload, so it needs no server and works with `npm run
 
 - **`verify_overview_data.py`: 35 of 35** (5 new checks for this page, including the order
   of the missing types).
-- **Architect review.** No blockers. The review confirmed every number by hand. It found
+- **Architect review** (an AI reviewer, not a person). No blockers. It re-checked every number
+  against the saved files. It found
   three fixes, all made and tested:
   - a menu that opened off-screen on tablet widths;
   - phone counts hidden from screen readers;
@@ -1300,9 +1311,10 @@ the models, not a file you upload, so it needs no server and works with `npm run
 ### For the viva: what to say
 
 > "This page breaks the test results down by attack type. With only a connection's basic
-> numbers, our models are good at scans that hit many ports, such as portsweep with 450 of
-> 451 caught. They are poor at attacks hidden inside normal-looking connections: no model
-> caught any of the 50 password-guessing attempts. With six more fields, the random forest
+> numbers, our models caught almost every port sweep (450 of 451) but none of the 245 nmap
+> scans (only the 9-field forest caught any, 39). They are poor at some other attacks: no model
+> caught any of the 50 password-guessing attempts. We did not test why, but only 3 such
+> records were left for training, because the split keeps identical records together. With six more fields, the random forest
 > caught a few more attacks (725 instead of 670), but it raised about five times as many
 > false alarms, and the 9-field decision tree didn't catch more at all (667). The test set
 > also has no neptune or smurf floods, because the split kept records with identical

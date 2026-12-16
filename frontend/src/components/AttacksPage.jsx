@@ -278,14 +278,15 @@ export default function AttacksPage({ state, overview, analyze, comparison }) {
       </section>
 
       <AbsentNote />
-      <aside className="note attack-note" aria-label="Why many attacks are missed">
-        <strong>Why many attacks are missed.</strong> Each record holds only one connection&apos;s
-        basic measurements. Some attacks, such as portsweep, stand out in those numbers; others,
-        such as nmap&apos;s tiny probes, password guessing or a buffer overflow, look ordinary in
-        size and duration. Catching those needs other information, such as login attempts or
-        many connections viewed together. The test is also hard on purpose: no test record has
-        the same duration and byte counts as any training record, so every test record is a
-        pattern the models have never seen.
+      <aside className="note attack-note" aria-label="Why were many attacks missed?">
+        <strong>Why were many attacks missed?</strong> This project did not test the cause. One
+        thing we can see is the split: it keeps identical records together, so some kinds of
+        attack went almost entirely to the test set. Only 3 of the 53 password-guessing records
+        were left for training, and the test&apos;s nmap scans (UDP probes of 100–215 bytes)
+        barely appear in training, where nmap is mostly 8-byte pings. These are also few
+        distinct examples: the 245 nmap records have only 3 different sets of values, and the 50
+        password guesses only 3. No test record has the same duration and byte counts as any
+        training record, so every test record is a pattern the models have never seen.
       </aside>
     </div>
   );

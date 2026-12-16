@@ -77,12 +77,11 @@ COLUMN_HELP = {
     "urgent": ("number of urgent packets", "nonnegative whole number"),
 }
 ATTACK_EXPLANATIONS = {
-    "warezclient": "downloading illegally shared files from an FTP server. The byte counts "
-                   "look like an ordinary file transfer.",
-    "nmap": "a network scan with the nmap tool. Each probe is tiny and short, like normal traffic.",
-    "guess_passwd": "repeatedly guessing a password. Each try looks like a short, normal login.",
+    "warezclient": "downloading illegally shared files from an FTP server.",
+    "nmap": "a network scan with the nmap tool.",
+    "guess_passwd": "repeatedly guessing a password.",
     "satan": "an automated scanner looking for weaknesses.",
-    "buffer_overflow": "sending oversized input to take over a program. It happens inside a normal-looking session.",
+    "buffer_overflow": "sending oversized input to take over a program.",
     "ipsweep": "pinging many addresses to find which machines are switched on.",
     "warezmaster": "uploading illegally shared files to an FTP server.",
     "back": "a web-server attack that sends huge requests.",
@@ -117,7 +116,8 @@ def get_evaluation():
     return read_evaluation(os.stat(EVALUATION_PATH).st_mtime_ns)
 
 
-@st.cache_data(max_entries=10)
+# Each cached entry keeps a whole upload in memory, so keep only the last two.
+@st.cache_data(max_entries=2)
 def analyze(file_bytes, model_name):
     """Check the file with the Stage 4 rules for this model, then predict every row."""
     model = get_model(model_name)
@@ -504,6 +504,8 @@ def show_performance(evaluation):
         explanation = ATTACK_EXPLANATIONS.get(m["attack_type"], "another attack type in NSL-KDD.")
         st.markdown(f"- **{m['attack_type']}**: missed {m['missed']:,} of {m['of']:,}. "
                     f"This attack is {explanation}")
+    st.caption("These lines say what each attack is, not why the model missed it. "
+               "This project did not test why.")
     if missed:
         top = sum(m["missed"] for m in missed[:4])
         listed = min(4, len(missed))
@@ -516,11 +518,13 @@ def show_performance(evaluation):
                     f"({SERVICE_EXPLANATIONS.get(a['service'], 'a network service')}), with "
                     f"{a['false_alarms']:,} of {results[family]['false_positives']:,} false alarms.")
         if a["service"] in ("eco_i", "ecr_i"):
-            st.caption("In training, most ping traffic was part of ipsweep or smurf attacks, so the "
-                       "model learned that 'ping' means attack. The held-out pings were normal.")
-    st.caption("Many attacks look like normal traffic when you only see one connection's basic "
-               "fields. Catching them needs other information, such as login details or many "
-               "connections viewed together.")
+            st.caption("In the whole KDDTrain+ file only about 9% of ping records (eco_i, ecr_i) "
+                       "are normal, and the split put 686 of those 687 normal pings in the "
+                       "held-out set, so training had just 1 normal ping among 6,977. We did not "
+                       "test whether that is why these pings were flagged.")
+    st.caption("This project used only a few basic fields per connection. Other information, "
+               "such as login details or many connections viewed together, was not tried, so "
+               "we cannot say whether it would catch more of these attacks.")
 
     st.button("Explore attack statistics", on_click=go_to, args=("Attack Statistics",))
 

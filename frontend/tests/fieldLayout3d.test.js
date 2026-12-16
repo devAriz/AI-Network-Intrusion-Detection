@@ -1,4 +1,4 @@
-﻿import assert from "node:assert/strict";
+import assert from "node:assert/strict";
 import test from "node:test";
 import { DATASETS, getFile } from "../src/overview.js";
 import {
@@ -20,14 +20,14 @@ test("each axis puts zero first, then the decades in order, inside the cube", ()
   for (const at of [zero, ...places]) assert.ok(at >= -1 && at <= 1, "every position is inside the cube");
   // Equal steps: each decade takes the same room (a log10 scale).
   close(places[2] - places[1], places[1] - places[0], "decade width");
-  assert.deepEqual(axis.ticks.map((t) => t.label), ["0", "1 B", "10 B", "100 B", "1 kB", "10 kB"]);
+  assert.deepEqual(axis.ticks.map((t) => t.label), ["0 B", "1 B", "10 B", "100 B", "1 kB", "10 kB"]);
   assert.equal(axis.ticks[0].zero, true);
 });
 
 test("an axis with only zeros, or one value, still draws correctly", () => {
   const zeros = unitAxis([0, 0, 0], "seconds");
   assert.equal(zeros.hasPositive, false);
-  assert.deepEqual(zeros.ticks.map((t) => t.label), ["0"]);
+  assert.deepEqual(zeros.ticks.map((t) => t.label), ["0 s"]);
   const single = unitAxis([100], "bytes");
   assert.equal(single.hasZero, false);
   assert.equal(single.hi - single.lo, 1, "a single value gets one decade of room");
@@ -122,23 +122,27 @@ test("clicks find the nearest marks first", () => {
   assert.deepEqual(rowsNearPoint(screen, 50, 50, 8), []);
 });
 
-test("crowded tick labels are thinned in axis order, never overlapping each other or a title", () => {
-  // Five duration labels squeezed 10 px apart, as on a phone where that axis points away.
+test("crowded tick labels are thinned evenly per axis, never overlapping each other or a title", () => {
+  // Duration labels squeezed 10 px apart, as on a phone where that axis points away.
   // Each label is 14 px tall with a 2 px gap, so two need 18 px between their middles.
-  const ticks = ["0", "1 s", "10 s", "100 s", "1,000 s"].map((text, i) => ({
-    key: text, text, x: 300, y: 200 - 10 * i, anchor: "start", width: text.length * 7.4,
-  }));
-  const kept = spreadLabels([], ticks);
-  assert.deepEqual(kept.map((l) => l.text), ["0", "10 s", "1,000 s"]);
-  // A title in the way removes the label it would cover.
-  const title = { x: 300, y: 180, anchor: "start", width: 60 };
-  assert.deepEqual(spreadLabels([title], ticks).map((l) => l.text), ["0", "1,000 s"]);
+  const label = (text, y, extra = {}) => ({ key: text, text, x: 300, y, anchor: "start", width: text.length * 7.4, ...extra });
+  const duration = [label("0 s", 200, { zero: true }),
+    ...["1 s", "10 s", "100 s", "1,000 s"].map((text, i) => label(text, 190 - 10 * i))];
+  assert.deepEqual(spreadLabels([], [duration]).map((l) => l.text), ["0 s", "10 s", "1,000 s"]);
+  // Six decades with a title just below the first: the step stays regular (every second
+  // decade), starting one later, instead of leaving uneven gaps.
+  const decades = ["1 s", "10 s", "100 s", "1,000 s", "10,000 s", "100,000 s"].map((text, i) => label(text, 200 - 10 * i));
+  const title = { x: 300, y: 215, anchor: "start", width: 60 };
+  assert.deepEqual(spreadLabels([title], [decades]).map((l) => l.text), ["10 s", "1,000 s", "100,000 s"]);
   // Labels with room to spare are all kept, and end- and middle-anchored boxes are measured
   // from the right side.
   const roomy = ["1 B", "10 B", "100 B"].map((text, i) => ({ key: text, text, x: 100 + 60 * i, y: 50, anchor: "middle", width: 30 }));
-  assert.equal(spreadLabels([], roomy).length, 3);
+  assert.equal(spreadLabels([], [roomy]).length, 3);
   const left = { text: "A", x: 100, y: 50, anchor: "end", width: 40 };
   const right = { text: "B", x: 103, y: 50, anchor: "start", width: 40 };
-  assert.equal(spreadLabels([], [left, right]).length, 1, "boxes 60-100 and 103-143 are within the 2 px gap");
-  assert.equal(spreadLabels([], [left, { ...right, x: 106 }]).length, 2);
+  assert.equal(spreadLabels([], [[left, right]]).length, 1, "boxes 60-100 and 103-143 are within the 2 px gap");
+  assert.equal(spreadLabels([], [[left, { ...right, x: 106 }]]).length, 2);
+  // Labels of different axes keep a wider distance, so two axes don't seem to run together.
+  assert.deepEqual(spreadLabels([], [[left], [{ ...right, x: 106 }]]).map((l) => l.text), ["A"]);
+  assert.deepEqual(spreadLabels([], [[left], [{ ...right, x: 112 }]]).map((l) => l.text), ["A", "B"]);
 });

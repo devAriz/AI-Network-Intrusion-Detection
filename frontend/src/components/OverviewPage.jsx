@@ -8,7 +8,7 @@ import RecordExplorer from "./RecordExplorer.jsx";
 import TestScores from "./TestScores.jsx";
 import PredictionCube from "./PredictionCube.jsx";
 import FallbackBoundary from "./FallbackBoundary.jsx";
-import { ArrowUpRight, Box, ChartScatter, Grid2x2 } from "lucide-react";
+import { ArrowRight, Box, ChartScatter, Grid2x2 } from "lucide-react";
 
 export default function OverviewPage({ state }) {
   const { file, model, result, visibleRows, selectedRow, suspiciousOnly, page, change, fallback,
@@ -34,7 +34,7 @@ export default function OverviewPage({ state }) {
           <h2 className="page-title">Traffic overview</h2>
           <p className="lede overview-lede">See which recorded connections the model flags for review. Switch models to compare predictions.</p>
         </div>
-        <a className="button button-primary" href="#/analyze">Analyze your CSV <ArrowUpRight size={18} aria-hidden="true" /></a>
+        <a className="button button-primary" href="#/analyze">Analyze your CSV <ArrowRight size={18} aria-hidden="true" /></a>
       </div>
       <Settings
         file={file}

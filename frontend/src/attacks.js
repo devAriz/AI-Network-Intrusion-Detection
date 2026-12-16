@@ -16,13 +16,14 @@ export const CATEGORY_INFO = {
     meaning: "someone with an account trying to become administrator" },
 };
 
-// What each attack is. The first ten are the explanations in app.py (ATTACK_EXPLANATIONS).
+// What each attack is, not why a model missed it (that was not tested). The first ten are the
+// explanations in app.py (ATTACK_EXPLANATIONS).
 export const ATTACK_INFO = {
-  warezclient: "Downloading illegally shared files from an FTP server. The byte counts look like an ordinary file transfer.",
-  nmap: "A network scan with the nmap tool. Each probe is tiny and short, like normal traffic.",
-  guess_passwd: "Repeatedly guessing a password. Each try looks like a short, normal login.",
+  warezclient: "Downloading illegally shared files from an FTP server.",
+  nmap: "A network scan with the nmap tool.",
+  guess_passwd: "Repeatedly guessing a password.",
   satan: "An automated scanner looking for weaknesses.",
-  buffer_overflow: "Sending oversized input to take over a program. It happens inside a normal-looking session.",
+  buffer_overflow: "Sending oversized input to take over a program.",
   ipsweep: "Pinging many addresses to find which machines are switched on.",
   warezmaster: "Uploading illegally shared files to an FTP server.",
   back: "A web-server attack that sends huge requests.",
