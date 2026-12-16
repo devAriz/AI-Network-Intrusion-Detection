@@ -319,6 +319,86 @@ sends no file dialog within 15 seconds, and reports it when it does; the final r
 need it. Repeating the training from a fresh clone gave byte-identical results. Details and
 outputs are in [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md).
 
+### 9.6 Model upgrade: 16 and 40 inputs (final test pending)
+
+The four models above use 3 or 9 inputs and miss many attacks. A second study, kept separate
+from them, trained two wider models. Their final test has **not** been run yet, so this
+section gives no test numbers. Every place a test number will go says
+**[final test result pending]**.
+
+**Inputs.** NSL-KDD has 41 fields per record. One (`num_outbound_cmds`) is zero in every
+training row, so it was dropped, leaving 40. The *full* model reads all 40 fields. The
+*compact* model reads 16 chosen in advance to cover traffic volume, connection status,
+content and recent-history windows: `duration_seconds`, `bytes_sent`, `bytes_received`,
+`protocol_type`, `service`, `flag`, `hot`, `logged_in`, `count`, `srv_count`, `serror_rate`,
+`same_srv_rate`, `dst_host_srv_count`, `dst_host_same_src_port_rate`,
+`dst_host_diff_srv_rate` and `dst_host_rerror_rate`.
+
+**Candidates.** 27 fixed settings ("trials") were tried on the 100,778 training rows only:
+decision trees, random forests, extra trees, histogram gradient boosting and logistic
+regression, with 16 or 40 inputs, plus the original 3- and 9-input tree and forest settings
+for comparison. XGBoost, LightGBM and CatBoost were run as benchmarks only and could not be
+chosen, because they need extra libraries.
+
+**Validation.** Each trial was scored with grouped 4-fold cross-validation (seed 2026). As
+in Section 7.1, rows with the same duration and byte counts stay in the same fold, so a
+model is never checked on a copy of a row it learned from. Encoders and scalers were fitted
+inside each fold, on that fold's training part only.
+
+**Threshold rule.** A forest gives each record a score between 0 and 1. The upgraded models
+flag a record as Suspicious when its score is **at or above** a threshold. For each trial,
+every threshold from 0.01 to 0.99 was checked on the pooled out-of-fold scores. The rule,
+written down before the experiments, prefers settings that meet all five targets (accuracy
+≥ 90%, recall ≥ 90%, precision ≥ 85%, F1 ≥ 0.87, false-alarm rate ≤ 2%). Among those it
+prefers higher recall, then higher F2, fewer false alarms and higher precision. If none
+qualified, it would pick the smallest total shortfall. Accuracy alone never decides.
+
+**Chosen models.** Both are random forests that count a missed attack twice as heavily as a
+false alarm during training:
+
+| Model | Trial | Inputs | Threshold | Trees |
+| --- | --- | --- | --- | --- |
+| Compact (recommended) | c23 | 16 | 0.20 | 64 |
+| Full | c24 | 40 | 0.17 | 96 |
+
+**Validation figures (optimistic, training-only estimates).** These come from training rows
+only. They are optimistic because the same out-of-fold scores were used both to choose the
+threshold and to measure it. They are not test results.
+
+| Model | Accuracy | Recall | Precision | False-alarm rate |
+| --- | --- | --- | --- | --- |
+| Compact (c23) | 99.20% | 99.92% | 98.68% | 1.75% |
+| Full (c24) | 98.93% | 99.52% | 98.59% | 1.86% |
+
+The folds are uneven: fold 1 has 56,370 rows (80.6% attacks), the others about 14,800 each.
+On fold 1 the compact model's false-alarm rate was 5.7%, above the 2% target; pooling the
+folds hides this.
+
+**Sensitivity check.** The validation was repeated with a second partition (seed 2027, same
+grouping fields), without choosing again. The compact model kept a pooled recall of 99.9%,
+accuracy of 99.27% and false-alarm rate of 1.59% (training-only estimates). Only the seed
+changed, so this checks luck in the fold assignment, not a different kind of grouping.
+
+**Freeze.** Before any test scoring, `artifacts/ml_v1/freeze.json` recorded the two model
+files, all trial records and validation scores, the four original models' fingerprints, the
+training data and the planned test. Its SHA-256 fingerprint is
+`582a7eb6a2e9fe5f7fdf99a5b8178698b0e3f0e3c3e97b047ab3cb472008db5c`. Nothing it lists may
+change after this point, so the test can't influence the choice.
+
+**Final test.** The frozen models will be scored once on `KDDTest+`, NSL-KDD's separate test
+file, which has not been used in any way except to check its fingerprint. This is the only
+clean test. Accuracy: [final test result pending]. Recall: [final test result pending].
+False alarms: [final test result pending].
+
+The original 25,195-row held-out set (Section 9.1) will also be scored, but only as a
+**retrospective** comparison. It is not a clean test, because the earlier models' mistakes
+on it were studied before the compact input list was chosen. Result:
+[final test result pending].
+
+In the dashboard, the two models can be chosen in **Analyze CSV** and **Alerts**. They show
+"Final test pending" instead of scores. Their example file, `data/example_ml_training.csv`,
+holds 400 training records, so it shows how to use the models, not how well they work.
+
 ## 10. Limitations
 
 - **Old, simulated data.** NSL-KDD describes 1998 military traffic. Attack styles, encryption
