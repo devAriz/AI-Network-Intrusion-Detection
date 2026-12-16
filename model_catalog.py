@@ -37,7 +37,11 @@ EXAMPLES = [
      "title": "A file with a mistake", "description": "shows what an error looks like"},
 ]
 
+# Training records only. The models were fitted on these rows, so the example shows how to use
+# them, not how well they work. data/example_ml.csv (the original held-out sample with 40
+# columns) stays out of the dashboard and the ZIP until the final evaluation.
 UPGRADED_EXAMPLES = [
-    {"id": "expanded", "file": "data/example_ml.csv",
-     "title": "Expanded example", "description": "NSL-KDD records for the compact and expanded models"},
+    {"id": "ml_training", "file": "data/example_ml_training.csv",
+     "title": "Training example, 40 columns",
+     "description": "400 NSL-KDD training records, labels removed"},
 ]

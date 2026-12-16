@@ -102,14 +102,31 @@ class MLInferenceTests(unittest.TestCase):
         self.assertEqual([m["id"] for m in model_catalog.MODELS], ["dt_3", "rf_3", "dt_ext", "rf_ext"])
         self.assertEqual(len(model_catalog.EXAMPLES), 4)
         self.assertEqual(len(api.MODELS_BY_ID), 6)
-        source = self.folder / "data/example_ml.csv"
+        source = self.folder / "data/example_ml_training.csv"
         source.parent.mkdir()
         source.write_bytes(example(FULL))
         status, examples = request("/api/examples")
         self.assertEqual(status, 200)
-        self.assertEqual([item["id"] for item in examples], [e["id"] for e in model_catalog.EXAMPLES] + ["expanded"])
-        self.assertEqual(request("/api/examples/expanded"), (200, source.read_bytes()))
-        self.assertEqual(request("/api/examples/example_ml.csv")[0], 404)
+        self.assertEqual([item["id"] for item in examples], [e["id"] for e in model_catalog.EXAMPLES] + ["ml_training"])
+        self.assertEqual(request("/api/examples/ml_training"), (200, source.read_bytes()))
+        self.assertEqual(request("/api/examples/example_ml_training.csv")[0], 404)
+        # The held-out 40-column sample is not served before the final evaluation.
+        self.assertNotIn("data/example_ml.csv", [item["file"] for item in examples])
+        self.assertEqual(request("/api/examples/expanded")[0], 404)
+
+    def test_training_example_has_no_held_out_rows(self):
+        # Row numbers of the original 25,195 held-out records; nslkdd-N is row N of KDDTrain+.
+        root = Path(api.__file__).resolve().parent
+        with open(root / "artifacts/stage3/heldout_predictions.csv", newline="") as stream:
+            held_out = {int(row["row_number"]) for row in csv.DictReader(stream)}
+        [entry] = model_catalog.UPGRADED_EXAMPLES
+        with open(root / entry["file"], newline="", encoding="utf-8-sig") as stream:
+            rows = list(csv.DictReader(stream))
+        numbers = [int(row["record_id"].removeprefix("nslkdd-")) for row in rows]
+        self.assertEqual(len(held_out), 25195)
+        self.assertEqual((len(numbers), len(set(numbers))), (400, 400))
+        self.assertEqual(held_out.intersection(numbers), set())
+        self.assertEqual(list(rows[0]), ["record_id", *FULL])
 
     def test_cli_api_threshold_batches_and_downloads(self):
         for bundle in [self.compact, self.full]:

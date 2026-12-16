@@ -1,0 +1,351 @@
+{
+  "example": {
+    "file": "data/example_ml_training.csv",
+    "id": "ml_training",
+    "title": "Training example, 40 columns"
+  },
+  "models": [
+    {
+      "algorithm": "Random forest",
+      "id": "ml_compact",
+      "inputs": [
+        "duration_seconds",
+        "bytes_sent",
+        "bytes_received",
+        "protocol_type",
+        "service",
+        "flag",
+        "hot",
+        "logged_in",
+        "count",
+        "srv_count",
+        "serror_rate",
+        "same_srv_rate",
+        "dst_host_srv_count",
+        "dst_host_same_src_port_rate",
+        "dst_host_diff_srv_rate",
+        "dst_host_rerror_rate"
+      ],
+      "name": "Compact model, 16 features",
+      "recommended": true,
+      "sample": {
+        "bytes_received": "0",
+        "bytes_sent": "0",
+        "count": "250",
+        "dst_host_diff_srv_rate": "0.07",
+        "dst_host_rerror_rate": "0.0",
+        "dst_host_same_src_port_rate": "0.0",
+        "dst_host_srv_count": "1",
+        "duration_seconds": "0",
+        "flag": "S0",
+        "hot": "0",
+        "logged_in": "0",
+        "protocol_type": "tcp",
+        "record_id": "nslkdd-88",
+        "same_srv_rate": "0.05",
+        "serror_rate": "1.0",
+        "service": "ftp",
+        "srv_count": "13"
+      },
+      "schema": "compact",
+      "threshold": 0.2
+    },
+    {
+      "algorithm": "Random forest",
+      "id": "ml_full",
+      "inputs": [
+        "duration_seconds",
+        "bytes_sent",
+        "bytes_received",
+        "protocol_type",
+        "service",
+        "flag",
+        "land",
+        "wrong_fragment",
+        "urgent",
+        "hot",
+        "num_failed_logins",
+        "logged_in",
+        "num_compromised",
+        "root_shell",
+        "su_attempted",
+        "num_root",
+        "num_file_creations",
+        "num_shells",
+        "num_access_files",
+        "is_host_login",
+        "is_guest_login",
+        "count",
+        "srv_count",
+        "serror_rate",
+        "srv_serror_rate",
+        "rerror_rate",
+        "srv_rerror_rate",
+        "same_srv_rate",
+        "diff_srv_rate",
+        "srv_diff_host_rate",
+        "dst_host_count",
+        "dst_host_srv_count",
+        "dst_host_same_srv_rate",
+        "dst_host_diff_srv_rate",
+        "dst_host_same_src_port_rate",
+        "dst_host_srv_diff_host_rate",
+        "dst_host_serror_rate",
+        "dst_host_srv_serror_rate",
+        "dst_host_rerror_rate",
+        "dst_host_srv_rerror_rate"
+      ],
+      "name": "Expanded model, 40 features",
+      "recommended": false,
+      "sample": {
+        "bytes_received": "0",
+        "bytes_sent": "0",
+        "count": "250",
+        "diff_srv_rate": "0.06",
+        "dst_host_count": "255",
+        "dst_host_diff_srv_rate": "0.07",
+        "dst_host_rerror_rate": "0.0",
+        "dst_host_same_src_port_rate": "0.0",
+        "dst_host_same_srv_rate": "0.0",
+        "dst_host_serror_rate": "1.0",
+        "dst_host_srv_count": "1",
+        "dst_host_srv_diff_host_rate": "0.0",
+        "dst_host_srv_rerror_rate": "0.0",
+        "dst_host_srv_serror_rate": "1.0",
+        "duration_seconds": "0",
+        "flag": "S0",
+        "hot": "0",
+        "is_guest_login": "0",
+        "is_host_login": "0",
+        "land": "0",
+        "logged_in": "0",
+        "num_access_files": "0",
+        "num_compromised": "0",
+        "num_failed_logins": "0",
+        "num_file_creations": "0",
+        "num_root": "0",
+        "num_shells": "0",
+        "protocol_type": "tcp",
+        "record_id": "nslkdd-88",
+        "rerror_rate": "0.0",
+        "root_shell": "0",
+        "same_srv_rate": "0.05",
+        "serror_rate": "1.0",
+        "service": "ftp",
+        "srv_count": "13",
+        "srv_diff_host_rate": "0.0",
+        "srv_rerror_rate": "0.0",
+        "srv_serror_rate": "1.0",
+        "su_attempted": "0",
+        "urgent": "0",
+        "wrong_fragment": "0"
+      },
+      "schema": "full",
+      "threshold": 0.17
+    }
+  ],
+  "note": "Final test pending. These models were chosen using the training data only and have not been scored on test data yet, so no test scores are shown.",
+  "reference": {
+    "bytes_received": [
+      "Bytes received",
+      "Data bytes sent back to the source.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "bytes_sent": [
+      "Bytes sent",
+      "Data bytes sent from the source to the destination.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "count": [
+      "Host count · 2 s",
+      "Connections to this destination host in the past two seconds.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "diff_srv_rate": [
+      "Other services · 2 s",
+      "Share of recent connections to this host using other services.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_count": [
+      "Host history count",
+      "Connections to this destination in the recorded connection history.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "dst_host_diff_srv_rate": [
+      "Other services in history",
+      "Share of this host's connection history using other services.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_rerror_rate": [
+      "Host rejection history",
+      "Share of this host's connection history marked rejected (REJ).",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_same_src_port_rate": [
+      "Same source port",
+      "Share of this host's connection history using the current source port.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_same_srv_rate": [
+      "Same service in history",
+      "Share of this host's connection history using the current service.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_serror_rate": [
+      "Host SYN error history",
+      "Share of this host's connection history with setup (SYN) errors.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_srv_count": [
+      "Service history count",
+      "Connections using this service in the recorded connection history.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "dst_host_srv_diff_host_rate": [
+      "Other hosts in history",
+      "Share of this service's connection history going to other hosts.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_srv_rerror_rate": [
+      "Service rejection history",
+      "Share of this service's connection history marked rejected (REJ).",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "dst_host_srv_serror_rate": [
+      "Service SYN error history",
+      "Share of this service's connection history with setup (SYN) errors.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "duration_seconds": [
+      "Duration",
+      "How long the connection lasted, in seconds.",
+      "Seconds ≥ 0, e.g. 0 or 0.5"
+    ],
+    "flag": [
+      "Connection status",
+      "The recorded connection outcome, such as SF or REJ.",
+      "Exact code from training, including case"
+    ],
+    "hot": [
+      "Content indicators",
+      "Count of events the dataset marked as potentially sensitive.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "is_guest_login": [
+      "Guest login",
+      "1 when the record marks the login as a guest login.",
+      "0 or 1"
+    ],
+    "is_host_login": [
+      "Host login flag",
+      "1 if the dataset marks a host login. Keep the supplied flag.",
+      "0 or 1"
+    ],
+    "land": [
+      "Matching endpoints",
+      "1 if the source and destination have the same address and port.",
+      "0 or 1"
+    ],
+    "logged_in": [
+      "Login succeeded",
+      "1 when a login succeeded during the connection.",
+      "0 or 1"
+    ],
+    "num_access_files": [
+      "Access file operations",
+      "Operations on files that control access.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "num_compromised": [
+      "Compromise indicators",
+      "Conditions the dataset marked as signs of compromise.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "num_failed_logins": [
+      "Failed logins",
+      "Login attempts that failed during this connection.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "num_file_creations": [
+      "Files created",
+      "File creation operations during the connection.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "num_root": [
+      "Root accesses",
+      "Accesses recorded with root privileges.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "num_shells": [
+      "Shell prompts",
+      "Command prompts observed in the connection.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "protocol_type": [
+      "Protocol",
+      "The recorded network protocol, tcp, udp or icmp.",
+      "Exact code from training, including case"
+    ],
+    "rerror_rate": [
+      "Host rejections · 2 s",
+      "Share of recent connections to this host marked rejected (REJ).",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "root_shell": [
+      "Root shell",
+      "1 when the record indicates a command shell with administrator access.",
+      "0 or 1"
+    ],
+    "same_srv_rate": [
+      "Same service · 2 s",
+      "Share of recent connections to this host using this service.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "serror_rate": [
+      "Host SYN errors · 2 s",
+      "Share of recent connections to this host with a setup (SYN) error.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "service": [
+      "Service",
+      "The destination service code, such as http or ftp_data.",
+      "Exact code from training, including case"
+    ],
+    "srv_count": [
+      "Service count · 2 s",
+      "Connections using this service in the past two seconds.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "srv_diff_host_rate": [
+      "Other hosts · 2 s",
+      "Share of recent connections using this service that went to other hosts.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "srv_rerror_rate": [
+      "Service rejections · 2 s",
+      "Share of recent connections using this service marked rejected (REJ).",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "srv_serror_rate": [
+      "Service SYN errors · 2 s",
+      "Share of recent connections using this service with a setup (SYN) error.",
+      "0 to 1 inclusive, e.g. 0.25 for 25%"
+    ],
+    "su_attempted": [
+      "Root switch code",
+      "Recorded code for an attempt to switch to root. Preserve code 2.",
+      "0, 1 or 2"
+    ],
+    "urgent": [
+      "Urgent packets",
+      "Packets marked urgent during the connection.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ],
+    "wrong_fragment": [
+      "Invalid fragments",
+      "Packet fragments marked as incorrect.",
+      "Whole number ≥ 0, e.g. 0 or 7"
+    ]
+  },
+  "status": "final_test_pending"
+}

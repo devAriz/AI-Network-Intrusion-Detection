@@ -113,8 +113,8 @@ function labelCounts(predictions) {
   };
 }
 
-// The expanded Overview and compatible uploads keep their six-model comparison
-// even after switching back to the original tree.
+// The Overview compares the original four models. An upload that has the upgraded
+// models' columns keeps its six-model comparison even after switching back to the tree.
 export function comparisonModels(source) {
   if (source.id === "overview") return overviewModels(source.datasetId);
   if (isUpgraded(source.model.id)) return ANALYSIS_MODELS;
@@ -124,7 +124,7 @@ export function comparisonModels(source) {
 
 /**
  * Every model's labels for the source's file, or why a model can't read it.
- * - Overview files: predictions saved in overview.json or ml.json.
+ * - Overview files: the predictions saved in overview.json (made by predict_csv.py).
  * - The current analysis: the source's own model, plus any answers fetched from Python
  *   for the other models (`fetched`, keyed by model id). A model not asked yet is missing.
  */
