@@ -203,10 +203,18 @@ Re-review (the same four agents, resumed after a usage-limit stop):
   (`python-final3.log`); the packager then printed `Verified 130 project files`. Slide 12
   now says 44 Python tests; final deck SHA-256 `7C110CEB…4785` (`deck-render6`).
 
+- [x] Committed and pushed `08d43cb` (`268c172..08d43cb`).
+- [x] ZIP from a clean clone of `08d43cb` + the five untracked data files (`zip-check3.log`):
+  `Verified 130 project files`, SHA-256 `ccea6a41…107b`, 7,228,734 bytes; extracted: `NIDS`
+  only, 131 files, 33.2 MB, 0 unwanted, 0 text files with bare LF; new venv, `pip install`
+  exit 0, `No broken requirements found.`, exact pins installed; `npm ci` 27 packages; JS and
+  CSS byte-identical to the tested build (`index.html` differs by one CR byte); CLI 3/4 and
+  4/3 (c04), invalid demo exit 1 and no file; `Ran 44 tests` `OK (skipped=1)`; 125973 rows;
+  22/22, 27/27, 38/38; Node 40/40. Recorded in FINAL_TEST_REPORT §8.
+
 Still to do:
-- [ ] Commit and push the packaging fix.
-- [ ] Build the ZIP from a clean clone of that commit (plus the five large data files Git
-  doesn't track), verify, extract and test it, and fill in FINAL_TEST_REPORT §8.
+- [ ] Commit and push the report update, then build the final ZIP the same way into
+  `submission\` and compare its manifest with the checked candidate.
 - [ ] Launcher and browser suite from the extracted ZIP: needs a dashboard server; waiting
   for the user's go-ahead because of the memory stop.
 
