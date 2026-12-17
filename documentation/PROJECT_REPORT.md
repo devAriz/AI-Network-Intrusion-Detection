@@ -2,7 +2,8 @@
 
 *First-semester group project · December 2026*
 
-> The [test report](FINAL_TEST_REPORT.md) records checks on the original application.
+> The [test report](FINAL_TEST_REPORT.md) records checks on the upgraded six-model
+> application alongside the earlier historical runs.
 > Section 9.6 uses the frozen scores in `artifacts/ml_v1/scores.npz`.
 > [GROUP_RESPONSIBILITIES.md](GROUP_RESPONSIBILITIES.md) provides a table for each
 > member's own contribution. [Section 13](#13-use-of-ai-tools) explains how we used AI.
@@ -225,10 +226,13 @@ CSV file -> React page -> POST /api/predict?model=<id> -> serve_dashboard.py
 3. **Alerts** — Suspicious rows shown as cards, groups of identical inputs or a table with a
    details panel, plus traffic filters that describe values ("nothing received"), never
    causes.
-4. **Attack Statistics** — which rows were flagged, comparisons for compatible original
-   models, and attacks caught or missed by type and category on the original held-out set.
-5. **Model Performance** — held-out scores of the original models and the baseline, confusion
-   matrices, false alarms by service, and feature importance.
+4. **Attack Statistics** — which rows were flagged, comparisons across compatible models
+   (up to all six when the file supplies the wider inputs), and attacks caught or missed by
+   type and category on the retrospective held-out set.
+5. **Model Performance** — frozen evaluation scores switching between `KDDTest+`
+   (only clean test, five models) and `KDDTrain+` (retrospective, all six models) with a
+   combined CSV export, plus the retrospective original-model table, confusion matrices, false
+   alarms by service, and feature importance.
 6. **About the Model** — problem, objectives, an interactive architecture diagram, how a
    prediction is made, future work and the data source.
 
@@ -502,14 +506,16 @@ flagged records. An alert alone cannot prove that an intrusion occurred.
 
 ## 13. Use of AI tools
 
-This project was built with substantial help from AI coding assistants. Many Git commits
-carry co-author lines such as `Co-Authored-By: Claude Opus 5.5`.
-The development notes in the Git repository (`CLAUDE.md`, `AGENTS.md`, `PROJECT_PROGRESS.md`
-and `OPUS_HANDOFF.md`) describe how OpenAI models (GPT and Codex, called "Astra" in the
-notes) and Anthropic Claude models wrote, tested and reviewed code, tests and documents. The
-ZIP omits these development notes. They remain in the repository.
-[FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) distinguishes the earlier reviews
-from the four independent AI reviews of the completed upgrade.
+This project was built with substantial help from AI coding assistants across three
+platforms: **OpenAI GPT-6.3 Astra / Codex**, **Anthropic Claude Opus 5.5 / Claude Code**,
+and **Google Gemini / Antigravity**. Many Git commits carry co-author lines such as
+`Co-Authored-By: Claude Opus 5.5`. The development notes kept in the Git repository
+(`AGENTS.md`, `CLAUDE.md`, `HANDOFF.md`, `ASTRA_HANDOFF.md`, `OPUS_HANDOFF.md`,
+`PROJECT_PROGRESS.md`, `ML_PROGRESS.md`, `STAGE_2_HANDOFF.md`, and `STAGE_4_HANDOFF.md`)
+record how those assistants wrote, tested, and reviewed code, tests, slides, and documents.
+The submission ZIP omits these development notes. They remain in the repository.
+[FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) and [FINAL_REVIEW.md](FINAL_REVIEW.md)
+record the earlier checks and the independent Phase 10 reviews of the release candidate.
 
 > **To be completed by the group before submission.** State what each member ran,
 > checked, wrote, edited or presented and how the group checked the assistants' work.

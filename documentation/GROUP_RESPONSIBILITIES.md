@@ -7,7 +7,7 @@ This is a rehearsal and work plan for the AI-Based Network Intrusion Detection S
 | Suggested role | Question to answer | Prepare and demonstrate | Evidence to show |
 |---|---|---|---|
 | Data preparation | What does one row describe? | Explain seconds and byte direction. Trace one source record to the prepared CSV. Show how the checker names a missing column. | `prepare_data.py`, `prepare_extended.py`, `check_csv.py`, the first rows of both prepared files and the source hash in the [README](../README.md). |
-| Machine learning and evaluation | How does the model learn, and what does it miss? | Draw the seed-42 grouped split. Explain why the validation winner differs from the model with the highest held-out F1. Calculate recall from the original tree's counts. | `train_model.py`, `train_compare.py`, `artifacts/stage6/evaluation.json` and `heldout_predictions.csv` in that folder. |
+| Machine learning and evaluation | How does the model learn, and what does it miss? | Draw the seed-42 grouped split. Explain why the validation winner differs from the model with the highest held-out F1. Calculate recall from the original tree's counts. | `train_model.py`, `train_compare.py`, `artifacts/stage6/evaluation.json`, `heldout_predictions.csv`, `artifacts/ml_v1/evaluation.json`, and `verify_ml.py`. |
 | Python and local API | What happens when a file is submitted? | Trace the request from the model ID to the saved estimator. Use the negative byte count example, recover with a valid CSV and compare the download with the command-line output. | `model_catalog.py`, `serve_dashboard.py`, `predict_csv.py`, `tests/test_api.py` and `tests/test_prediction.py`. |
 | Dashboard and presentation | How does a reader interpret an alert? | Switch between the three-input models, group repeated inputs, then distinguish the current file from labelled test results. Demonstrate keyboard navigation and explain the page titles. | `frontend/src/App.jsx`, `frontend/src/useAnalyzeState.js`, `frontend/src/components/`, `serve_dashboard.py` and the [project report](PROJECT_REPORT.md). |
 
@@ -18,7 +18,7 @@ For a smaller group, combine data preparation with evaluation or the API with th
 1. **Data to model.** Point to `duration_seconds`, `bytes_sent` and `bytes_received`. Ask why two records with different IDs could receive the same prediction.
 2. **Model to API.** Explain how the three-input decision tree was trained. Ask what happens if a file lacks `bytes_received`.
 3. **API to dashboard.** Show that the file is rejected. Load the seven-row classroom example, then open **Alerts** and group rows 2 and 6.
-4. **Dashboard to evaluation.** Ask what four flags among seven unlabelled rows tell us about accuracy. Switch to **Attack Statistics** for a labelled comparison. The original tree caught 670 of 1,532 attacks and missed 862.
+4. **Dashboard to evaluation.** Ask what four flags among seven unlabelled rows tell us about accuracy. Switch to **Attack Statistics** for a labelled retrospective comparison (the original tree caught 670 of 1,532 attacks and missed 862), then open **Model Performance** for the clean `KDDTest+` result (`ml_compact` 80.54% recall, 84.66% accuracy, 9.91% false alarms).
 
 ## Shared checks before presenting
 

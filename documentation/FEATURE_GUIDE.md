@@ -151,7 +151,7 @@ $py = '.\.venv312\Scripts\python.exe'
 & $py ml_examples.py --verify .verification\feature-practice --templates
 ```
 
-The default selects 400 training records without replacement. The new folder contains `example_ml.csv` and, with `--templates`, two single-row files named `nids_template_16_columns.csv` and `nids_template_40_columns.csv`. Both templates use the first selected record. Every sample keeps its original one-based source row number in an ID like `nslkdd-123`. The script loads no fitted model and makes no predictions. The dashboard's `data/example_ml_training.csv` was made this way. (`data/example_ml.csv` is different: it holds the 400 original held-out records with 40 columns, so it stays out of the dashboard and the submission ZIP until the final evaluation.)
+The default selects 400 training records without replacement. The new folder contains `example_ml.csv` and, with `--templates`, two single-row files named `nids_template_16_columns.csv` and `nids_template_40_columns.csv`. Both templates use the first selected record. Every sample keeps its original one-based source row number in an ID like `nslkdd-123`. The script loads no fitted model and makes no predictions. The dashboard's `data/example_ml_training.csv` was made this way. (`data/example_ml.csv` is different: it holds 400 original held-out records with 40 columns, so it remains excluded from the dashboard and the submission ZIP because it draws from the retrospective holdout split.)
 
 To try the compact model locally, use the trusted project bundle and choose a fresh prediction filename. The predictor replaces an existing output at that path.
 
@@ -168,12 +168,11 @@ The historical option reproduces the original dashboard sample. It takes the hel
 
 ```powershell
 $py = '.\.venv312\Scripts\python.exe'
-& $py ml_examples.py --source historical --verify data
 & $py ml_examples.py --source historical --write .verification\feature-history --templates
 & $py ml_examples.py --source historical --verify .verification\feature-history --templates
 ```
 
-Verification checks the headers, IDs, row order, row count and feature values. Equivalent decimal spellings such as `0.5` and `0.50` count as the same measurement. A mismatched file produces an error and a nonzero exit code. A write always goes into a new folder, leaving the supplied examples intact.
+In a Git checkout where `data\example_ml.csv` is present, `& $py ml_examples.py --source historical --verify data` also verifies that file (omitted from the submission ZIP). Verification checks the headers, IDs, row order, row count and feature values. Equivalent decimal spellings such as `0.5` and `0.50` count as the same measurement. A mismatched file produces an error and a nonzero exit code. A write always goes into a new folder, leaving the supplied examples intact.
 
 ### What the demonstration can tell you
 

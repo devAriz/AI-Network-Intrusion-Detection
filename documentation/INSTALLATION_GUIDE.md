@@ -228,7 +228,9 @@ running predictions. The second checks the dashboard catalogue against the compa
 and expanded models. Both leave the saved results unchanged.
 
 The remaining checks also need the prepared CSVs and original predictions from the
-ZIP or step 5. Allow several minutes and compare the output with the
+ZIP or step 5. Inside an extracted submission ZIP (where there is no `.git` folder),
+`unittest` reports `OK (skipped=1)` because the Git-index packaging coverage check
+intentionally skips. Allow several minutes and compare the output with the
 [final test report](FINAL_TEST_REPORT.md).
 
 ```powershell

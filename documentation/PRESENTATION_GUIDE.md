@@ -15,7 +15,7 @@ Introduce the presenters using your group's confirmed contribution record.
 ## The three-minute demo
 
 Follow the [timed demo](DEMO_SCRIPT.md). Start the server before the talk. Keep
-three sets distinct. The seven examples have no labels. The 25,195 KDDTrain+ rows
+three sets distinct. The seven-row classroom example has no labels. The 25,195 KDDTrain+ rows
 are retrospective. Only the 22,544 KDDTest+ rows give a clean test.
 The [browser test](../frontend/browser/demo-script.spec.js) checks the
 main actions and displayed results. Rehearse the timing on the presentation laptop.
