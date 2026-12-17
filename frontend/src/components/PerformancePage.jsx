@@ -43,7 +43,7 @@ function FinalResults() {
         <h3 className="section-title" id="evaluation-title">Frozen model results</h3>
         <div className="metric-choices" role="group" aria-label="Evaluation dataset">
           {Object.entries(cohorts).map(([id, label]) => (
-            <button key={id} aria-pressed={key === id} onClick={() => setKey(id)}>{label}</button>
+            <button type="button" key={id} aria-pressed={key === id} onClick={() => setKey(id)}>{label}</button>
           ))}
         </div>
       </div>
@@ -66,7 +66,10 @@ function FinalResults() {
             const m = metrics[model.id];
             return (
               <tr key={model.id} data-model={model.id}>
-                <th scope="row">{modelName(model)}</th>
+                <th scope="row">
+                  {modelName(model)}
+                  {model.recommended && <span className="compare-tag">Recommended</span>}
+                </th>
                 {m ? <>
                   <td>{rate(m.recall)}</td><td>{rate(m.accuracy)}</td>
                   <td>{count(m.fp)} ({rate(m.fpr)})</td>
@@ -202,14 +205,14 @@ export default function PerformancePage({ selected, onSelect }) {
         <div><h2 className="page-title">Model Performance</h2>
           <p className="lede">No evaluated model reached both 90% recall and 90% accuracy.</p>
         </div>
-        <button className="button button-outline" onClick={downloadEvaluation}><Download size={17} aria-hidden="true" /> Export both datasets</button>
+        <button type="button" className="button button-outline" onClick={downloadEvaluation}><Download size={17} aria-hidden="true" /> Export both datasets</button>
       </header>
       <FinalResults />
       <section className="panel comparison">
         <div className="compare-head">
           <h3 className="section-title">Original models · KDDTrain+ retrospective</h3>
           <div className="metric-choices" role="group" aria-label="Metric to highlight">
-            {Object.entries(metrics).map(([key, label]) => <button key={key} aria-pressed={metric === key}
+            {Object.entries(metrics).map(([key, label]) => <button type="button" key={key} aria-pressed={metric === key}
               onClick={() => showMetric(key)}>{label}</button>)}
           </div>
         </div>
@@ -222,7 +225,7 @@ export default function PerformancePage({ selected, onSelect }) {
               <th scope="col" className="validation-f1">Validation F1</th></tr></thead>
             <tbody>{rows.map(m => (
               <tr key={m.id} className={selected === m.id ? "is-selected" : ""} onClick={() => onSelect(m.id)}>
-                <th scope="row"><button aria-pressed={selected === m.id} onClick={() => onSelect(m.id)}>
+                <th scope="row"><button type="button" aria-pressed={selected === m.id} onClick={() => onSelect(m.id)}>
                   {shortName(m)}</button></th>
                 {Object.keys(metrics).map(key => <td key={key} className={key === metric ? "comp-highlight" : ""}>
                   {key === "f1" ? score(m.heldout[key]) : percentage(m.heldout[key])}
@@ -237,7 +240,7 @@ export default function PerformancePage({ selected, onSelect }) {
         <p>Inspect the original four models and their training-majority baseline on {count(HELDOUT_SET.records)} KDDTrain+ rows.
           {" "}<strong>{shortName(winner)}</strong> had the highest mean validation F1 ({score(winner.validation_f1)})
           among the originals. Its retrospective F1 was {score(winner.heldout.f1)}.</p>
-        <button className="button button-outline original-export" onClick={downloadScores}><Download size={17} aria-hidden="true" /> Export scores</button>
+        <button type="button" className="button button-outline original-export" onClick={downloadScores}><Download size={17} aria-hidden="true" /> Export scores</button>
       </section>
       <div className="compare-head detail-select">
         <label htmlFor="inspect-model">Inspect KDDTrain+ retrospective results</label>

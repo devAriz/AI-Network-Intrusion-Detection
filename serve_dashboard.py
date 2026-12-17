@@ -308,7 +308,11 @@ class DashboardHandler(SimpleHTTPRequestHandler):
 
     def log_message(self, format, *args):
         # Print the path without its query, so file names never end up in the log.
-        sys.stderr.write(f"  {self.command} {urlsplit(self.path).path} -> {args[1] if len(args) > 1 else ''}\n")
+        # Guard command/path because idle socket timeouts fire before parse_request().
+        command = getattr(self, "command", "-") or "-"
+        path = urlsplit(getattr(self, "path", "") or "").path
+        status = args[1] if len(args) > 1 else (args[0] if args else "")
+        sys.stderr.write(f"  {command} {path} -> {status}\n")
 
     # ------------------------------------------------------------------ routes
     def do_GET(self):
@@ -402,6 +406,12 @@ class DashboardHandler(SimpleHTTPRequestHandler):
                                             "columns": getattr(error, "columns", None)})
             except TimeoutError:
                 return self.send_json(408, {"ok": False, **about, "error": "the upload took too long. Try again."})
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+                # The browser closed or aborted mid-upload: close quietly without a 500 traceback.
+                body_complete = True
+                self.close_connection = True
+                sys.stderr.write("  (the browser closed the connection during the upload)\n")
+                return None
             except Exception:                                  # a bug, not a bad file
                 traceback.print_exc()
                 return self.send_json(500, {"ok": False, **about, "error": "The server hit an unexpected "
