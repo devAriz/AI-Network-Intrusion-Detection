@@ -30,6 +30,26 @@ denominators, input overlap, confusion counts and limitations.
    separately. Model Performance opens on the clean test. Its CSV download covers
    both populations. The original model details remain retrospective.
 
+### Release-candidate update and Phase 10 final reviews
+
+After the `d080504` checkpoint recorded below, follow-up hardening (`9cdfbc7`, `24176aa`,
+and documentation reconciliation) updated `serve_dashboard.py` (preventing a Winsock TCP
+reset on early POST replies with unread upload bytes via `lingering_close()`, guarding
+`log_message()` on idle timeouts, and catching mid-upload client disconnects cleanly), added
+UI accessibility fixes (`Recommended` text tag on `ml_compact`, keyboard-focusable
+`RecordExplorer` table wrapper, left-clamped 3-D tooltip), and reconciled the student
+documentation. All frozen ML bundles, manifests, thresholds, and `scores.npz`
+(`a7fb7a7318e5bb229fd44b3a0e370dfa6b6201d7faa3b37c853f92994f48e765`) remained byte-identical.
+
+Four independent read-only Gemini / Antigravity Phase 10 reviewers (Senior Software Engineer,
+Machine Learning Engineer, Professional UI/UX Designer, and University Examiner) audited the
+`e4d2d6b` release candidate and all returned **PASS WITH MINOR ISSUES**
+([FINAL_REVIEW.md](FINAL_REVIEW.md)). Following the Task 4 server/UI fixes (`24176aa`),
+`unittest discover -s tests` passed **72/72** (`84.284s`), `npm test` passed **47/47**,
+`npm run build` passed (`5.48s`), and the Playwright Microsoft Edge suite passed **60/60**
+(`4.7m`, including all 28 axe-core WCAG 2.0–2.2 A/AA checks). The final submission ZIP was
+rebuilt and verified with `package_submission.py --verify`.
+
 ### Recorded results after review fixes
 
 The following checks ran locally with Python 3.12.10, Node and Edge. Run the

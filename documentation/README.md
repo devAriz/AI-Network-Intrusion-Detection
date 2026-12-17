@@ -26,6 +26,9 @@ for human review. The project cannot confirm an intrusion or protect a live netw
 | Trace a CSV from the web page to the model and back | [System architecture and API](SYSTEM_ARCHITECTURE.md) |
 | Set up Python and Node, check saved scores or reproduce the original four models | [Installation guide](INSTALLATION_GUIDE.md) |
 | Check observed results, test coverage and limitations | [Final test report](FINAL_TEST_REPORT.md) |
+| Read the four independent release-candidate reviews | [Phase 10 final review](FINAL_REVIEW.md) |
+| Explore the 16- and 40-feature schemas and examples | [Feature guide](FEATURE_GUIDE.md) |
+| Inspect the historical Stage 3/6 split and leakage audit | [Historical ML audit](ML_HISTORICAL_AUDIT.md) |
 | Rehearse the clicks and recover from an invalid file | [Demo script](DEMO_SCRIPT.md) |
 | Present the 14 slides | [Editable PowerPoint](AI_Network_Intrusion_Detection.pptx) and [speaker guide](PRESENTATION_GUIDE.md) |
 | Prepare for the oral exam | [Viva questions and practice exercise](VIVA_GUIDE.md) |

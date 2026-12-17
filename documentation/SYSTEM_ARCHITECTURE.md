@@ -117,7 +117,7 @@ See the [project report](PROJECT_REPORT.md) for the training-only selection rule
      *DNS rebinding*, where another website pretends to be your computer);
    - the `Origin` header, if any, is this page;
    - the content type is `text/csv` and the model ID is one of the six in `model_catalog.py`;
-   - there is exactly one size header, and the file is at most **20 MB**, arrives within
+   - there is exactly one size header, and the file is at most **20 MiB**, arrives within
      **60 seconds** and has at most **100,000 lines**;
    - no more than **two** analyses run at once (a third waits up to 60 seconds, then gets a
      "busy" message).
@@ -156,11 +156,14 @@ as `PUT`), gets Python's standard HTML error page instead (404 or 501).
 - **Problems with the request itself** use error statuses: 400 (unknown model ID, a repeated
   size header or a chunked upload, or an upload that was cut off), 403 (not from this computer),
   404 (unknown address), 408 (the upload took longer than 60 seconds), 411 (no size header, or one that
-  is not a whole number), 413 (over 20 MB), 415 (not `text/csv`), 503 (two analyses already running for 60 seconds,
-  or a model file is unavailable) and 500 (an unexpected server error, with a general
+  is not a whole number), 413 (over 20 MiB), 415 (not `text/csv`), 503 (two analyses already running for 60 seconds,
+  an example file is unavailable, the frontend hasn't been built yet, or a model file is unavailable) and 500 (an unexpected server error, with a general
   message that never repeats the error's details).
 - **When the server is busy** it still reads the whole upload (and throws it away) before
-  answering 503, so the browser receives the message instead of a dropped connection.
+  answering 503, so the browser receives the message instead of a dropped connection. Similarly,
+  for early POST error replies (`408`, `413`, and 4xx), the server half-closes and briefly
+  drains unread upload bytes (`lingering_close`) so Windows does not reset the connection before
+  the client reads the JSON error.
 - **If the browser tab closes** while an API answer is being sent, the server writes one
   short line in its window and carries on; no error report is printed. (For the example CSV
   and the page files, Python's standard error report may still appear; it is harmless.)
@@ -198,7 +201,7 @@ appears automatically.
 | Uploads are never stored | The bytes stay in memory for one request; nothing writes them to disk; logs omit file names |
 | Only trusted models are loaded | Model files come from `model_catalog.py`; the API takes an ID, never a path or a file. Uploaded files are never unpickled. `validate_model` checks each bundle's format, inputs and labels |
 | No invented facts about uploads | The page never assigns attack names, severity, confidence, addresses or locations to your rows. Attack names appear only for the labelled held-out set |
-| Bounded work | 20 MB, 100,000 lines, 60-second upload deadline, two analyses at a time |
+| Bounded work | 20 MiB, 100,000 lines, 60-second upload deadline, two analyses at a time |
 | No path tricks | Paths containing `..` or backslashes are refused; examples are looked up by ID |
 
 ## 6. Testing at each layer

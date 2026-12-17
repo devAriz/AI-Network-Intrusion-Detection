@@ -103,8 +103,10 @@ nine columns, as in `data\example_extended.csv`.
 
 The data is simulated military network traffic recorded in 1998: good for learning, but
 modern traffic looks different. CIC's page has no working download link, so we used a public
-mirror (the licence allows mirrors). The submission ZIP already contains the file. To
-download it yourself:
+mirror (the licence allows mirrors). The submission ZIP already contains both raw files
+(`KDDTrain+.txt` and `KDDTest+.txt`). To download `KDDTrain+.txt` yourself (or follow
+[documentation/INSTALLATION_GUIDE.md](documentation/INSTALLATION_GUIDE.md#5-reproduce-the-training)
+for both files, including `KDDTest+.txt` SHA-256 `FA46B0935342616AA83B7C2578DB355B6A7AAABBC492248172C7A1E8B7AB8F84`):
 
 ```powershell
 New-Item -ItemType Directory -Force data\raw
@@ -166,6 +168,7 @@ every page in Microsoft Edge. All results, with the real output, are in the
 | `package_submission.py` | Builds the submission ZIP from a reviewed list of files and checks it. |
 | `artifacts/ml_v1/` | Frozen models, grouped validation, pre-evaluation source lock, one-time score cache and evaluation report. |
 | `verify_ml.py`, `ml_export.py` | Verify and report from the cache without running the models again. |
+| `export_ml_catalog.py` | Writes and verifies `frontend/src/data/ml_models.json` against the frozen models. |
 | `MODEL_COMPARISON.csv` | Labelled training validation, retrospective and clean results. |
 | `data/example_ml_training.csv` | Wider example for both upgrades. See the [feature guide](documentation/FEATURE_GUIDE.md). |
 | `pipeline_files.py` | Safe file writing shared by the preparation scripts (restores the old files if a write fails). |
@@ -175,7 +178,8 @@ every page in Microsoft Edge. All results, with the real output, are in the
 | `data/practice_traffic.csv` | A good practice file with all required columns (made-up data). |
 | `data/practice_missing_column.csv` | A broken practice file with `bytes_received` missing, used to demonstrate the error. |
 | `prepare_data.py` | Stage 2 script. It converts the raw public dataset into our 4-column CSV. |
-| `data/raw/KDDTrain+.txt` | The raw NSL-KDD input (see "The dataset" above). The script never changes it. |
+| `data/raw/KDDTrain+.txt` | The raw NSL-KDD training input (see "The dataset" above). The script never changes it. |
+| `data/raw/KDDTest+.txt` | The raw NSL-KDD independent test input (22,544 records). |
 | `data/prepared/nsl_kdd_train.csv` | The prepared, labeled CSV created by `prepare_data.py`. |
 | `requirements.txt` | Pinned Python packages: scikit-learn and the libraries it uses, and pandas. |
 | `train_model.py` | Stage 3 script. It splits the data, trains the model, compares it with a baseline and saves the results. |
@@ -199,8 +203,9 @@ every page in Microsoft Edge. All results, with the real output, are in the
 | `frontend/` | The React/Vite dashboard (six views); see [frontend/README.md](frontend/README.md). Its packages go in `frontend/node_modules/`, created by `npm ci`. |
 | `.venv312/` | The project's private Python environment. Created by you (see the installation guide), never edited by hand. |
 
-Development notes from building the project with AI coding assistants (`CLAUDE.md`,
-`AGENTS.md`, `PROJECT_PROGRESS.md`, `OPUS_HANDOFF.md`, `STAGE_2_HANDOFF.md`,
-`STAGE_4_HANDOFF.md`) and the retired build scripts (`run-build.ps1`, `check-stage.ps1`; don't
-run them) are kept in the Git repository as a record. They are not part of the submission ZIP
-and you don't need them to use the project.
+Development notes from building the project with AI coding assistants (`AGENTS.md`,
+`ASTRA_HANDOFF.md`, `CLAUDE.md`, `HANDOFF.md`, `OPUS_HANDOFF.md`, `PROJECT_PROGRESS.md`,
+`ML_PROGRESS.md`, `STAGE_2_HANDOFF.md`, `STAGE_4_HANDOFF.md`), the unused 40-column
+retrospective holdout sample (`data/example_ml.csv`), and the retired build scripts
+(`run-build.ps1`, `check-stage.ps1`; don't run them) are kept in the Git repository as a
+record. They are not part of the submission ZIP and you don't need them to use the project.

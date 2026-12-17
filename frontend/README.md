@@ -53,6 +53,7 @@ Microsoft Edge. They write only into `..\.verification\`.
 | `src/views.js` | The six views, their icons and their short labels for phone screens. |
 | `src/components/Masthead.jsx` | Title, "Offline analysis" and the page tabs (with the alert count). |
 | `src/overview.js` | Reads `overview.json`: files, records, predictions, compatibility, labels and short model names. |
+| `src/mlCatalog.js` | Reads `ml_models.json` and `ml.json`: frozen upgrade models, templates, and aggregate evaluation results. |
 | **Overview** | |
 | `src/useOverviewState.js` | Dataset, model, selected record, filter, table page, 3-D or flat view, and what a model switch changed. |
 | `src/components/OverviewPage.jsx` | Puts the Overview together; switches between the 3-D and flat field. |

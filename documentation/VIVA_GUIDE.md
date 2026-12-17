@@ -15,7 +15,7 @@ test you would check. See the [report](PROJECT_REPORT.md) for the full method an
 
 Questions 1–65 use the original four models and the 25,195-row `KDDTrain+` holdout
 when discussing historical results. That comparison is retrospective. Questions
-67–71 cover the upgrade and the separate clean test.
+66–71 cover the upgrade, deployment limits, and the separate clean test.
 
 ## Key files and functions
 
@@ -79,7 +79,9 @@ The clone omits large reproducible CSVs. The submission ZIP includes those files
 **8. What is `joblib` used for?**
 
 It saves and loads trained models. The original file contains a tree. Each Stage 6 file
-contains a dictionary with the estimator, feature names and other information. We check
+contains a dictionary with the estimator, feature names and other information. The two
+upgraded bundles (`artifacts/ml_v1/compact.joblib` and `full.joblib`) also store each
+fitted pipeline together with its feature list, model ID, and fixed threshold. We check
 the loaded object with `validate_model`.
 
 **9. Why must the model file come from a trusted source?**
