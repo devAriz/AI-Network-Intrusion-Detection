@@ -229,6 +229,12 @@ class HTTPTests(LocalServer):
         self.assertEqual(sent, [200])          # no second attempt with a 500
         self.assertNotIn("Traceback", errors.getvalue())
         self.assertLessEqual(len(errors.getvalue().splitlines()), 1)
+        # Idle timeouts call log_error -> log_message before parse_request sets command/path.
+        idle_log = io.StringIO()
+        bare = api.DashboardHandler.__new__(api.DashboardHandler)
+        with redirect_stderr(idle_log):
+            bare.log_message("Request timed out: %r", TimeoutError("idle"))
+        self.assertIn("->", idle_log.getvalue())
 
 class ModelParityTests(LocalServer):
     def test_all_four_models_match_cli_downloads(self):

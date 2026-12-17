@@ -75,8 +75,8 @@ SOURCE_FILES = {
         test_ml_protocol.py test_ml_inference.py test_ml_history.py test_verify_ml.py
     """,
     "documentation/": """
-        README.md DEMO_SCRIPT.md DEVELOPMENT_HISTORY.md FINAL_TEST_REPORT.md GROUP_RESPONSIBILITIES.md
-        INSTALLATION_GUIDE.md PRESENTATION_GUIDE.md PROJECT_REPORT.md
+        README.md DEMO_SCRIPT.md DEVELOPMENT_HISTORY.md FINAL_REVIEW.md FINAL_TEST_REPORT.md
+        GROUP_RESPONSIBILITIES.md INSTALLATION_GUIDE.md PRESENTATION_GUIDE.md PROJECT_REPORT.md
         SYSTEM_ARCHITECTURE.md VIVA_GUIDE.md AI_Network_Intrusion_Detection.pptx
         ML_HISTORICAL_AUDIT.md FEATURE_GUIDE.md
     """,

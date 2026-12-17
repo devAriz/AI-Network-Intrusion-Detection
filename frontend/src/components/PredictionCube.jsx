@@ -426,7 +426,7 @@ export default function PredictionCube({ file, result, selectedRow, onSelect, ch
             </div>
             {tipMark && (
               <div className="cube-tip" role="presentation" style={{
-                left: Math.min(tipMark.x + 14, width - 230), top: Math.max(4, tipMark.y - 70),
+                left: Math.max(4, Math.min(tipMark.x + 14, width - 230)), top: Math.max(4, tipMark.y - 70),
               }}>
                 <strong>Row {tipRow}{file.records[tipRow - 1].id ? `, ${file.records[tipRow - 1].id}` : ""}</strong>
                 <span className={`tip-label is-${predictions[tipRow - 1].toLowerCase()}`}>{predictions[tipRow - 1]}</span>

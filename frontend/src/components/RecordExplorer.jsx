@@ -50,7 +50,7 @@ export default function RecordExplorer({
           None of the {total} records were flagged Suspicious by this model.
         </p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap" tabIndex={0} role="region" aria-label={`Records in ${file.fileName}`}>
           <table className="table">
             <caption className="visually-hidden">
               Records in {file.fileName}. Select a row to inspect it and highlight its mark.
