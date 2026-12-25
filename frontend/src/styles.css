@@ -1651,6 +1651,27 @@ code {
   color: var(--paper);
 }
 
+/* The selected alert's path through the decision tree. */
+.why-flagged .values-heading {
+  margin-bottom: 0;
+}
+
+.why-steps {
+  margin: 4px 0 0;
+  padding-left: 22px;
+  font-size: 15px;
+}
+
+.why-leaf,
+.why-note {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.why-note {
+  color: var(--paper-2);
+}
+
 /* ------------------------------------------------------- attack statistics */
 
 .attacks {

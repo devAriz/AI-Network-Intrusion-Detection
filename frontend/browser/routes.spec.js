@@ -7,8 +7,14 @@ test("six dashboard views, browser history, model comparison and project guide",
   await page.goto("/");
   for (const route of ["overview","analyze","alerts","attacks","performance","about"]) {
     const link = page.locator(`nav a[href="#/${route}"]`);
-    await link.click();
-    await expect(link).toHaveAttribute("aria-current","page");
+    if (route === "about") {
+      // Left out of the menu for the presentation, but its address still works.
+      await expect(link).toHaveCount(0);
+      await page.goto("/#/about");
+    } else {
+      await link.click();
+      await expect(link).toHaveAttribute("aria-current","page");
+    }
     await expect(page.locator("main .page-title")).toBeVisible();
     await expect(page.locator("main")).not.toContainText("Not built");
     if (route === "performance") {
@@ -28,4 +34,13 @@ test("six dashboard views, browser history, model comparison and project guide",
   await page.reload();
   await expect(page.locator("#inspect-model")).toHaveValue("dt_3");
   expect(errors).toEqual([]);
+});
+
+test("missing Radar files hide both tabs and explain direct links", async ({ page }) => {
+  await page.route("**/api/game/info", route => route.fulfill({ json: { radarAvailable: false } }));
+  for (const path of ["/#/radar", "/#/game", "/play", "/#/play"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toContainText("need optional files");
+    await expect(page.locator('nav a[href="#/radar"], nav a[href="#/game"]')).toHaveCount(0);
+  }
 });

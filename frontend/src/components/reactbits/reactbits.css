@@ -1,0 +1,119 @@
+/* React Bits–style presentation primitives (pure styling, decoupled from hooks/logic).
+   All animations are disabled under prefers-reduced-motion: reduce. */
+
+.rb-squares {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rb-spotlight {
+  position: relative;
+  overflow: hidden;
+  --rb-spot-x: 50%;
+  --rb-spot-y: 50%;
+  --rb-spot-color: rgba(121, 228, 207, 0.18);
+}
+
+.rb-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    360px circle at var(--rb-spot-x) var(--rb-spot-y),
+    var(--rb-spot-color),
+    transparent 65%
+  );
+  transition: opacity 220ms ease;
+}
+
+.rb-spotlight:hover::before,
+.rb-spotlight:focus-within::before {
+  opacity: 1;
+}
+
+.rb-spotlight > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rb-decrypt {
+  display: inline-block;
+}
+
+.rb-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.rb-shiny {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--rule);
+  background: var(--ink-2);
+  color: var(--paper);
+}
+
+.rb-shiny-accent {
+  border-color: rgba(121, 228, 207, 0.55);
+  background: linear-gradient(110deg, #102b34 30%, #1c4b57 50%, #102b34 70%);
+  background-size: 220% 100%;
+  color: #a9f5e6;
+}
+
+.rb-shiny-warn {
+  border-color: rgba(244, 180, 79, 0.65);
+  background: linear-gradient(110deg, #332512 30%, #4d3819 50%, #332512 70%);
+  background-size: 220% 100%;
+  color: #ffd588;
+}
+
+.rb-shiny-success {
+  border-color: rgba(110, 231, 183, 0.65);
+  background: linear-gradient(110deg, #103227 30%, #194d3b 50%, #103227 70%);
+  background-size: 220% 100%;
+  color: #9ff7d5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rb-shiny-accent,
+  .rb-shiny-warn,
+  .rb-shiny-success {
+    animation: rb-shine-sweep 4.5s linear infinite;
+  }
+}
+
+@keyframes rb-shine-sweep {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-spotlight::before {
+    display: none;
+  }
+  .rb-shiny-accent,
+  .rb-shiny-warn,
+  .rb-shiny-success {
+    animation: none;
+    background-size: 100% 100%;
+  }
+}

@@ -1,60 +1,76 @@
-# Three-minute dashboard demonstration
+# Three-minute demo
 
-## Before the clock starts
+The demo has two parts: two minutes on the main dashboard, then 60 seconds of Attack Radar.
+Attack Radar works only from the full project on our own laptop. It is not in the ZIP.
+If you present from the ZIP, stop after two minutes and use the [backup plan](#backup-plan-if-radar-fails).
 
-1. Complete the [Windows setup](INSTALLATION_GUIDE.md). From the project folder run
-   `.\start_dashboard.cmd`. Keep its PowerShell window open.
-2. Try the three-column classroom example once in **Analyze CSV** so the first Python
-   import finishes before the talk. Open [Overview](http://127.0.0.1:8765/#/overview)
-   and press **F5** for a fresh start. A refresh clears the current analysis.
-3. Have [example_invalid.csv](../data/example_invalid.csv) ready in the `data` folder.
-   Set browser zoom with **Ctrl+0**. Try **F11** on a projector. Rehearse twice.
+## Before you start
 
-## What to show and say
+1. From the project folder run `.\start_dashboard.cmd` and keep its window open.
+2. Open **Attack Radar** once so the model loads. Choose **5x**, then press **Reset**.
+   Check that the replay clock shows 0:00.
+3. In **Analyze CSV**, load **Try an example CSV → Classroom demo, 3 columns** once. The first
+   analysis is slower because Python has to load its libraries.
+4. Go to [Overview](http://127.0.0.1:8765/#/overview) and press **F5**. This clears the practice run.
+5. Open [the slides](NIDS_Final.pptx) at **slide 9**. It is your backup.
 
-| Time | Action | What to look for | Suggested words |
+## Part 1: the main dashboard (2 minutes)
+
+| Time | Do this | The audience sees | Say this |
 |---|---|---|---|
-| 0:00 | Start on **Overview** with **Classroom demo, 3 columns** and **Decision tree · 3 features**. | **4 of 7** Suspicious (57.1%). | “These are seven made-up connections. Each mark shows bytes sent across, bytes received up and duration in depth. Amber diamonds mean Suspicious. Blue circles mean Normal.” |
-| 0:25 | Drag the 3-D chart, choose **Reset view** and select **c07**. | Row 7 shows 0 seconds, 1,032 bytes sent and 0 received. | “This row sent 1,032 bytes and received none. The tree flagged it. We’d need more evidence to say what happened.” |
-| 0:45 | Choose **Random forest · 3 features** on Overview. | **3 of 7**. The note says row 4 (c04) is now Normal. | “The models disagree about row 4. We have no true label for this example, so we can’t say which one is right.” |
-| 1:05 | Click **Analyze your CSV**. Leave this page’s own model menu on **Decision tree · 3 features**. Use **Upload a CSV** to select `data\example_invalid.csv`. | The error names **data row 2**, **bytes_sent** and **-20**. No results appear. | “A byte count can’t be negative. Python stops the whole analysis and tells us where to look.” |
-| 1:25 | Choose **Try an example CSV → Classroom demo, 3 columns**. | **4 Suspicious**, **3 Normal**. | “Overview used saved answers. Here the local Python server checks the CSV and runs the same model as the command line. It keeps the upload in memory.” |
-| 1:40 | Open **Alerts**, then **Group by inputs**. | Four alerts. Rows 2 and 6 share a group. | “Both have zero seconds and zero bytes in either direction. Their IDs differ, but this tree reads only those three numbers.” |
-| 2:00 | Choose **Table**, **Nothing received**, then the details for row 7. | **3 of 4 alerts** match. Row 7 sent 1,032 bytes. | “The filter describes a measured value. It can’t tell us the cause.” |
-| 2:15 | Open **Attack Statistics**. Scroll to **Known attack types in labelled test data**. Use the three-feature tree. | **670 of 1,532** attacks caught. **portsweep 450 of 451**, **nmap 0 of 245**. | “These 25,195 KDDTrain+ records are a retrospective comparison. The tree caught almost every portsweep record and missed every nmap record here.” |
-| 2:30 | Open **Model Performance**. Scroll to **Original models · KDDTrain+ retrospective**. Point to the three-feature tree and the majority baseline. | Accuracy **96.0%**, recall **43.7%**. Baseline recall **100%**. | “Almost 94% of these rows were normal. The tree missed 862 attacks. The baseline flagged every row.” |
-| 2:42 | Scroll back to **Frozen model results → KDDTest+ · clean test**. Point to **Compact · 16 inputs**. | Recall **80.54%**, accuracy **84.66%**. **962 of 9,711** normal rows flagged (9.91%). | “On our only clean test, compact caught 1,364 more attacks than the default tree and raised 657 more false alarms. No model reached both 90% recall and 90% accuracy.” |
+| 0:00 | Start on **Overview**. | **4 of 7** Suspicious. | "These are seven made-up connections. Amber means the model wants a person to look at it. Blue means Normal." |
+| 0:20 | Click **Analyze your CSV**. Choose **Try an example CSV → A file with a mistake**. | An error naming **data row 2**, **bytes_sent** and **-20**. No results. | "You cannot send minus 20 bytes. The program refuses the file and tells us where the mistake is." |
+| 0:40 | Choose **Try an example CSV → Classroom demo, 3 columns**. | **4** Suspicious and **3** Normal. | "Now the file is valid. Python on this laptop labels each row with our decision tree." |
+| 1:00 | Open **Alerts**, choose **Table**, then select row **7**. Point to **Why was this flagged?** | Six steps, starting with **Bytes sent 1,032 is more than 28.5**. | "This is the real path through the tree. At the end, all 1,999 training records were attacks. This explains the model's rule. It does not prove an attack." |
+| 1:30 | Open **Model Performance**. Stay on **KDDTest+ · clean test**. Point to the first row, then to **Compact · 16 inputs**. | Tree: **69.91%** recall, **305** false alarms. Compact: **80.54%** recall, **962** false alarms. | "On our clean test the bigger model caught 1,364 more attacks, but it raised 657 more false alarms. No model reached both 90% recall and 90% accuracy." |
 
-The model menu in **Analyze CSV** controls **Alerts** too. Changing only the **Overview**
-menu leaves that choice alone. With reduced motion enabled the chart and counts settle
-immediately. The results are the same.
+## Part 2: Attack Radar (60 seconds)
 
-## If something goes wrong
+At 5x the whole recording takes about 36 seconds.
 
-| Problem | Recovery |
-|---|---|
-| The invalid file is hard to find | Choose **Try an example CSV → A file with a mistake**. |
-| Alerts shows three rows before filtering | Return to **Analyze CSV**, choose **Decision tree · 3 features**, wait for four flags and clear any alert filters. |
-| The server is unreachable | Restart `.\start_dashboard.cmd` if stopped. Click **Try again**. If your copy is already running, use its existing address. |
-| The 3-D field is crowded | Choose **Flat**, or focus the chart and use **End** to select the last row of the seven-record demo. |
-| No time to restart | Show [slide 11](AI_Network_Intrusion_Detection.pptx) for the dashboard. Use slides 7–9 for the retrospective results and 13–14 for the clean test and extra false alarms. |
+| Time | Do this | The audience sees | Say this |
+|---|---|---|---|
+| 2:00 | Open **Attack Radar**. Check that **5x** is chosen. Press **Start replay**. | The clock starts and flows appear. | "This is a separate model. It replays recorded traffic from a 2017 lab and looks for port scans only. It is not a live network." |
+| 2:10 | Wait for the amber message. | **Port-scan burst detected!** | "A port scan tries many ports to see which ones answer. The first scans have just arrived." |
+| 2:20 | Point to **Caught** and **Missed port scans**. | Both numbers rise. | "It catches many scans, but it misses some too." |
+| 2:40 | Wait for **Status: finished**. | **949** caught, **293** missed, **0** false alarms. | "This short clip is only a demonstration." |
+| 2:50 | Point to **Full held-out Friday test**. | **71.98%** recall, **47** of 78,901 false alarms. | "On the full test it caught about 72% of the scans, with very few false alarms. Thank you." |
 
-## Likely questions
+## Backup plan if Radar fails
 
-- **Why is the KDDTrain+ comparison retrospective?** We studied earlier mistakes on those rows
-  before choosing the compact inputs. Only KDDTest+ remained unseen during selection.
-- **Why does Expanded say “Not evaluated on KDDTest+”?** The clean test plan included
-  the original four and the compact forest. Choose **KDDTrain+ · retrospective**
-  to show the 40-input forest’s only result. The thresholds stayed fixed at 0.20
-  for Compact and 0.17 for Expanded.
+Do not repair it in front of the class. If nothing moves within **10 seconds**, do this:
 
-## One-minute version
+1. Switch to **slide 9** and point to picture 3. It shows the finished replay.
+2. Say: "This is the same replay, run on our laptop before the talk. It caught 949 of 1,242
+   port scans in the clip. On the full test it caught 4,473 of 6,214, with 47 false alarms."
+3. Go on to slide 10, the limits.
 
-Show four flags on Overview, switch to the three-feature forest for three flags, then
-use the **three-feature tree** in Analyze CSV to load the classroom example. Group
-rows 2 and 6 in Alerts. End on the compact model’s clean recall and false alarms.
 
-**Optional practice.** Load the nine-input classroom example in Analyze CSV. Open
-**Attack Statistics → Predictions in your data** and choose **Compare all four models
-on this file**. Expect 4, 3, 4 and 4 flags in model order. Explain why agreement
-between models cannot establish whether a prediction is correct.
+| What you see | Why | What to do |
+|---|---|---|
+| No **Attack Radar** tab | You started the ZIP copy, which leaves Radar out. | Use slide 9. |
+| The clock does not move | The replay is paused or finished. | Press **Reset**, then **Start replay**, once. |
+| **5x** is not chosen | At normal speed the recording takes three minutes. | Choose **5x**. It works during the replay. |
+| "Prediction server unreachable" | The server window was closed. | Use slide 9. Restart it after the talk. |
+
+If the main dashboard fails too, slide 9 also shows the CSV result and the alert explanation,
+and slide 7 has the clean test results.
+
+## If they ask to see more
+
+These views are not part of the three minutes. All of them are in the ZIP.
+
+- **Do your models always agree?** On **Overview**, choose **Random forest · 3 features**. It flags
+  **3 of 7**, and row 4 is now Normal. The example has no true labels, so we cannot say which is right.
+- **What does the model really read?** In **Alerts**, choose **Group by inputs**. Rows 2 and 6 share a
+  group because their three numbers are the same. In **Table**, the filter **Nothing received** keeps
+  **3 of 4 alerts**.
+- **Which attacks are missed?** Open **Attack Statistics**. On the older KDDTrain+ rows the tree caught
+  **670 of 1,532** attacks: **450 of 451** `portsweep` records, but **0 of 245** `nmap` records.
+- **Why not just show accuracy?** In **Model Performance**, scroll to the original models. On those
+  same rows the tree has **96.0%** accuracy but only **43.7%** recall.
+- **Why does the 40-input model say "Not evaluated on KDDTest+"?** We planned the clean test before
+  running it, and that model was not in the plan. We do not present it as a result.
+
+The [browser test](../frontend/browser/demo-script.spec.js) follows this page and checks every number
+above on the real dashboard.

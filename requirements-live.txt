@@ -1,0 +1,2 @@
+# Live detector only. Use the pinned requirements.txt as well. Windows also needs Npcap.
+scapy==2.8.0

@@ -1,6 +1,8 @@
 """Exercise submission packaging with a tiny, disposable project."""
 
 import hashlib
+import json
+import os
 import subprocess
 import tempfile
 import unittest
@@ -50,6 +52,45 @@ class PackagingTests(unittest.TestCase):
                 f"{hashlib.sha256(self.example.read_bytes()).hexdigest()}  data/example.csv\n"
             )
             self.assertEqual(archive.read("NIDS/SHA256SUMS.txt").decode(), expected)
+
+    def test_offline_build_uses_content_and_rejects_missing_or_stale_files(self):
+        import serve_dashboard
+        base = self.root / "frontend"
+        inputs = ["index.html", "package.json", "package-lock.json", "vite.config.js", "src/app.js"]
+        outputs = ["dist/index.html", "dist/favicon.svg", "dist/assets/app.js"]
+        for name in inputs + outputs:
+            path = base / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(b"example")
+        (base / "dist/index.html").write_bytes(b'<script src="/assets/app.js"></script>')
+
+        def hashes(names):
+            return {name: hashlib.sha256((base / name).read_bytes()).hexdigest() for name in names}
+
+        record = dict(inputs=hashes(inputs), outputs=hashes(outputs))
+        self.enterContext(patch.object(package, "SOURCE_FILES", {"frontend/": " ".join(inputs)}))
+        with self.assertRaisesRegex(ValueError, "frontend/dist"):
+            package.build_archive(self.output)
+        (base / "dist/build.json").write_text(json.dumps(record))
+        (base / "dist/private.txt").write_bytes(b"private")
+        os.utime(base / "dist/index.html", (1000000000, 1000000000))
+        self.assertFalse(serve_dashboard.frontend_is_stale())
+        package.build_archive(self.output)
+        with zipfile.ZipFile(self.output) as archive:
+            self.assertIn("NIDS/frontend/dist/assets/app.js", archive.namelist())
+            self.assertNotIn("NIDS/frontend/dist/private.txt", archive.namelist())
+        for name in ("src/app.js", "dist/assets/app.js"):
+            path = base / name
+            for content in (b"modified", None):
+                with self.subTest(name=name, content=content):
+                    if content is None:
+                        path.unlink()
+                    else:
+                        path.write_bytes(content)
+                    self.assertTrue(serve_dashboard.frontend_is_stale())
+                    with self.assertRaisesRegex(ValueError, "frontend/dist"):
+                        package.build_archive(self.root / "bad.zip")
+                    path.write_bytes(b"example")
 
     def test_unrelated_output_is_preserved(self):
         self.output.parent.mkdir()

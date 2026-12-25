@@ -1,7 +1,7 @@
 import { HardDrive } from "lucide-react";
-import { VIEWS } from "../views.js";
+import { menuViews } from "../views.js";
 
-export default function Masthead({ current, flags }) {
+export default function Masthead({ current, flags, available, liveAvailable }) {
   return (
     <header className="site-header">
       <a className="skip" href="#main" onClick={(event) => {
@@ -13,11 +13,12 @@ export default function Masthead({ current, flags }) {
           <img src="/favicon.svg" alt="" width="38" height="38" />
           Network Intrusion Detection
         </a></h1>
-        <span className="offline"><HardDrive size={16} aria-hidden="true" /> Offline analysis</span>
+        <span className="mode"><HardDrive size={16} aria-hidden="true" />
+          {current === "live" ? " Live on this laptop" : " Offline analysis"}</span>
       </div>
       <nav aria-label="Pages">
         <ul className="page-links">
-          {VIEWS.map(({id, title, short, icon: Icon}) => (
+          {menuViews({ radar: available, live: liveAvailable }).map(({id, title, short, icon: Icon}) => (
             <li key={id}>
               <a href={`#/${id}`} aria-current={id === current ? "page" : undefined}>
                 <Icon size={17} strokeWidth={1.9} aria-hidden="true" />

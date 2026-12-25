@@ -1,0 +1,48 @@
+/* Live Monitor (#/live). Tiles, panels and the scope banner come from radar.css. */
+.live-page {padding-top:20px}
+
+.live-headline {
+  margin-top:18px;padding:20px 22px;display:flex;align-items:flex-start;gap:16px;
+  border:1px solid var(--edge);border-radius:15px;background:var(--ink-1);color:var(--paper-2);
+}
+.live-headline svg {flex:none;margin-top:2px}
+.live-headline>div {min-width:0;overflow-wrap:anywhere}
+.live-headline strong {display:block;font-size:28px;line-height:1.25;color:var(--paper)}
+.live-headline p {margin-top:4px;font-size:17px}
+.live-headline.is-quiet {border-color:var(--normal)}
+.live-headline.is-quiet svg {color:var(--normal)}
+.live-headline.is-unsure {border-style:dashed;border-color:var(--suspicious-light)}
+.live-headline.is-unsure svg {color:var(--suspicious-light)}
+.live-headline.is-alert {border-color:var(--suspicious);background:#3a270f;color:#ffe8ba}
+.live-headline.is-alert strong, .live-headline.is-alert svg {color:var(--suspicious-light)}
+
+.live-start {margin:8px 0 12px;color:var(--paper-2);max-width:80ch}
+
+.live-alert {border-top:1px solid var(--rule)}
+.live-alert:first-of-type {margin-top:10px}
+.live-alert summary {display:flex;align-items:baseline;gap:16px;padding:13px 4px;cursor:pointer}
+.live-alert summary:hover {background:var(--ink-2)}
+.live-alert-time, .live-alert-score {flex:none;font-variant-numeric:tabular-nums;color:var(--paper-2)}
+.live-alert-arrow {flex:none;align-self:center;color:var(--action)}
+.live-alert[open] .live-alert-arrow {transform:rotate(180deg)}
+.live-alert-what {flex:1;min-width:0;overflow-wrap:anywhere}
+.live-alert-what strong, .live-alert-what span {display:block}
+.live-alert-what span {color:var(--paper-2);font-size:15px}
+.live-alert-what .live-alert-doubt {color:var(--suspicious-light)}
+.live-alert-note {padding:0 4px;color:var(--paper-2);font-size:15px}
+.live-numbers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 20px;padding:12px 4px 18px}
+.live-numbers dt {font-size:14px;color:var(--paper-2)}
+.live-numbers dd {margin:0;font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+
+@media(max-width:900px){
+  .live-numbers {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .live-headline {padding:16px 14px;gap:12px}
+  .live-headline strong {font-size:23px}
+  .live-headline p {font-size:16px}
+  .live-alert summary {flex-wrap:wrap;gap:4px 14px}
+  .live-alert-what {order:3;flex-basis:100%}
+}
+/* Wrap the start command instead of scrolling it, so the keyboard isn't needed to read it. */
+.live-page .command code {white-space:pre-wrap;overflow-wrap:anywhere;overflow:visible}

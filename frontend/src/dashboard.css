@@ -30,15 +30,15 @@ body {
 }
 .brand-line {padding:18px 0 9px}
 .brand-line h1 {font:750 23px/1.1 var(--sans);letter-spacing:-.7px}
-.brand, .offline, .page-links a, .field-heading h3, .panel a {
+.brand, .mode, .page-links a, .field-heading h3, .panel a {
   display:inline-flex;align-items:center;gap:9px;text-decoration:none
 }
 .brand {vertical-align:middle;gap:12px}
-.offline {font-size:14px;color:var(--paper-2)}
-.offline svg, .field-heading svg, .panel a, .process svg, .text-button {color:var(--action)}
-.page-links {display:flex;gap:clamp(14px, 2.7vw, 44px)}
+.mode {font-size:14px;color:var(--paper-2)}
+.mode svg, .field-heading svg, .panel a, .process svg, .text-button {color:var(--action)}
+.page-links {display:flex;gap:clamp(10px, 1.4vw, 24px);font-size:15px}
 .page-links a {
-  color:var(--paper-2);font-weight:600;padding:12px 0 14px;
+  color:var(--paper-2);font-weight:600;padding:12px 0 14px;white-space:nowrap;
   border-bottom:3px solid transparent;line-height:1.2;min-height:48px
 }
 .page-links a:hover {color:white}
@@ -161,16 +161,18 @@ a.button {text-decoration:none}
 .dictionary>div {margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
 .dictionary dd {margin-top:2px}
 .dictionary code, .importance code {color:var(--action);overflow-wrap:anywhere}
-@media(max-width:1070px){
-  .page-links {justify-content:space-between;gap:8px;font-size:15px}
+@media(max-width:1240px){
+  .page-links {justify-content:space-between;gap:8px;font-size:14px}
   .page-links a {gap:5px}
   .page-links a svg {display:none}
+}
+@media(max-width:1070px){
   .process {grid-template-columns:repeat(2,1fr)}
 }
 @media(max-width:900px){
   .duo {grid-template-columns:1fr}
   .area-field {margin-top:0}
-  .page-links {display:grid;grid-template-columns:repeat(3,1fr);gap:3px 8px;padding-bottom:10px}
+  .page-links {display:grid;grid-template-columns:repeat(4,1fr);gap:3px 6px;padding-bottom:10px}
   .page-links a {width:100%;border:0;border-radius:8px;justify-content:center;text-align:center;padding:7px 4px;min-height:42px}
   .page-links a[aria-current] {background:var(--subtle)}
   .split-line {grid-template-columns:110px 1fr}
@@ -182,7 +184,7 @@ a.button {text-decoration:none}
   .brand-line {padding:15px 0 12px}
   .brand img {width:32px;height:32px}
   .brand {gap:8px}
-  .offline {display:none}
+  .mode {display:none}
   .page-links {font-size:14px;gap:3px}
   .intro {padding-top:16px}
   .page-title {font-size:27px}

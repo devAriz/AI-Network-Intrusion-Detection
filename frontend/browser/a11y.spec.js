@@ -1,6 +1,6 @@
 // Automated accessibility audit (axe-core, WCAG 2.0-2.2 A and AA rules) of every view in the
 // states a visitor sees, at a laptop size and a phone size. Automated rules find only part
-// of the problems; keyboard and contrast were also checked by hand (see FINAL_TEST_REPORT).
+// of the problems; keyboard and contrast were also checked by hand.
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 

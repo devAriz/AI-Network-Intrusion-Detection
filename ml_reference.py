@@ -1,6 +1,6 @@
 """Dashboard glossary for all 41 NSL-KDD observations, in raw field order.
 
-See documentation/FEATURE_GUIDE.md for the schemas and explanations, and
+See ml_features.py for the input lists and value types, and
 ml_examples.py for sample generation. Importing this module reads no data.
 """
 

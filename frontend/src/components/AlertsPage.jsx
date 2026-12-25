@@ -13,6 +13,7 @@ import {
 import { ShapeIcon } from "./Breakdown.jsx";
 import CountUp from "./CountUp.jsx";
 import BusyBar from "./BusyBar.jsx";
+import WhyFlagged, { EXPLAINED_MODEL } from "./WhyFlagged.jsx";
 
 const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -171,6 +172,8 @@ function AlertDetails({ result, row, columns, twins }) {
       </div>
       <p className="values-heading">Read by this model</p>
       <InputValues cells={cells} inputs={columns.inputs} />
+      <WhyFlagged modelId={result.model.id} inputs={result.inputs}
+        values={columns.inputs.map(({ index }) => inputText(cells, index))} />
       {columns.others.length > 0 && (
         <>
           <p className="values-heading">Also in the file</p>
@@ -410,6 +413,9 @@ function AlertList({ analyze, alerts }) {
               model always gives the same inputs the same label, so each card is one pattern it
               flags. Other columns, such as an ID or a note, can differ.
             </p>
+          )}
+          {!table && result.model.id === EXPLAINED_MODEL && (
+            <p className="table-key">To see why a record was flagged, choose <strong>Table</strong> and select its row.</p>
           )}
           {items.length === 0 && (
             <p className="empty-line">No alerts match{filtering ? " these filters" : ""}.{" "}

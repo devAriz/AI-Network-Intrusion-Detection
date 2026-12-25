@@ -1,21 +1,23 @@
 # Viva guide
 
-A *viva* is an oral examination. This guide has 71 questions in 14 topics. Cover each
+A *viva* is an oral examination. Start with [Viva on one page](VIVA_ONE_PAGE.md), which has the ten
+most likely questions. This longer guide has 74 questions in 15 topics. Cover each
 answer, give your own explanation and then compare. If you are unsure, say which file or
 test you would check. See the [report](PROJECT_REPORT.md) for the full method and the
-[test report](FINAL_TEST_REPORT.md) for observed checks.
+[test summary](TEST_SUMMARY.md) for observed checks.
 
 ## The 30-second introduction
 
 > Our project reads recorded network connections from a CSV file. A model on this laptop
-> labels each row Normal or Suspicious. We compared decision trees and random forests
-> on NSL-KDD. On KDDTest+, our only clean test, the compact forest caught 80.54% of
-> attacks at 84.66% accuracy. It flagged 962 of 9,711 normal records by mistake.
-> No model reached both 90% targets. Each alert needs human review.
+> labels each row Normal or Suspicious. A simple three-input tree looked 96% accurate, but
+> it missed more than half of the attacks in that example. On KDDTest+, our only clean test,
+> a 16-input forest caught 80.54% of attacks at 84.66% accuracy. It flagged 962 of 9,711
+> normal records by mistake. No model reached both 90% targets. Each alert needs human review.
 
-Questions 1–65 use the original four models and the 25,195-row `KDDTrain+` holdout
-when discussing historical results. That comparison is retrospective. Questions
-66–71 cover the upgrade, deployment limits, and the separate clean test.
+Questions 1–65 use the original four models and the 25,195-row `KDDTrain+` holdout.
+That comparison is retrospective, so use it only to explain the measures. Questions 66–71
+cover the 16-input forest and the clean test, which give our main result. Questions 72–74
+cover Attack Radar and the game.
 
 ## Key files and functions
 
@@ -30,6 +32,7 @@ when discussing historical results. That comparison is retrospective. Questions
 | `model_catalog.py` | `MODELS`, `UPGRADED_MODELS`, `EXAMPLES`, `UPGRADED_EXAMPLES` | Allowed model and example IDs |
 | `artifacts/ml_v1/freeze.json` | `recommended`, `selected`, `independent`, `comparison` | Fixed choices and which models ran on each set |
 | `verify_ml.py` | `verify`, `measure` | Check the saved scores, true labels and confusion matrices |
+| `explain_tree.py` | `explain` | The real path of one row through the default tree |
 | `serve_dashboard.py` | `DashboardHandler.do_POST`, `analyze`, `LocalServer` | Local server and API |
 | `export_overview_data.py` | `build`, `attack_stats` | Saved data for the dashboard |
 | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | Run the [verification commands](INSTALLATION_GUIDE.md#6-run-the-tests) | Compare results, models and displayed data |
@@ -78,10 +81,9 @@ The clone omits large reproducible CSVs. The submission ZIP includes those files
 
 **8. What is `joblib` used for?**
 
-It saves and loads trained models. The original file contains a tree. Each Stage 6 file
-contains a dictionary with the estimator, feature names and other information. The two
-upgraded bundles (`artifacts/ml_v1/compact.joblib` and `full.joblib`) also store each
-fitted pipeline together with its feature list, model ID, and fixed threshold. We check
+It saves and loads trained models. The original file contains a tree. Each file in `artifacts/stage6`
+contains a dictionary with the estimator, feature names and other information. The 16-input
+forest (`artifacts/ml_v1/compact.joblib`) also stores its fixed threshold. We check
 the loaded object with `validate_model`.
 
 **9. Why must the model file come from a trusted source?**
@@ -139,13 +141,13 @@ original baseline flags every row. On the retrospective holdout it gets F1 0.115
 A seed sets a repeatable starting point for a random process. Seed 42 fixes which
 duration and byte-count groups go into the original holdout. A few groups are very
 large, so changing this seed could change the class balance. We kept the split fixed.
-The upgrade used seeds 2026 and 2027 to form validation folds within training.
+For the 16-input forest we used seeds 2026 and 2027 to form validation folds within training.
 
 **19. What is cross-validation?**
 
 We divide training records into groups called folds. The original study used five
 folds. We fitted on four and scored the fifth, rotating until each fold had been
-scored. Mean F1 gave each fold equal weight. The upgrade used four folds and pooled
+scored. Mean F1 gave each fold equal weight. For the 16-input forest we used four folds and pooled
 their predictions, giving each training record equal weight in the comparison.
 
 ## Cybersecurity fundamentals
@@ -236,7 +238,7 @@ Impurity describes how mixed the labels are. A branch with just one class has ze
 
 **34. Why set `max_depth=6` and `min_samples_leaf=20`?**
 
-Stage 3 fixed these settings to limit complexity. A prediction follows at most six splits,
+We fixed these settings to limit complexity. A prediction follows at most six splits,
 and each leaf needs at least 20 training rows. Both decision trees use these settings.
 
 **35. What does feature importance mean?**
@@ -260,7 +262,7 @@ yes/no column), so each question considers 9 of them.
 
 Scikit-learn averages the trees' estimated probabilities for each class. Our original
 forests choose the class with the highest average and choose Normal on a tie. The
-upgraded forests compare the average Suspicious score with a fixed threshold.
+16-input forest raises an alert when the average Suspicious score is at least 0.20.
 
 **38. How were the forest settings chosen?**
 
@@ -272,7 +274,8 @@ depth 16. The three-input forest used leaf size 10 and the nine-input forest use
 
 They each caught 670, but only 660 were common to both. For example, the tree caught
 11 of 25 `ipsweep` records and the forest caught 18. The forest also reduced false alarms
-from 137 to 96. Compare `dt_3` and `rf_3` in the Stage 6 held-out CSV.
+from 137 to 96. Compare `dt_3` and `rf_3` in
+`artifacts/stage6/heldout_predictions.csv`.
 
 ## Evaluation metrics
 
@@ -329,7 +332,7 @@ that the service caused the prediction.
 React divides the interface into reusable components and updates them when data changes.
 Vite builds the files that the local Python server sends to the browser.
 
-*Didn't you have a Streamlit dashboard?* Yes. Stages 5 and 6 first used
+*Didn't you have a Streamlit dashboard?* Yes. Earlier versions used
 Streamlit, which turns a Python script into a web page. The React version replaced it so we
 could build the interactive 3-D view, keyboard access and tested page logic. We then removed
 the Streamlit version, so there is one dashboard to run, test and explain. Both used the same
@@ -417,6 +420,13 @@ Both have zero duration and zero bytes in both directions. The tree gives identi
 inputs the same label. Python groups by the parsed input values, so a different ID or
 different spelling of zero does not create another pattern.
 
+**How does "Why was this flagged?" work?**
+
+Choose **Table** in Alerts and select a row. `explain_tree.py` asks the saved tree which
+questions the row passed through, using scikit-learn's `decision_path`. The page lists each
+one, then the leaf's label and training counts. Only the default three-input tree has this,
+because a forest combines many trees. It explains the model's rule and does not prove an attack.
+
 **62. Which model is right about row 4?**
 
 The row has 4 seconds, 0 bytes sent and 15 returned. The tree flags it and the three-input
@@ -450,14 +460,15 @@ No. The system reads saved CSVs and misses attacks on old simulated traffic. We
 already used `KDDTest+` for the final evaluation. A new study should use more recent
 data, choose settings on training records and reserve a fresh independent test.
 
-## Model upgrade and final evaluation
+## The 16-input forest and the clean test
 
-**67. What did the upgrade change?**
+**67. What did you change after the first four models?**
 
-We kept the four originals and added two random forests. The compact forest
-(`ml_compact`) reads 16 fields and the full forest (`ml_full`) reads 40. The frozen
-plan included only the recommended compact forest and the four originals on
-`KDDTest+`. **There is no clean test result for `ml_full`.**
+We kept them and added a random forest with 16 inputs (`ml_compact`). The new inputs
+include recent activity, such as how many similar connections came just before.
+
+*What is the 40-input model in the menu?* An experiment that stays in the code. We did not
+include it in the planned clean test, so we have no fair result for it and do not present it.
 
 **68. How did you choose the models without using KDDTest+?**
 
@@ -465,52 +476,67 @@ We ran 27 trials on 100,778 training records, including three external benchmark
 Four-fold validation (seed 2026) kept each duration and byte-count triple in one fold.
 We looked for at least 90% accuracy, 90% recall, 85% precision and 0.87 F1, with a
 false-alarm rate at most 2%. Among qualifying models we preferred higher recall, then
-higher F2, fewer false alarms and higher precision. The compact forest won.
+higher F2, fewer false alarms and higher precision. The 16-input forest won.
 
 **69. What is the threshold and how was it set?**
 
-It is the lowest score that triggers an alert. The compact forest flags scores at or
-above 0.20 and the full forest at or above 0.17. We checked 99 cutoffs from 0.01 to
-0.99 using one prediction per training row from a model fitted on the other folds.
-Both thresholds stayed unchanged after the final evaluation.
+It is the lowest score that triggers an alert. The 16-input forest flags scores at or
+above 0.20. We checked 99 cutoffs from 0.01 to 0.99 using one prediction per training row
+from a model fitted on the other folds. We did not change it after the final evaluation.
 
-**70. Did the compact forest really catch 99.9% of attacks?**
+**70. Did the 16-input forest really catch 99.9% of attacks?**
 
 That figure comes from training-only validation. Reusing the same scores to choose
 and measure the threshold makes it optimistic. One fold had a 5.71% false-alarm
 rate even though the pooled rate was 1.75%. Seed 2027 changed only the fold assignment.
 
-On **KDDTest+**, the compact forest caught 10,336 of 12,833 attacks (**80.54% recall**)
+On **KDDTest+**, this forest caught 10,336 of 12,833 attacks (**80.54% recall**)
 and missed 2,497. Accuracy was **84.66%**. It flagged 962 of 9,711 normal rows
 (**9.91% false-alarm rate**). Compared with the original three-input tree it caught
-1,364 more attacks and raised 657 more false alarms.
+1,364 more attacks and raised 657 more false alarms. It caught only 12 of 1,231
+password-guessing records and none of the 293 `mailbomb` records.
 
 **71. What does "frozen" mean, and why does only `KDDTest+` count?**
 
 Before scoring, `artifacts/ml_v1/freeze.json` recorded the models, thresholds and
 planned comparisons. We had checked only the fingerprint of `KDDTest+`, making its
 22,544 records the **only clean test**. The 25,195 held-out `KDDTrain+` rows are
-retrospective because we studied earlier errors before choosing the compact fields.
-On those rows the full forest caught 1,358 of 1,532 attacks (88.64% recall) at
-94.19% accuracy. It raised 1,289 false alarms among 23,663 normal rows (5.45%).
+retrospective because we studied earlier errors before choosing the 16 inputs.
 
-**No tested model reached both 90% recall and 90% accuracy on either set.**
-Use the table to practise giving recall first, then accuracy. Each false-alarm
-rate uses the number of normal records in its own set. The original trees (`dt`)
-and forests (`rf`) use three or nine (`ext`) inputs.
+**No model reached both 90% recall and 90% accuracy.** Use the table to practise giving
+recall first, then accuracy, then false alarms. All results are from KDDTest+. The original
+trees (`dt`) and forests (`rf`) use three or nine (`ext`) inputs.
 
-| Model | Clean recall / accuracy | False alarms / 9,711 | Retrospective recall / accuracy | False alarms / 23,663 |
+| Model | Recall | Accuracy | Precision | False alarms of 9,711 |
 | --- | ---: | ---: | ---: | ---: |
-| `ml_compact` | 80.54% / 84.66% | 962 (9.91%) | 63.45% / 93.90% | 977 (4.13%) |
-| `ml_full` | Not evaluated | — | 88.64% / 94.19% | 1,289 (5.45%) |
-| `dt_3` | 69.91% / 81.52% | 305 (3.14%) | 43.73% / 96.03% | 137 (0.58%) |
-| `rf_3` | 70.74% / 82.10% | 281 (2.89%) | 43.73% / 96.20% | 96 (0.41%) |
-| `dt_ext` | 71.70% / 82.58% | 296 (3.05%) | 43.54% / 94.41% | 543 (2.29%) |
-| `rf_ext` | 71.58% / 79.93% | 878 (9.04%) | 47.32% / 94.11% | 678 (2.87%) |
+| `dt_3` (default) | 69.91% | 81.52% | 96.71% | 305 (3.14%) |
+| `rf_3` | 70.74% | 82.10% | 97.00% | 281 (2.89%) |
+| `dt_ext` | 71.70% | 82.58% | 96.88% | 296 (3.05%) |
+| `rf_ext` | 71.58% | 79.93% | 91.28% | 878 (9.04%) |
+| `ml_compact` (recommended) | 80.54% | 84.66% | 91.49% | 962 (9.91%) |
 
-For precision, F1 and the full counts, see [section 9.6 of the report](PROJECT_REPORT.md#96-model-upgrade-and-final-evaluation).
+The report discusses these [results on the clean test](PROJECT_REPORT.md#results-on-the-clean-test).
 From the project folder, `.\.venv312\Scripts\python.exe verify_ml.py` checks the saved
 scores without running the models again.
+
+## Attack Radar and the game
+
+**72. What is Attack Radar, and is it live?**
+
+It is a replay of recorded traffic from the CIC-IDS2017 dataset, made in a lab in 2017. A separate
+random forest with 48 trees judges each connection as it appears. It is not connected to any real
+network, and it detects port scans only.
+
+**73. How good is the radar model?**
+
+On its own full test it caught 4,473 of 6,214 port scans (71.98% recall) and raised 47 false alarms
+among 78,901 normal connections (0.06%). The short clip in the demo has 2,283 connections and is not a
+test score. These numbers come from different data, so do not compare them with the KDDTest+ table.
+
+**74. Why are Attack Radar and the game missing from the ZIP?**
+
+We found no clear permission to share the CIC-IDS2017 recordings or files made from them. We keep them on
+our own laptop and show them live. In the ZIP the dashboard hides both pages, and their tests are skipped.
 
 ## Practice exercise
 
@@ -518,3 +544,5 @@ scores without running the models again.
 2. Inspect the default tree's confusion matrix. Calculate precision and recall from the
    four counts without looking at this guide.
 3. Answer question 44 aloud in under 30 seconds. Explain which denominator changed.
+4. Repeat the calculation for the 16-input forest with the
+   [worked example](VIVA_ONE_PAGE.md#one-worked-calculation).

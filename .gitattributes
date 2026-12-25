@@ -3,7 +3,11 @@ artifacts/stage3/evaluation.json text eol=crlf
 artifacts/stage6/evaluation.json text eol=crlf
 artifacts/**/*.joblib binary
 documentation/*.pptx binary
+*.docx binary
+archive/*.pptx binary
 start_dashboard.cmd text eol=crlf
+start_live_demo.cmd text eol=crlf
+documentation/live_*.json text eol=lf
 artifacts/ml_v1/*.json text eol=lf
 artifacts/ml_v1/*.npz binary
 data/example_ml.csv text eol=lf
@@ -11,3 +15,5 @@ MODEL_COMPARISON.csv text eol=lf
 frontend/src/data/ml.json text eol=lf
 frontend/src/data/ml_models.json text eol=lf
 data/example_ml_training.csv text eol=lf
+# The website build is checked by file hash, so keep its exact bytes.
+frontend/** -text

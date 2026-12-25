@@ -4,6 +4,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 dist/
+!/frontend/dist/
 .checkpoints/
 .verification/
 build-logs/
@@ -34,6 +35,7 @@ playwright-report/
 !/artifacts/stage6/
 /artifacts/*/heldout_predictions.csv
 !/artifacts/ml_v1/
+!/artifacts/live_v1/
 /artifacts/ml_v1/candidates/
 /artifacts/ml_v1/work/
 catboost_info/

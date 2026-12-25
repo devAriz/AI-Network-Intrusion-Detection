@@ -8,7 +8,7 @@ export default defineConfig({
   reporter: "list",
   outputDir: "../.verification/browser",
   use: {
-    baseURL: "http://127.0.0.1:8765",
+    baseURL: process.env.NIDS_URL || "http://127.0.0.1:8765",
     channel: process.env.NIDS_BROWSER || "msedge",
     viewport: { width: 1440, height: 940 },
     reducedMotion: "reduce",

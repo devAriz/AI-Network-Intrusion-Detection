@@ -2,7 +2,7 @@
 
 The default samples only the training partition. Select historical explicitly
 after evaluation to reproduce the 400 records used in the original dashboard.
-See documentation/FEATURE_GUIDE.md for commands and the input definitions.
+Run with --help for the commands. ml_reference.py describes each input.
 """
 
 import argparse

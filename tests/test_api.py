@@ -51,6 +51,20 @@ class LocalServer(unittest.TestCase):
             return response.status, data
 
 
+class BusyServerTests(unittest.TestCase):
+    def test_many_connections_at_one_moment_all_wait_their_turn(self):
+        # Nobody accepts here, as when Python is busy for a moment. A browser opens several
+        # connections at once, and none of them may be refused.
+        with api.LocalServer((api.HOST, 0), None) as server:
+            waiting = []
+            try:
+                for _ in range(40):
+                    waiting.append(socket.create_connection(server.server_address, 0.5))
+            finally:
+                for connection in waiting:
+                    connection.close()
+
+
 class HTTPTests(LocalServer):
     def test_second_server_on_the_same_port_is_refused(self):
         # A second copy must fail with "port in use" instead of sharing the port.

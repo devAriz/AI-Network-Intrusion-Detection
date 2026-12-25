@@ -8,6 +8,8 @@ Local environments and installed dependencies are intentionally excluded.
 import argparse
 import hashlib
 import io
+import json
+import re
 import stat
 import sys
 import zipfile
@@ -58,7 +60,9 @@ REFERENCE_BYTES = {
 SOURCE_FILES = {
     "": """
         .gitattributes .gitignore README.md requirements.txt start_dashboard.cmd
-        check_csv.py export_overview_data.py
+        radar_live.py radar_game.py radar_data.py radar_checks.py radar_train.py
+        radar_evaluate.py radar_features.py radar_replay.py radar_split.py
+        check_csv.py explain_tree.py export_overview_data.py
         make_demo_data.py model_catalog.py package_submission.py pipeline_files.py
         predict_csv.py prepare_data.py prepare_extended.py serve_dashboard.py
         train_compare.py train_model.py validation_sensitivity.py
@@ -66,64 +70,138 @@ SOURCE_FILES = {
         ml_features.py ml_history.py ml_metrics.py ml_train.py ml_freeze.py
         ml_evaluate.py ml_reference.py ml_examples.py ml_export.py requirements-ml.txt
         export_ml_catalog.py verify_ml.py MODEL_COMPARISON.csv
+        live_features.py live_train.py live_capture.py live_detector.py live_records.py
+        live_test_attacks.py live_decision.py requirements-live.txt start_live_demo.cmd
     """,
     "artifacts/ml_v1/": """
         features.json plan.json trials.json validation.npz evaluation.json
     """,
     "tests/": """
-        test_api.py test_packaging.py test_prediction.py test_preparation.py
+        test_radar_game.py test_radar_live.py test_live_features.py test_live_capture.py
+        test_live_detector.py test_live_attacks.py test_live_api.py test_live_decision.py
+        test_start_live.py
+        test_api.py test_explain.py test_packaging.py test_prediction.py test_preparation.py
         test_ml_protocol.py test_ml_inference.py test_ml_history.py test_verify_ml.py
     """,
     "documentation/": """
-        README.md DEMO_SCRIPT.md DEVELOPMENT_HISTORY.md FINAL_REVIEW.md FINAL_TEST_REPORT.md
-        GROUP_RESPONSIBILITIES.md INSTALLATION_GUIDE.md PRESENTATION_GUIDE.md PROJECT_REPORT.md
-        SYSTEM_ARCHITECTURE.md VIVA_GUIDE.md AI_Network_Intrusion_Detection.pptx
-        ML_HISTORICAL_AUDIT.md FEATURE_GUIDE.md
+        README.md DEMO_SCRIPT.md GROUP_RESPONSIBILITIES.md INSTALLATION_GUIDE.md PRESENTATION_GUIDE.md PROJECT_REPORT.md
+        SYSTEM_ARCHITECTURE.md TEST_SUMMARY.md VIVA_GUIDE.md VIVA_ONE_PAGE.md NIDS_Final.pptx
+        RADAR_DATA.md RADAR_DEMO.md
     """,
     "frontend/": """
         .gitignore README.md index.html package.json package-lock.json
         playwright.config.js vite.config.js public/favicon.svg
     """,
     "frontend/src/": """
+        qrSvg.js radar.css radarApi.js useGameState.js useRadarState.js
         App.jsx data/overview.json data/ml_models.json data/ml.json mlCatalog.js main.jsx about.css analyze.css cube.css dashboard.css
         stats.css styles.css alerts.js api.js architecture.js attacks.js download.js
         explainError.js fieldLayout.js fieldLayout3d.js importance.js motion.js overview.js
         stats.js useAlertsState.js useAnalyzeState.js useAttackState.js useFileComparison.js
-        useOverviewState.js useWidth.js views.js
+        useOverviewState.js useWidth.js views.js live.css useLiveState.js
     """,
     "frontend/src/components/": """
+        AttackRadarPage.jsx LiveMonitorPage.jsx FlowComposer.jsx PhonePlayPage.jsx SneakGamePage.jsx
+        reactbits/DecryptedText.jsx reactbits/ShinyBadge.jsx reactbits/SpotlightCard.jsx
+        reactbits/SquaresGrid.jsx reactbits/reactbits.css
         AboutPage.jsx AlertsPage.jsx AnalyzePage.jsx ArchitectureDiagram.jsx AttacksPage.jsx
         Breakdown.jsx BusyBar.jsx CopyCommand.jsx CountUp.jsx FallbackBoundary.jsx
         Incompatible.jsx Inspector.jsx MarkPicker.jsx Masthead.jsx OverviewPage.jsx
         PerformancePage.jsx PredictionCube.jsx PredictionField.jsx RecordExplorer.jsx
-        Settings.jsx TestScores.jsx TrafficStats.jsx
+        Settings.jsx TestScores.jsx TrafficStats.jsx WhyFlagged.jsx
     """,
     "frontend/tests/": """
         analyze.test.js fieldLayout3d.test.js importance.test.js mlAnalyze.test.js motion.test.js
-        stats.test.js
+        stats.test.js radarGame.test.js liveMonitor.test.js
     """,
     "frontend/browser/": """
         a11y.spec.js alerts.spec.js capture.mjs cli.js demo-script.spec.js
         interaction.spec.js journey.spec.js ml-analyze.spec.js motion-check.mjs overview.spec.js
         pages.spec.js
-        routes.spec.js
+        routes.spec.js radar-game.spec.js live.spec.js
     """,
 }
 
 # Files kept in the Git repository but deliberately left out of the student ZIP: notes from
-# building the project with AI coding assistants, and the retired build runner. A test
+# building the project with AI coding assistants, and the archive folder. A test
 # checks that every other file in the repository is listed above, so none goes missing.
 DEVELOPMENT_ONLY = {
-    "AGENTS.md", "ASTRA_HANDOFF.md", "CLAUDE.md", "HANDOFF.md", "OPUS_HANDOFF.md",
-    "PROJECT_PROGRESS.md", "ML_PROGRESS.md",
+    # Local lab recordings and derived artifacts stay on the research laptop.
+    # See documentation/RADAR_DATA.md for terms and RAM-only demo scope.
+    "artifacts/radar_v1/development.json", "artifacts/radar_v1/freeze.json",
+    "artifacts/radar_v1/model.joblib", "artifacts/radar_v1/replay.json",
+    "artifacts/radar_v1/test_results.json", "artifacts/radar_v1/test_scores.npz",
+    "artifacts/radar_v1/test_started.json", "data/prepared/cicids2017/development.csv.gz",
+    "data/prepared/cicids2017/replay_stream.csv",
+    # Trained on the same local dataset, so the live model stays out of the ZIP too.
+    "artifacts/live_v1/model.joblib", "artifacts/live_v1/results.json",
+    "documentation/LIVE_DETECTOR_PLAN.md",
+    # The search for a better live model. It needs the same local dataset.
+    "live_search.py", "tests/test_live_search.py", "documentation/LIVE_MODEL_SEARCH.md",
+    "documentation/live_model_search.json",
+    # One test of the finished model on another dataset, which is not in the project.
+    "live_outside_test.py", "tests/test_live_outside.py", "documentation/LIVE_OUTSIDE_TEST.md",
+    "documentation/live_outside_test.json",
+    # Drafts for a live version of the talk and report, and the Word copy to fill in.
+    "documentation/live_drafts/PROJECT_REPORT.docx", "documentation/live_drafts/README.md",
+    "documentation/live_drafts/REPORT_CHANGES.md", "documentation/live_drafts/SLIDE_OUTLINE.md",
+    "documentation/live_drafts/TALK_5_MINUTES.md", "documentation/live_drafts/VIVA_LIVE.md",
+    "AGENTS.md", "CLAUDE.md", "HANDOFF.md",
+    # Older notes, reports and retired scripts, kept only as a record.
+    "archive/ASTRA_HANDOFF.md", "archive/DEVELOPMENT_HISTORY.md", "archive/FEATURE_GUIDE.md",
+    "archive/FINAL_REVIEW.md", "archive/FINAL_TEST_REPORT.md", "archive/ML_HISTORICAL_AUDIT.md",
+    "archive/ML_PROGRESS.md", "archive/OPUS_HANDOFF.md", "archive/PROJECT_PROGRESS.md",
+    "archive/STAGE_2_HANDOFF.md", "archive/STAGE_4_HANDOFF.md",
+    "archive/check-stage.ps1", "archive/run-build.ps1",
+    # The two earlier slide decks. The group presents documentation/NIDS_Final.pptx.
+    "archive/AI_Network_Intrusion_Detection.pptx", "archive/NIDS_V2_Classroom.pptx",
     # Original 40-column holdout sample. The app and score export use no rows from this file.
     "data/example_ml.csv",
-    "STAGE_2_HANDOFF.md", "STAGE_4_HANDOFF.md", "check-stage.ps1", "run-build.ps1",
 }
+
+
+def frontend_files(packaged=None):
+    """Check the Vite build record without relying on extraction timestamps."""
+    message = "Missing, incomplete or stale frontend/dist. Run npm.cmd --prefix frontend run build"
+    base = ROOT / "frontend"
+    record = "frontend/dist/build.json"
+    try:
+        build = json.loads(source_bytes(record))
+        inputs = {"index.html", "package.json", "package-lock.json", "vite.config.js"}
+        for folder in ("src", "public"):
+            inputs.update(path.relative_to(base).as_posix()
+                          for path in (base / folder).rglob("*") if path.is_file())
+        if packaged is not None and any("frontend/" + name not in packaged for name in inputs):
+            raise ValueError("A frontend build input is missing from SOURCE_FILES.")
+        if not isinstance(build, dict) or not isinstance(build.get("outputs"), dict):
+            raise ValueError(message)
+        outputs = build["outputs"]
+        if not {"dist/index.html", "dist/favicon.svg"} <= outputs.keys():
+            raise ValueError(message)
+        for name in outputs:
+            if name not in ("dist/index.html", "dist/favicon.svg") and not re.fullmatch(
+                    r"dist/assets/[\w-]+\.(?:js|css|woff2)", name):
+                raise ValueError(message)
+        html = source_bytes("frontend/dist/index.html").decode()
+        assets = re.findall(r'(?:src|href)="/(assets/[^"]+)"', html)
+        if not assets or any("dist/" + asset not in outputs for asset in assets):
+            raise ValueError(message)
+
+        def hashes(names):
+            return {name: hashlib.sha256(source_bytes("frontend/" + name)).hexdigest()
+                    for name in names}
+
+        if build.get("inputs") != hashes(inputs) or outputs != hashes(outputs):
+            raise ValueError(message)
+    except (OSError, ValueError) as error:
+        raise ValueError(message) from error
+    return [record, *("frontend/" + name for name in outputs)]
 
 
 def submission_files():
     names = [folder + name for folder, files in SOURCE_FILES.items() for name in files.split()]
+    if "frontend/" in SOURCE_FILES:
+        names.extend(frontend_files(names))
     names.extend(REFERENCE_TEXT)
     names.extend(REFERENCE_BYTES)
     # Windows treats paths with different capitalization as the same file.

@@ -14,8 +14,8 @@ diagram: click any box to see what it does, which files hold it and what it neve
 
 ## 1. The big picture
 
-The left side shows the original four models. The two newer forests join the
-same prediction path on the right. Section 2 explains how their results reach
+The left side shows the original four models. The 16-input forest uses the same
+prediction path on the right. Section 2 explains how their results reach
 the dashboard without running the final evaluation again.
 
 ```
@@ -50,7 +50,7 @@ the dashboard without running the final evaluation again.
 
 | Step | Script | What it does | Output |
 |------|--------|--------------|--------|
-| Check a training CSV | `check_csv.py` | Stage 1 checker for *labelled* files: confirms the four required columns (`duration_seconds`, `bytes_sent`, `bytes_received`, `label`), previews rows, counts them. Standard library only. Files to be *predicted* are checked by `predict_csv.py` instead: they need only the model's input columns (three for the original model) and no `label`. | Messages; exit code 0 or 1 |
+| Check a training CSV | `check_csv.py` | Checker for *labelled* files: confirms the four required columns (`duration_seconds`, `bytes_sent`, `bytes_received`, `label`), previews rows, counts them. Standard library only. Files to be *predicted* are checked by `predict_csv.py` instead: they need only the model's input columns (three for the original model) and no `label`. | Messages; exit code 0 or 1 |
 | Prepare (3 inputs) | `prepare_data.py` | Reads `KDDTrain+.txt`, keeps duration, source bytes and destination bytes, maps `normal` to Normal and every attack to Suspicious. Counts any excluded row by reason (none were excluded). | `data/prepared/nsl_kdd_train.csv` |
 | Prepare (9 inputs) | `prepare_extended.py` | Adds protocol type, service, flag, land, wrong fragment and urgent. | `data/prepared/nsl_kdd_train_extended.csv` |
 | Train the original model | `train_model.py` | Grouped split, then a decision tree (`max_depth` 6, `min_samples_leaf` 20) and a majority baseline. | `artifacts/stage3/` |
@@ -58,14 +58,14 @@ the dashboard without running the final evaluation again.
 | Re-check | `verify_stage3.py`, `verify_stage6.py` | Recompute every saved number from the saved files. | 22 of 22 and 27 of 27 checks |
 | Export for the page | `export_overview_data.py` | Runs the same prediction code as the CLI on the demo files for all four models and copies the held-out results. | `frontend/src/data/overview.json` |
 | Re-check the export | `verify_overview_data.py` | Recounts the export from the saved models and predictions. | 38 of 38 checks |
-| Check the frozen evaluation | `verify_ml.py` | Checks the fingerprints, source labels and saved score arrays, then independently recomputes all metrics. | Five results on KDDTest+ and six retrospective results |
+| Check the final evaluation | `verify_ml.py` | Checks the fingerprints, source labels and saved score arrays, then independently recomputes all metrics. | Five results on KDDTest+ and six retrospective results |
 | Publish saved results locally | `ml_export.py` | Reads `artifacts/ml_v1/scores.npz` at the fixed thresholds. The browser receives aggregate results only. | `artifacts/ml_v1/evaluation.json`, `MODEL_COMPARISON.csv` and `frontend/src/data/ml.json` |
-| Check the model descriptions | `export_ml_catalog.py --check` | Compares the catalogue with the frozen choices. | `frontend/src/data/ml_models.json` |
+| Check the model descriptions | `export_ml_catalog.py --check` | Compares the catalogue with the saved choices. | `frontend/src/data/ml_models.json` |
 
 KDDTest+ (22,544 records) is the only clean test. The evaluation plan included
-the four original models and the compact forest there. The full forest has no
-KDDTest+ result. The 25,195 records reserved from KDDTrain+ are **retrospective**
-because earlier errors informed the choice of inputs. The one-time scoring
+the four original models and the 16-input forest. The 25,195 records reserved from
+KDDTrain+ are **retrospective** because we studied errors on them before choosing the
+16 inputs. The one-time scoring
 step is complete. Neither the server nor the dashboard runs it.
 
 ### The grouped split (why the held-out set is unusual)
@@ -82,9 +82,9 @@ learning. So `train_model.py` keeps every copy of a triple together:
 Result: **100,778 training records** (57,098 Suspicious, 56.7%) and **25,195 held-out
 records** (1,532 attacks, 6.1%). The very large attack groups happened to land in
 training, so the held-out set has far fewer attacks than the training set, and four attack
-types (neptune, smurf, teardrop, land) do not appear in it at all. This makes the test
-hard and honest, but it also means the held-out scores describe this particular set, not
-real networks.
+types (neptune, smurf, teardrop, land) do not appear in it at all. The held-out scores
+therefore describe this particular set, not real networks. We use them to show why accuracy
+can mislead.
 
 The 5-fold cross-validation inside the training part (`assign_folds`) also keeps triples
 together: whole groups go to whichever fold has the fewest rows so far.
@@ -94,16 +94,16 @@ together: whole groups go to whichever fold has the fewest rows so far.
 | ID | Model | Inputs | Settings | Chosen how |
 |----|-------|--------|----------|------------|
 | `baseline` | Always "Suspicious" (the training majority) | none | none | Reference point only |
-| `dt_3` | Decision tree (the original Stage 3 model, the default) | 3 | depth 6, leaf 20 | Fixed in Stage 3 |
+| `dt_3` | Decision tree (the original model, the default) | 3 | depth 6, leaf 20 | Fixed when the first model was built |
 | `rf_3` | Random forest | 3 | 100 trees, depth 16, leaf 10 | Best of 6 settings by validation F1 |
 | `dt_ext` | Decision tree | 9 | depth 6, leaf 20 | Same settings as `dt_3` |
 | `rf_ext` | Random forest | 9 | 100 trees, depth 16, leaf 1 | Highest validation F1 among the original four (0.921) |
-| `ml_compact` | Compact random forest | 16 | 64 trees, threshold 0.20 | Training validation with four grouped folds, trial c23 |
-| `ml_full` | Full random forest | 40 | 96 trees, threshold 0.17 | Training validation with four grouped folds, trial c24 |
+| `ml_compact` | Compact random forest (recommended) | 16 | 64 trees, threshold 0.20 | Training validation with four grouped folds |
+| `ml_full` | Experimental random forest, kept in the code but not presented | 40 | 96 trees, threshold 0.17 | No clean test result |
 
 The baseline is a reference calculation. The six selectable models use settings
 fixed before the final evaluation. The original models flag scores above 0.50.
-The two new forests flag scores at or above their respective thresholds.
+The 16-input forest flags scores at or above 0.20.
 See the [project report](PROJECT_REPORT.md) for the training-only selection rule.
 
 ## 3. The live path, step by step
@@ -131,6 +131,11 @@ See the [project report](PROJECT_REPORT.md) for the training-only selection rule
 6. **The page** shows the answer on Analyze CSV, Alerts and Attack Statistics, and offers the
    downloads.
 
+**Explaining an alert.** When someone selects a row in the Alerts table, the page sends that one row to
+`POST /api/explain?model=dt_3`. The server makes the same checks as above and also refuses any other
+model or more than one row. `explain_tree.py` reads the row's path from the saved tree with
+scikit-learn's `decision_path` and returns the questions, the leaf's label and its training counts.
+
 The file is held in memory for one request and is **never written to disk**. The server log
 prints only the path (`/api/predict`), never the file name or contents.
 
@@ -142,6 +147,9 @@ prints only the path (`/api/predict`), never the file name or contents.
 | `GET /api/examples` | The five examples with their IDs, titles, descriptions and filenames |
 | `GET /api/examples/<id>` | One example's CSV (only IDs from the list; never a path) |
 | `POST /api/predict?model=<id>` | Predictions for the uploaded CSV (see above) |
+| `POST /api/explain?model=dt_3` | The default tree's path for one row, with the leaf's label and training counts |
+| `GET /api/radar/info`, `GET /api/radar/state`, `POST /api/radar/control` | Attack Radar replay: details, progress and start, pause, reset or speed (full project only) |
+| `GET /api/game/info`, `GET /api/game/leaderboard`, `POST /api/game/submit`, `POST /api/game/reset` | The classroom game (full project only) |
 | `GET /` and page files | The built dashboard from `frontend/dist` (no folder listings) |
 
 The API's answers are JSON, except `GET /api/examples/<id>`, which sends the CSV file itself.
@@ -176,13 +184,29 @@ React 19 and Vite 8. The address after `#` chooses the view, so Back and Forward
 |------|-----------|--------------|
 | Overview | `OverviewPage.jsx`, `PredictionCube.jsx` (3-D), `PredictionField.jsx` (flat), `fieldLayout3d.js` | `overview.json` (saved results; runs no model) |
 | Analyze CSV | `AnalyzePage.jsx`, `useAnalyzeState.js`, `download.js` | The live API |
-| Alerts | `AlertsPage.jsx`, `alerts.js`, `useAlertsState.js` | The current Analyze CSV results |
+| Alerts | `AlertsPage.jsx`, `WhyFlagged.jsx`, `alerts.js`, `useAlertsState.js` | The current Analyze CSV results. For the default tree, `POST /api/explain` returns the selected row's path (`explain_tree.py`) |
 | Attack Statistics | `AttacksPage.jsx`, `attacks.js`, `TrafficStats.jsx` | `attack_stats` in `overview.json`, plus the current file |
 | Model Performance | `PerformancePage.jsx`, `importance.js` | Clean and retrospective scores in `ml.json` plus original model details in `overview.json` |
 | About the Model | `AboutPage.jsx`, `ArchitectureDiagram.jsx`, `architecture.js` | Fixed text, checked against the code |
+| Attack Radar (optional) | `AttackRadarPage.jsx`, `useRadarState.js` | The radar API |
+| Sneak Past AI (optional) | `SneakGamePage.jsx`, `useGameState.js` | The game API |
 
 Each page's choices live in a small *hook* (a reusable piece of React state) kept in
 `App.jsx`, so moving between pages never loses a result.
+
+The submission ZIP and the Git repository contain the built page in `frontend/dist`, so it runs without Node.js. `dist/build.json`
+records fingerprints of the source and built files, and packaging refuses a build that is out of date.
+
+### Optional Attack Radar and game
+
+Attack Radar uses a separate random forest (48 trees, threshold 0.25) trained on corrected CIC-IDS2017
+recordings. `radar_live.py` replays 2,283 recorded connections in time order and scores each one as it
+arrives. It detects **port scans only**. It never listens to a real network. `radar_game.py` uses the same
+model for the classroom game.
+
+The model and recordings are in `artifacts/radar_v1/` and `data/prepared/cicids2017/` in our full project.
+They are not in the ZIP or the public repository because we found no clear permission to share them. Without them the server reports
+that radar is unavailable and the page hides both tabs. See the [radar data notes](RADAR_DATA.md).
 
 ### Why a 3-D view?
 
@@ -197,7 +221,7 @@ appears automatically.
 
 | Rule | How it is enforced |
 |------|-------------------|
-| Only this computer can connect | The server listens on `127.0.0.1` only, and checks `Host` and `Origin` |
+| Only this computer can connect | The server listens on `127.0.0.1` only, and checks `Host` and `Origin`. The optional `--classroom` mode opens a second server that offers only the game to the local network. It is off by default |
 | Uploads are never stored | The bytes stay in memory for one request; nothing writes them to disk; logs omit file names |
 | Only trusted models are loaded | Model files come from `model_catalog.py`; the API takes an ID, never a path or a file. Uploaded files are never unpickled. `validate_model` checks each bundle's format, inputs and labels |
 | No invented facts about uploads | The page never assigns attack names, severity, confidence, addresses or locations to your rows. Attack names appear only for the labelled held-out set |
@@ -208,9 +232,9 @@ appears automatically.
 
 | Layer | Tests | Count |
 |-------|-------|-------|
-| Python: preparation, prediction, API, packaging | `tests/test_*.py` (`unittest`) | see [FINAL_TEST_REPORT.md](FINAL_TEST_REPORT.md) |
+| Python: preparation, prediction, API, packaging | `tests/test_*.py` (`unittest`) | see [TEST_SUMMARY.md](TEST_SUMMARY.md) |
 | Saved results | `verify_stage3.py`, `verify_stage6.py`, `verify_overview_data.py` | 22, 27, 38 checks |
-| Frozen evaluation | `verify_ml.py` | 11 model results on two datasets |
-| Page logic | `frontend/tests/*.test.js` (Node's test runner) | see the report |
-| Whole dashboard in Edge | `frontend/browser/*.spec.js` (Playwright), including an accessibility audit | see the report |
-| Animations, with motion allowed and with reduced motion | `frontend/browser/motion-check.mjs` | see the report |
+| Final evaluation | `verify_ml.py` | 11 model results on two datasets |
+| Page logic | `frontend/tests/*.test.js` (Node's test runner) | see the test summary |
+| Whole dashboard in Edge | `frontend/browser/*.spec.js` (Playwright), including an accessibility audit | see the test summary |
+| Animations, with motion allowed and with reduced motion | `frontend/browser/motion-check.mjs` | see the test summary |

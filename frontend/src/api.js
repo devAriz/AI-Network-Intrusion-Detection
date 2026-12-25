@@ -47,6 +47,30 @@ export async function predict(bytes, modelId) {
   return body;
 }
 
+/**
+ * Ask explain_tree.py for one row's path through the default decision tree.
+ * `csv` is a header line and one data row. Resolves to { ok: true, steps, label, ... }
+ * or { ok: false, error }.
+ */
+export async function fetchExplanation(csv, modelId) {
+  try {
+    const response = await fetch(`/api/explain?model=${encodeURIComponent(modelId)}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/csv" },
+      body: csv,
+      signal: AbortSignal.timeout(70_000), // the server may wait 60 seconds for a free slot
+    });
+    const body = await response.json();
+    // A server started before this feature was added doesn't know the address.
+    if (response.status === 404) return { ok: false, error: "restart serve_dashboard.py to use this feature." };
+    if (body?.ok && Array.isArray(body.steps) && body.label && body.training_counts) return body;
+    return { ok: false, error: body?.error || "the server sent an incomplete explanation." };
+  } catch (error) {
+    if (error.name === "TimeoutError") return { ok: false, error: "the server took too long. Select the row again." };
+    return { ok: false, error: SERVER_DOWN };
+  }
+}
+
 // A Vite proxy failure can be plain text. Keep a more specific JSON message
 // (for example, a missing demo file) when the Python server supplied one.
 async function exampleError(response) {

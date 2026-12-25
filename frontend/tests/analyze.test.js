@@ -5,7 +5,7 @@ import {
   describeColumns, filterCounts, filterTraffic, groupAlerts, inputText, locateRow, orderAlerts, TRAFFIC_FILTERS,
   trafficValues, visibleRows,
 } from "../src/alerts.js";
-import { fetchExample, listExamples, predict } from "../src/api.js";
+import { fetchExample, fetchExplanation, listExamples, predict } from "../src/api.js";
 import { baseName, filteredCsv, firstLines, templateCsv, templateName } from "../src/download.js";
 import { getFile, MODELS } from "../src/overview.js";
 
@@ -177,4 +177,23 @@ test("a download preview keeps quoted line breaks inside one line", () => {
   assert.deepEqual(firstLines(csv, 2), ["id,note,prediction", 'a,"two\r\nlines",Normal']);
   assert.deepEqual(firstLines(csv, 9), ["id,note,prediction", 'a,"two\r\nlines",Normal', "b,x,Suspicious"]);
   assert.deepEqual(firstLines("a,b\nc,d", 5), ["a,b", "c,d"]);
+});
+
+test("an explanation request sends one row and never shows an incomplete answer", async (t) => {
+  const csv = "duration_seconds,bytes_sent,bytes_received\n0,0,0\n";
+  const reply = { ok: true, steps: ["bytes sent 0 is at most 28.5"], label: "Suspicious",
+    training_counts: { Normal: 1, Suspicious: 9 }, training_total: 10 };
+  const fetch = t.mock.method(globalThis, "fetch", async () => Response.json(reply));
+  assert.deepEqual(await fetchExplanation(csv, "dt_3"), reply);
+  const [url, options] = fetch.mock.calls[0].arguments;
+  assert.equal(url, "/api/explain?model=dt_3");
+  assert.equal(options.body, csv);
+  assert.equal(options.headers["Content-Type"], "text/csv");
+
+  fetch.mock.mockImplementation(async () => Response.json({ ok: true, label: "Suspicious" }));
+  assert.equal((await fetchExplanation(csv, "dt_3")).ok, false);
+  fetch.mock.mockImplementation(async () => Response.json({ error: "Unknown API address." }, { status: 404 }));
+  assert.match((await fetchExplanation(csv, "dt_3")).error, /restart serve_dashboard\.py/);
+  fetch.mock.mockImplementation(async () => { throw new TypeError("offline"); });
+  assert.match((await fetchExplanation(csv, "dt_3")).error, /isn't running/);
 });

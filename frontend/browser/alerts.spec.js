@@ -126,3 +126,26 @@ test("a file with no alerts says so, and offers nothing to filter", async ({ pag
   await expect(page.locator(".traffic-filters")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Download alerts CSV" })).toBeDisabled();
 });
+
+test("the default tree explains a selected alert, by keyboard, and other models say they can't", async ({ page }) => {
+  await page.goto("/#/alerts");
+  await page.getByRole("button", { name: /Show alerts for the classroom demo/ }).click();
+  await page.getByRole("button", { name: "Table", exact: true }).click();
+  const why = page.getByRole("region", { name: "Why was this flagged?" });
+  await expect(why.locator("li")).toHaveCount(6);
+  await expect(why.locator("li").first()).toHaveText("Bytes sent 0 is at most 28.5");
+  await expect(why).toContainText("a leaf labelled Suspicious. Of the 48,632 training records that ended there, " +
+    "45,449 were Suspicious and 3,183 were Normal.");
+  await expect(why).toContainText("It does not prove an attack.");
+
+  await page.getByRole("button", { name: "Show details of row 7" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(why.locator("li").first()).toHaveText("Bytes sent 1,032 is more than 28.5");
+
+  await page.locator('nav a[href="#/analyze"]').click();
+  await page.locator("#analyze-model").selectOption("rf_3");
+  await expect(page.locator(".results:not(.is-stale) .result-counts .is-suspicious .count-value")).toContainText("3");
+  await page.locator('nav a[href="#/alerts"]').click();
+  await expect(why).toContainText("available only for the single decision tree");
+  await expect(why.locator("li")).toHaveCount(0);
+});

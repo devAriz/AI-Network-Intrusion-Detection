@@ -13,26 +13,21 @@ A fresh Git clone needs [step 5](#5-reproduce-the-training) for the full Python 
 
 ## 1. Check the tools
 
-Use Windows 10 or 11 with [Python 3.12](https://www.python.org/downloads/windows/),
-[Node.js with npm](https://nodejs.org/en/download) and a current browser. The browser
-tests use Microsoft Edge. Allow at least 1 GB of free space and internet access for the
-first package installation. Once built, the dashboard can run offline.
+Use Windows 10 or 11 with [Python 3.12](https://www.python.org/downloads/windows/)
+and a current browser. Allow at least 1 GB of free space and internet access for
+the initial Python package installation. The ZIP and the Git clone both include the built
+dashboard. After installation it runs offline. Node.js is needed only if you change the website.
+
+The ZIP and the Git clone omit the optional Radar model and recordings because redistribution
+rights are unclear. Attack Radar and Sneak Past AI are hidden in these copies.
+Their direct links show a short message. Classroom mode needs the full project.
 
 ```powershell
 Get-Item .\start_dashboard.cmd, .\requirements.txt
 py -3.12 --version
-node --version
-npm.cmd --version
 ```
 
-Use Node 20.19 or later in the 20.x series, or Node 22.12 or newer. The recorded setup
-used Python 3.12.14, Node 26.12.1 and npm 12.2.1; the Python checks were repeated with
-Python 3.12.10 from python.org (the installer that `winget install Python.Python.3.12`
-downloads), with the same results. (That npm was installed separately;
-Node 26.12.1 itself comes with npm 11.20.0, so `npm.cmd --version` may print either.)
-If a command is missing, install the corresponding tool and open a new PowerShell window.
-
-## 2. Install the packages and build the dashboard
+## 2. Install the Python packages
 
 A *virtual environment* keeps this project's Python packages separate. Calling its Python
 directly avoids changing PowerShell's script policy. If `.venv312` already contains a
@@ -42,16 +37,24 @@ working Python 3.12 environment, skip the first line.
 py -3.12 -m venv .venv312
 .\.venv312\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv312\Scripts\python.exe -m pip check
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run build
 ```
 
 `pip check` should report **No broken requirements found.** The
 [Python requirements](../requirements.txt) pin scikit-learn 1.9.1 and the packages it
 needs (NumPy 2.5.5, SciPy 1.18.1, joblib 1.6.0, threadpoolctl 3.8.0), plus pandas 3.1.1.
-The saved models were made with exactly these versions. `npm.cmd ci` reinstalls the web packages from the
-[lock file](../frontend/package-lock.json). The build creates `frontend\dist`.
 Keep the supplied local model files. Loading a model from an unknown source can run code.
+
+**Only if you change the website.** Install Node.js 22.12 or newer with npm.
+From the project root, run the following after each change.
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+```
+
+The build creates `frontend\dist` and records hashes of source and output files.
+Packaging rejects a missing or outdated build. If a ZIP was extracted incompletely,
+extract it again into a new folder.
 
 ## 3. Start and try the dashboard
 
@@ -73,18 +76,18 @@ Use **Ctrl+C** in the server window to stop it.
    flags, on rows **2, 4, 6 and 7**.
 3. In **Analyze CSV**, choose **Random forest · 3 features** and wait for the new result.
    Row 4 changes to Normal. Open **Alerts** and expect **three** alerts, rows **2, 6 and 7**.
-4. Select **Group by inputs**. Rows 2 and 6 have identical input values. A flag is a
-   prediction that needs review. The example has no true labels to check accuracy against.
-5. Return to **Analyze CSV**. Try **Training example, 40 columns** with the 16-input
-   compact or 40-input expanded model. These 400 rows came from training. Use
-   **Model Performance** to see how well the models detected attacks on other records.
+4. Return to **Analyze CSV** and choose **Decision tree · 3 features** again. In **Alerts**, choose
+   **Table** and select row 7. **Why was this flagged?** lists the tree's six questions, starting with
+   "Bytes sent 1,032 is more than 28.5". It explains the model's rule and does not prove an attack.
+5. Return to **Analyze CSV**. Try **Training example, 40 columns** with the
+   recommended 16-input **Compact** model. These 400 rows came from training. Use
+   **Model Performance** to see how well it detected attacks in the clean test.
 
 **Optional launch modes.** Stop the first server before trying another command on its port.
 To start the same built page without opening a browser, run
 `.\.venv312\Scripts\python.exe serve_dashboard.py --no-browser --no-build`.
 This is the project's only dashboard. An earlier Streamlit version was removed on
-16 December 2026; its code is in the Git history (see
-[the development history](DEVELOPMENT_HISTORY.md#stage-5-the-first-dashboard-retired)).
+16 December 2026; its code is in the Git history.
 
 ## 4. Check the command line independently
 
@@ -163,7 +166,7 @@ now. The original training scripts below read only `KDDTrain+.txt`.
 
 ### Train the original models in a separate folder
 
-`train_compare.py` reads the Stage 3 model and held-out predictions under
+`train_compare.py` reads the original tree and its held-out predictions under
 `artifacts\stage3` in its working folder. Run a copy of the scripts in a new folder so
 those paths point to the fresh tree. The comparison fits many forests and can take several
 minutes. The folder name printed at the end identifies this run.
@@ -201,8 +204,8 @@ with these reference values for the supplied prediction files.
 
 | File | SHA-256 |
 |---|---|
-| Stage 3 | `5E079F10F6401765A22FFA5BA9CC90DD4E24D1C6414BB769629076D657FF1C43` |
-| Stage 6 | `739E424A225DD91BF8DCC710A36EC69B1C925049E86518FDF1BF1EA216B4031B` |
+| `artifacts\stage3` | `5E079F10F6401765A22FFA5BA9CC90DD4E24D1C6414BB769629076D657FF1C43` |
+| `artifacts\stage6` | `739E424A225DD91BF8DCC710A36EC69B1C925049E86518FDF1BF1EA216B4031B` |
 
 ### Fill missing CSVs in a Git clone only
 
@@ -224,14 +227,12 @@ foreach ($file in $files) {
 
 Run these from the project folder. The first command checks the locked files, row
 order and labels, then recomputes metrics from `artifacts\ml_v1\scores.npz` without
-running predictions. The second checks the dashboard catalogue against the compact
-and expanded models. Both leave the saved results unchanged.
+running predictions. The second checks the dashboard's model list against the saved
+models. Both leave the saved results unchanged.
 
 The remaining checks also need the prepared CSVs and original predictions from the
-ZIP or step 5. Inside an extracted submission ZIP (where there is no `.git` folder),
-`unittest` reports `OK (skipped=1)` because the Git-index packaging coverage check
-intentionally skips. Allow several minutes and compare the output with the
-[final test report](FINAL_TEST_REPORT.md).
+ZIP or step 5. In the extracted ZIP, five tests that need the Radar files
+skip with a reason, as does the Git repository check. All other Python tests should pass.
 
 ```powershell
 .\.venv312\Scripts\python.exe verify_ml.py
@@ -240,13 +241,16 @@ intentionally skips. Allow several minutes and compare the output with the
 .\.venv312\Scripts\python.exe verify_stage6.py
 .\.venv312\Scripts\python.exe verify_overview_data.py
 .\.venv312\Scripts\python.exe -m unittest discover -s tests
-npm.cmd --prefix frontend test
 ```
 
-Expect six models in the retrospective comparison of 25,195 KDDTrain+ rows.
-KDDTest+ is the only clean test. It covers 22,544 rows and five models, the four
-originals and the compact model. The expanded model has no KDDTest+ score.
+`verify_ml.py` prints two lists. **KDDTest+** is the only clean test, with 22,544 rows and
+five models: the four originals and the 16-input forest (`ml_compact`). The other list covers
+25,195 KDDTrain+ rows and is retrospective. It also includes `ml_full`, an experimental model
+that we do not present because it has no clean test result.
 
+**Optional developer checks** require Node.js and the frontend packages from step 2.
+Run `npm.cmd --prefix frontend test` for unit tests. Browser tests use Microsoft Edge.
+The four Radar and Game browser tests skip when the optional files are absent.
 For the browser and motion checks keep the dashboard from step 3 running in its own
 window. Use a second PowerShell window at the project folder.
 
