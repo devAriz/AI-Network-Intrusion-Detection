@@ -154,8 +154,10 @@ their predictions, giving each training record equal weight in the comparison.
 
 **20. What is an intrusion detection system?**
 
-An IDS flags signs of unwanted activity for review. This teaching system analyses records
-after the connection has happened. It cannot block connections.
+An IDS flags signs of unwanted activity for review. Our main project labels records from CSV
+files, after the connection has happened. It cannot block connections. The code also includes
+an experimental Live Monitor that watches live traffic. It is still being tested, and it needs
+a model file that is not in the repository.
 
 **21. How do signature matching and anomaly detection differ from our model?**
 

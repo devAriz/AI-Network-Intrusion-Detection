@@ -234,6 +234,8 @@ The remaining checks also need the prepared CSVs and original predictions from t
 ZIP or step 5. In the extracted ZIP, five tests that need the Radar files
 skip with a reason, as does the Git repository check. All other Python tests should pass.
 
+In a fresh GitHub clone, `verify_ml.py` and three tests need the NSL-KDD files from [step 5](#5-reproduce-the-training), and the packaging-list test always fails because it expects files we keep privately.
+
 ```powershell
 .\.venv312\Scripts\python.exe verify_ml.py
 .\.venv312\Scripts\python.exe export_ml_catalog.py --check

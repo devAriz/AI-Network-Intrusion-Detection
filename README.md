@@ -3,8 +3,11 @@
 A first-semester group project. It reads records of network connections from a CSV file
 (how long each lasted, how many bytes were sent and received) and labels each one
 **Normal** or **Suspicious** with a machine-learning model trained on the public NSL-KDD
-dataset. Everything runs offline on your own computer. A Suspicious label is a flag for a
+dataset. This main project runs offline on your own computer. A Suspicious label is a flag for a
 person to review, not proof of an attack.
+
+The code also includes an experimental **Live Monitor** that watches live traffic. It is still
+being tested, and it needs a model file that is not in this repository.
 
 ## Start here
 

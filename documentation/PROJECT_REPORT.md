@@ -37,7 +37,9 @@ We set three rules for ourselves:
 - It must not claim more than the model knows. It never invents an attack name or a severity for a
   user's own rows.
 
-The project does not capture live traffic, scan networks or block connections.
+The main project labels records from CSV files. It does not scan networks or block connections. The
+code also includes an experimental Live Monitor that watches live traffic. It is still being tested,
+and it needs a model file that is not in this repository.
 
 ## The data:
 
@@ -262,8 +264,9 @@ planned. They do not show that it would detect attacks on a real network.
   byte counts as some training record.
 - **Accuracy and precision depend on the mix of records.** Attacks are 6.1% of the held-out part but
   56.9% of the clean test, so the two should not be compared directly.
-- **Only recorded files.** The system does not watch a live network, and a label cannot tell what
-  caused a connection.
+- **The main project uses only recorded files.** It labels records from CSV files, and a label cannot
+  tell what caused a connection. The experimental Live Monitor, which watches live traffic, is still
+  being tested and needs a model file that is not in this repository. We report no results for it.
 
 ## Future work:
 
