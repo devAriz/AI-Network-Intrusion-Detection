@@ -14,7 +14,7 @@ const OBJECTIVES = [
   "Train decision trees and random forests, and compare them fairly with a simple baseline on records they never saw.",
   "Label new files the same way from the command line and from this dashboard.",
   "Explain results, mistakes and limits in plain language.",
-  "Keep everything on one computer: no network capture and no uploads to other services.",
+  "Keep everything on one computer, with no uploads to other services.",
 ];
 
 // Ideas that were deliberately left out of this first-semester version.

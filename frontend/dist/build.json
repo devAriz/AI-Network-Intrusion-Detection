@@ -9,9 +9,9 @@
     "src/alerts.js": "d3de4141d8192bd694414c107f50d7f6425af4018dc3f208609c0f69060ab58b",
     "src/analyze.css": "15a267dd61ea0c505e814c8d32c72026dbff7de5e522a5a98cc764a3b2df300d",
     "src/api.js": "913a486b7cc62232539714a97a4ca13b76865212b7ee27ae5cb4bb628d9fde31",
-    "src/architecture.js": "c8f46c9316e53974af7f0c5c9c8afa167557b224135a04bb46f489821133f7ec",
+    "src/architecture.js": "4ea218ec40de5e6dddf2dd509947f97721a9dc27461b401332892c315dcf55dd",
     "src/attacks.js": "02e0b840de354f4a1ba2ecc5d1dfe3bd91e07d6060bcd97a4763bfd5d08b62b4",
-    "src/components/AboutPage.jsx": "fc21dd5d3ff50db438ca9a34f304a32baa409ac2abf52ae100d434f60cacfff2",
+    "src/components/AboutPage.jsx": "28b6282c0512dc42d1f904d0474398fb7a9b01b50443e6877fe1f5cb4f75314d",
     "src/components/AlertsPage.jsx": "ee69b3c37425e3bbda4bd0a9aeaca0e3add0029df85aafb9408119b256aa2f3b",
     "src/components/AnalyzePage.jsx": "55fe2b11e7bb87475b79a9060fec0acdbbd8f99aa8ece0c5b7d80b79a373bf98",
     "src/components/ArchitectureDiagram.jsx": "9ceed6cf824cd7aaa3084199a6a4efd151e3c261deddcc26e9dd620ffb64e7ce",
@@ -81,13 +81,13 @@
     "dist/assets/atkinson-hyperlegible-next-latin-ext-wght-normal-C6vrW8VD.woff2": "7dae0c6c66af1aec82e096186aeb1f0e6fa36ab8061ed65422f2b7daf4dd93f3",
     "dist/assets/atkinson-hyperlegible-next-latin-wght-normal-BcXVPD7q.woff2": "18b2a1a39a2fa298b0ba5390aca68462669826c90925656f1c1f6796e0e1bbaf",
     "dist/assets/index-BX4W7M0z.css": "508a157b803fd62b4151cc316bca36481f482893309c24b30d593f23bc48d38b",
-    "dist/assets/index-DBFsVRBO.js": "487d6baedce6ca7aa88a90e504ae222750edc13feaa3549792a1f22ff91bb9cc",
+    "dist/assets/index-DwQ4VwKb.js": "24a81ddc4e79f5436101ec812451f84f2c4e799f2683e17114e112a31afc0979",
     "dist/assets/stix-two-text-cyrillic-wght-normal-CcrOj1MU.woff2": "50e2436f9b6f6b8209ff76012c0a40e092a9904540c723c3821edcbfff7b6844",
     "dist/assets/stix-two-text-greek-wght-normal-DAdwyhkq.woff2": "ffbb9cc7cb5ac55ffbf4acf47544162baaa991ff87fa61d82fa829da52462c40",
     "dist/assets/stix-two-text-latin-ext-wght-normal-BUpo8gM0.woff2": "6e0e2770abbf3e444d122f23961324b3b739915beeb93e37c51c8b8d01409d5b",
     "dist/assets/stix-two-text-latin-wght-normal-BTZaHlTl.woff2": "204888e44da6eecf702a33dc8324b367fb7548f1f6750a64d5860ea859715f83",
     "dist/assets/stix-two-text-vietnamese-wght-normal-CfS0RdBA.woff2": "c1628c052e280cdf70e0610fd70aea05774f35ccc20a611f64dead996b05b3c3",
     "dist/favicon.svg": "ea3c1a15637e5b326c520744ffccafe9365f5b0efb6c4c968a09188cd543ee5f",
-    "dist/index.html": "86e8085e4598f161b3d7d0c38136999f837bec356c0d35f416a2156f5a1cbfe6"
+    "dist/index.html": "f00856adc4dd6ac11f63f2e198418d1a6856a606f6f85063ac9d9689be38bff0"
   }
 }

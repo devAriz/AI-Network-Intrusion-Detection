@@ -14,7 +14,7 @@ export const LANES = [
         short: "Connections",
         does: "One row per recorded connection, with the columns the chosen model needs. The page reads the file into the browser's memory.",
         files: ["data/example_unlabeled.csv", "data/demo_heldout_sample.csv"],
-        never: "Never captured from a live network: the system only reads files you give it.",
+        never: "This part of the system only reads files you give it. The experimental Live Monitor is separate.",
       },
       {
         id: "page",
