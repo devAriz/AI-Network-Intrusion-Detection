@@ -38,8 +38,7 @@ We set three rules for ourselves:
   user's own rows.
 
 The main project labels records from CSV files. It does not scan networks or block connections. The
-code also includes an experimental Live Monitor that watches live traffic. It is still being tested,
-and it needs a model file that is not in this repository.
+code also includes an experimental Live Monitor that watches live traffic. It is still being tested.
 
 ## The data:
 
@@ -226,7 +225,7 @@ models. The [system architecture](SYSTEM_ARCHITECTURE.md) gives the details.
 
 ### Optional Attack Radar:
 
-Our own laptop also has a page called **Attack Radar**. It replays recorded traffic from another
+The full project also has a page called **Attack Radar**. It replays recorded traffic from another
 public dataset, CIC-IDS2017 [7], using corrected files [8, 9]. A separate random forest judges each
 connection as it appears. It detects **port scans only**, and it is not a live network.
 
@@ -234,8 +233,8 @@ On its own full test it caught 4,473 of 6,214 port scans (71.98% recall) and rai
 among 78,901 normal connections (0.06%). These numbers come from different data, so they cannot be
 compared with the NSL-KDD table.
 
-We show it live from our laptop. It is not in the submission ZIP, because we found no clear permission
-to share the recordings or files made from them.
+The model and the recorded traffic are in our GitHub repository, with credit to the authors. We will
+remove them if the authors ask. The submission ZIP does not include them.
 
 ## Testing:
 
@@ -259,14 +258,15 @@ planned. They do not show that it would detect attacks on a real network.
 - **Many false alarms.** The forest flagged 9.91% of normal records. During training we aimed for at
   most 2%.
 - **New attack types are harder.** The forest caught 74.49% of attacks whose type was not in its
-  training records, compared with 83.04% of the types it had seen.
+  training records, compared with 83.04% of attack records from types it had seen.
 - **The clean test is not perfectly separate.** Of its 22,544 rows, 9,953 have the same duration and
-  byte counts as some training record.
+  byte counts as some training record. Of these, 580 match a training record in every field, including
+  the label. We did not measure how much this overlap changes the results.
 - **Accuracy and precision depend on the mix of records.** Attacks are 6.1% of the held-out part but
   56.9% of the clean test, so the two should not be compared directly.
 - **The main project uses only recorded files.** It labels records from CSV files, and a label cannot
   tell what caused a connection. The experimental Live Monitor, which watches live traffic, is still
-  being tested and needs a model file that is not in this repository. We report no results for it.
+  being tested. This report gives no results for it.
 
 ## Future work:
 

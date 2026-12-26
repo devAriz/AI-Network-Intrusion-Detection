@@ -1,0 +1,13 @@
+{
+  "source_scores_sha256": "c37353fff4c466d3c0c69916052ff65a87deb202bd077a26619896a5f98c531b",
+  "csv_sha256_lf": "b9c94a2b9d7cb056fbf83c7bc10c83e28f7c36522236e4b8e9eeda852a6a62da",
+  "rows": 2283,
+  "duration_ms": 177762,
+  "normal": 1041,
+  "portscan": 1242,
+  "first_scan_ms": 38479,
+  "last_scan_ms": 143666,
+  "peak_scans_per_second": 20,
+  "detected": 949,
+  "false_alarms": 0
+}

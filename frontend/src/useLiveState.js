@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { fetchLiveStatus } from "./radarApi.js";
 
 const POLL_MS = 1000;
+const ANSWER_MS = 4000;   // the server normally answers at once
 const SECOND_US = 1_000_000;
 const WINDOW_US = 30 * SECOND_US;
 // A window is scored 6 seconds after it ends. Then its alert stays at the top for a minute.
@@ -52,7 +53,10 @@ export function headline(status) {
   const last = status.last_window;
   const doubts = (status.window?.reasons ?? []).filter((reason) => reason !== STARTED_LATE);
   if (last && !last.reliable) doubts.push(...last.reasons.filter((reason) => !doubts.includes(reason)));
-  const alert = status.alerts.find((item) => status.updated_us - item.end_us <= SHOW_ALERT_US);
+  // If the last window alerted, its own alert is shown, however long ago that was.
+  const alerted = last?.alerts > 0;
+  const alert = status.alerts.find((item) => status.updated_us - item.end_us <= SHOW_ALERT_US
+    || (alerted && item.end_us === last.start_us + WINDOW_US));
   doubts.push(...(alert?.reasons ?? []).filter((reason) => !doubts.includes(reason)));
   const doubt = doubts.length ? `Capture unreliable: ${doubts.join(", ")}.` : "";
   if (alert) {
@@ -60,6 +64,13 @@ export function headline(status) {
       tone: "alert",
       title: "Possible attack",
       detail: `${alert.source} to ${alert.target}: ${describeAlert(alert.numbers).toLowerCase()}. ${doubt}`.trim(),
+    };
+  }
+  if (alerted) {
+    return {
+      tone: "alert",
+      title: "Possible attack",
+      detail: `Something looked like a noisy attack from ${clock(last.start_us)} to ${clock(last.start_us + WINDOW_US)}. ${doubt}`.trim(),
     };
   }
   if (doubt) {
@@ -92,7 +103,7 @@ export default function useLiveState(active) {
     const controller = new AbortController();
     let timer;
     const poll = async () => {
-      const answer = await fetchLiveStatus(controller.signal);
+      const answer = await fetchLiveStatus(controller.signal, ANSWER_MS);
       if (controller.signal.aborted) return;
       setError(answer.ok ? "" : answer.error);
       setStatus(answer.ok ? answer : null);   // never leave an old result on screen

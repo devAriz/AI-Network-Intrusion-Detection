@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { alertDoubt, describeAlert, headline, sevenNumbers } from "../src/useLiveState.js";
+import { fetchLiveStatus } from "../src/radarApi.js";
 import { menuViews, viewFromHash } from "../src/views.js";
 
 const S = 1_000_000;
@@ -38,6 +39,54 @@ test("doubtful capture is never shown as no alert", () => {
   const both = headline(status({ alerts: [alert(90)], window: { reasons: ["packets were dropped"] } }));
   assert.equal(both.tone, "alert");
   assert.match(both.detail, /Capture unreliable: packets were dropped/);
+});
+
+test("a last window with alerts is never shown as no alert", () => {
+  const last_window = { start_us: 60 * S, connections: 5, alerts: 1, reliable: true, reasons: [] };
+  // The alert is older than the minute it normally stays at the top.
+  const slow = headline(status({ updated_us: 200 * S, last_window, alerts: [alert(90)] }));
+  assert.equal(slow.title, "Possible attack");
+  assert.match(slow.detail, /^A to B: tried 498 different ports/);
+  // The alert itself is not in the list. Another, older one must not be named instead.
+  for (const alerts of [[], [alert(20)]]) {
+    const unnamed = headline(status({ last_window, alerts }));
+    assert.equal(unnamed.title, "Possible attack");
+    assert.doesNotMatch(unnamed.detail, /A to B/);
+  }
+  const doubtful = headline(status({ last_window: { ...last_window, reliable: false, reasons: ["packets were dropped"] } }));
+  assert.equal(doubtful.title, "Possible attack");
+  assert.match(doubtful.detail, /Capture unreliable: packets were dropped\./);
+  assert.equal(tone({ last_window: { ...last_window, alerts: 0 } }), "quiet");
+});
+
+// A server that accepts the question and then says nothing, until the browser gives up.
+const silent = (_, { signal }) => new Promise((_, reject) => {
+  if (signal.aborted) reject(signal.reason);
+  signal.addEventListener("abort", () => reject(signal.reason));
+});
+const giveUp = (ms) => new Promise((resolve) => { setTimeout(resolve, ms, "still waiting"); });
+
+test("a live status request that gets no answer ends by itself", async (t) => {
+  t.mock.method(globalThis, "fetch", silent);
+  const answer = await Promise.race([fetchLiveStatus(new AbortController().signal, 50), giveUp(1000)]);
+  assert.equal(answer.ok, false);
+  assert.ok(!answer.aborted);
+  assert.match(answer.error, /did not answer in time/);
+});
+
+test("an answer that stops half-way also ends by itself", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url, options) => ({ ok: true, status: 200, json: () => silent(url, options) }));
+  const answer = await Promise.race([fetchLiveStatus(new AbortController().signal, 50), giveUp(1000)]);
+  assert.match(answer.error, /did not answer in time/);
+});
+
+test("a live status request can still be cancelled", async (t) => {
+  t.mock.method(globalThis, "fetch", silent);
+  const leaving = new AbortController();
+  const asked = fetchLiveStatus(leaving.signal, 5000);
+  leaving.abort();
+  assert.equal((await Promise.race([asked, giveUp(1000)])).aborted, true);
+  assert.equal((await Promise.race([fetchLiveStatus(leaving.signal, 5000), giveUp(1000)])).aborted, true);
 });
 
 test("the page says when it is too early to test", () => {

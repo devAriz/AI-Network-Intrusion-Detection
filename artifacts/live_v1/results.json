@@ -1,0 +1,65 @@
+{
+  "train_windows": 301317,
+  "train_attack_windows": 627,
+  "settings": {
+    "n_estimators": 60,
+    "max_depth": 12,
+    "min_samples_leaf": 3,
+    "random_state": 42
+  },
+  "threshold": 0.3,
+  "features": [
+    "connections",
+    "ports",
+    "same_port",
+    "no_reply_share",
+    "avg_sent",
+    "avg_received",
+    "avg_seconds"
+  ],
+  "importance": {
+    "connections": 0.1693,
+    "ports": 0.0993,
+    "same_port": 0.1398,
+    "no_reply_share": 0.0658,
+    "avg_sent": 0.2121,
+    "avg_received": 0.1627,
+    "avg_seconds": 0.151
+  },
+  "friday": {
+    "overall": {
+      "normal": 64989,
+      "attack": 355,
+      "TN": 64969,
+      "FP": 20,
+      "FN": 288,
+      "TP": 67,
+      "majority_accuracy": 0.9945672135161606,
+      "accuracy": 0.9952864838393731,
+      "precision": 0.7701149425287356,
+      "recall": 0.18873239436619718,
+      "f1": 0.3031674208144796,
+      "false_alarm_rate": 0.00030774438751173276
+    },
+    "by_type": {
+      "Botnet": {
+        "windows": 279,
+        "caught": 0
+      },
+      "DDoS": {
+        "windows": 40,
+        "caught": 39
+      },
+      "Portscan": {
+        "windows": 36,
+        "caught": 28
+      }
+    }
+  },
+  "pass_mark": {
+    "Portscan": 27,
+    "DDoS": 30
+  },
+  "passed": true,
+  "model_sha256": "1d9800986a8229702f0e263a7b6deab36183d3bb144497c6567f8508eb7f0388"
+}

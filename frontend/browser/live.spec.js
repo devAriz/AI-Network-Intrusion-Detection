@@ -94,6 +94,19 @@ test("the page follows the detector, and only asks while the tab is open", async
   expect(asked).toBe(before);
 });
 
+test("an old No alert leaves the screen when the server stops answering", async ({ page }) => {
+  let silent = false;
+  await page.route("**/api/live/status", (route) => (silent ? undefined : route.fulfill({ json: quiet })));
+  await page.goto("/#/live");
+  const title = page.getByTestId("live-headline").locator("strong");
+  await expect(title).toHaveText("No alert");
+  silent = true;
+  await expect(title).toHaveText("No connection to the dashboard", { timeout: 8000 });
+  await expect(page.getByTestId("live-headline")).toContainText("did not answer in time");
+  silent = false;
+  await expect(title).toHaveText("No alert", { timeout: 8000 });
+});
+
 test("without the live model the tab is hidden and a direct link explains why", async ({ page }) => {
   await show(page, { ...STATES.stopped[0], available: false });
   await expect(page.locator("main")).toContainText("needs the live model");

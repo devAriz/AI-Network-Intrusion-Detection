@@ -126,8 +126,8 @@ SOURCE_FILES = {
 # building the project with AI coding assistants, and the archive folder. A test
 # checks that every other file in the repository is listed above, so none goes missing.
 DEVELOPMENT_ONLY = {
-    # Local lab recordings and derived artifacts stay on the research laptop.
-    # See documentation/RADAR_DATA.md for terms and RAM-only demo scope.
+    # Recorded lab traffic and the files made from it are not in the student ZIP.
+    # See documentation/RADAR_DATA.md for the terms and credits.
     "artifacts/radar_v1/development.json", "artifacts/radar_v1/freeze.json",
     "artifacts/radar_v1/model.joblib", "artifacts/radar_v1/replay.json",
     "artifacts/radar_v1/test_results.json", "artifacts/radar_v1/test_scores.npz",

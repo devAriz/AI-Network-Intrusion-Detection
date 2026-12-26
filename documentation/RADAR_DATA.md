@@ -14,10 +14,15 @@ points to the [CNS 2022 revision](https://intrusion-detection.distrinet-research
 We use that [research download](https://intrusion-detection.distrinet-research.be/CNS2022/Dataset_Download.html)
 with corrected labels and UTC timestamps. The authors give researchers instructions
 for using these files. We found no separate standard open licence or general
-redistribution grant there. Keep the archive and derivatives local to this project.
-Do not assume permission for public redistribution.
+redistribution grant there, so do not read this repository as permission from them.
 
-Please cite the original paper and credit both corrections.
+This repository includes files made from the corrected data: the development table and
+replay clip in `data/prepared/cicids2017/`, the models and results in `artifacts/radar_v1/`
+and the Live Monitor model in `artifacts/live_v1/`. It does not include the original
+archive. **We will remove these files if the authors ask.**
+
+Please cite the original CIC-IDS2017 paper (1) and both papers behind the corrected version
+from the DistriNet group at KU Leuven (2 and 3).
 
 1. Iman Sharafaldin, Arash Habibi Lashkari and Ali A. Ghorbani (2018).
    *Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization*.
@@ -173,7 +178,7 @@ must stay locked. Only use the read-only checks below.
 `artifacts/radar_v1/freeze.json` includes all 120 validation trials, chosen
 settings, input order, cutoff, environment versions and SHA-256 checksums.
 Python and JSON text digests normalize CRLF to LF. Binary digests use exact
-bytes. The bundle in `artifacts/radar_v1/model.joblib` is local and trusted only
+bytes. The bundle in `artifacts/radar_v1/model.joblib` is trusted only
 after the hash check. Never load uploads as bundles.
 
 A clean Git commit must contain the freeze, sources, model, development

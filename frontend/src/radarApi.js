@@ -60,8 +60,24 @@ export function sendRadarControl(action, speed) {
   });
 }
 
-export function fetchLiveStatus(signal) {
-  return requestJson("/api/live/status", { signal });
+// With timeoutMs, a server that stays silent counts as an error, so an old result can't stay on
+// screen. The caller's own signal still cancels the request at any moment.
+export async function fetchLiveStatus(signal, timeoutMs) {
+  if (!timeoutMs) return requestJson("/api/live/status", { signal });
+  const limit = new AbortController();
+  const cancel = () => limit.abort();
+  let late = false;
+  const timer = setTimeout(() => { late = true; limit.abort(); }, timeoutMs);
+  if (signal?.aborted) cancel();
+  signal?.addEventListener("abort", cancel);
+  try {
+    const answer = await requestJson("/api/live/status", { signal: limit.signal });
+    if (answer.ok || !late || signal?.aborted) return answer;
+    return { ok: false, status: 0, offline: true, error: "The local server did not answer in time. Trying again." };
+  } finally {
+    clearTimeout(timer);
+    signal?.removeEventListener("abort", cancel);
+  }
 }
 
 export function fetchGameInfo(signal) {

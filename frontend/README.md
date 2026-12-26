@@ -3,7 +3,7 @@
 The web dashboard for the intrusion detection project. The full project has eight views: **Overview**,
 **Analyze CSV**, **Alerts**, **Attack Statistics**, **Model Performance**, **About the
 Model**, **Attack Radar** and **Sneak Past AI**. The last two are hidden when the radar model is missing, as in
-the submission ZIP and the Git clone. The page never runs a model itself. Labels for your files come from the local Python
+the submission ZIP. The page never runs a model itself. Labels for your files come from the local Python
 server (`serve_dashboard.py`, one folder up), which uses the same code as the command-line
 program `predict_csv.py`. The score tables read saved results.
 

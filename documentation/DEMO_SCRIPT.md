@@ -1,7 +1,7 @@
 # Three-minute demo
 
 The demo has two parts: two minutes on the main dashboard, then 60 seconds of Attack Radar.
-Attack Radar works only from the full project on our own laptop. It is not in the ZIP.
+Attack Radar works from the full project or a GitHub clone. It is not in the ZIP.
 If you present from the ZIP, stop after two minutes and use the [backup plan](#backup-plan-if-radar-fails).
 
 ## Before you start

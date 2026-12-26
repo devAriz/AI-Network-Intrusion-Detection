@@ -70,7 +70,7 @@ React dashboard share the prediction rules in `predict_csv.py`.
 **6. What does Git do here?**
 
 Git records changes to source files so we can inspect earlier versions and compare edits.
-The clone omits large reproducible CSVs. The submission ZIP includes those files.
+The clone and the submission ZIP both include the NSL-KDD files.
 
 ## Python
 
@@ -156,8 +156,7 @@ their predictions, giving each training record equal weight in the comparison.
 
 An IDS flags signs of unwanted activity for review. Our main project labels records from CSV
 files, after the connection has happened. It cannot block connections. The code also includes
-an experimental Live Monitor that watches live traffic. It is still being tested, and it needs
-a model file that is not in the repository.
+an experimental Live Monitor that watches live traffic. It is still being tested.
 
 **21. How do signature matching and anomaly detection differ from our model?**
 
@@ -537,8 +536,8 @@ test score. These numbers come from different data, so do not compare them with 
 
 **74. Why are Attack Radar and the game missing from the ZIP?**
 
-We found no clear permission to share the CIC-IDS2017 recordings or files made from them. We keep them on
-our own laptop and show them live. In the ZIP the dashboard hides both pages, and their tests are skipped.
+The ZIP holds only what the main project needs. The model and the recorded CIC-IDS2017 traffic are in our
+GitHub repository, with credit to the authors, and we will remove them if the authors ask. In the ZIP the dashboard hides both pages, and their tests are skipped.
 
 ## Practice exercise
 

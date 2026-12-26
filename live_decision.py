@@ -43,7 +43,9 @@ def load_recording(name):
     if not recording["windows"]:
         raise SystemExit(f"The recording {name!r} has no windows.")
     starts = [window["start_us"] for window in recording["windows"]]
-    return dict(recording, start_us=min(starts), end_us=max(starts) + WINDOW_US)
+    place = folder.stat()   # the same for every way to write one folder's name
+    return dict(recording, start_us=min(starts), end_us=max(starts) + WINDOW_US,
+                folder=(place.st_dev, place.st_ino))
 
 
 def overlaps(start_us, run):
@@ -52,14 +54,13 @@ def overlaps(start_us, run):
 
 
 def load_runs(recordings):
-    """Every run from the start of the first recording to the end of the last one."""
+    """Every run in runs.csv, also those outside these recordings, with its start and end."""
     if not (DATA_FOLDER / "runs.csv").exists():
         raise SystemExit(f"There is no runs.csv in {DATA_FOLDER}. The practice server writes it.")
     notes = read_rows(DATA_FOLDER / "runs.csv")
-    first, last = min(r["start_us"] for r in recordings), max(r["end_us"] for r in recordings)
     runs = []
     for i, note in enumerate(notes):
-        if note["event"] != "START" or not first <= note["time_us"] < last:
+        if note["event"] != "START":
             continue
         run = dict(kind=note["kind"], settings=note["settings"], start_us=note["time_us"],
                    recording=None)
@@ -71,8 +72,10 @@ def load_runs(recordings):
             run["end_us"] = after["time_us"]
         else:
             # Guessing has no END note. It ends with its last connection to the practice server.
+            # A run that began before a recording can still have its last connections in it.
             until = after["time_us"] if after else float("inf")
-            run["end_us"] = max([c["end_us"] for c in to_server(run["recording"])
+            seen_in = [run["recording"]] if run["recording"] else recordings
+            run["end_us"] = max([c["end_us"] for recording in seen_in for c in to_server(recording)
                                  if run["start_us"] <= c["end_us"] < until], default=run["start_us"])
         runs.append(run)
     return runs
@@ -132,7 +135,9 @@ def count_alerts(alerts):
 
 def score_attacks(recordings):
     """Print every run. Return the reasons why this half of the rule is not met."""
-    runs, problems, passed = load_runs(recordings), [], dict.fromkeys(KINDS, 0)
+    first, last = min(r["start_us"] for r in recordings), max(r["end_us"] for r in recordings)
+    runs = [run for run in load_runs(recordings) if first <= run["start_us"] < last]
+    problems, passed = [], dict.fromkeys(KINDS, 0)
     print("ATTACK RUNS")
     for number, run in enumerate(runs, 1):
         good, why = judge(run)
@@ -194,10 +199,10 @@ def main():
     parser.add_argument("--normal", nargs="+", required=True, metavar="NAME",
                         help="recordings of normal use")
     args = parser.parse_args()
-    names = args.attacks + args.normal
-    problems = (score_attacks([load_recording(name) for name in args.attacks])
-                + score_normal([load_recording(name) for name in args.normal]))
-    if len(set(names)) < len(names):
+    attacks = [load_recording(name) for name in args.attacks]
+    normal = [load_recording(name) for name in args.normal]
+    problems = score_attacks(attacks) + score_normal(normal)
+    if len({r["folder"] for r in attacks + normal}) < len(attacks + normal):
         problems.append("a recording was named twice, and each one may be counted only once")
     if problems:
         print("\nRESULT: the rule is NOT met. Present stable-backup.")

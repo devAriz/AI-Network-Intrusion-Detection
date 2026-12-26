@@ -92,6 +92,38 @@ class MonitorTests(unittest.TestCase):
         self.assertEqual(len(self.run_to(182, 260)), 1)
         self.assertEqual(len(self.monitor.alerts), 2)
 
+    def test_a_joined_alert_becomes_the_newest(self):
+        # The page only gets the newest 20, so an attack that is still going on must not sink.
+        self.run_to(0, 1)
+        self.scan(2)
+        self.run_to(2, 31)
+        for number in range(20):
+            self.scan(32, source=f"192.168.43.{100 + number}")
+        self.run_to(32, 61)
+        self.scan(62)
+        self.run_to(62, 96)
+        shown = self.monitor.status(96 * SECOND)["alerts"]
+        self.assertEqual((shown[0]["source"], shown[0]["windows"]), (ATTACKER, 2))
+        self.assertEqual((len(shown), len(self.monitor.alerts)), (20, 21))
+
+    def test_the_alert_time_is_read_after_the_model_has_answered(self):
+        clock = [0]
+
+        class SlowModel(ManyPorts):
+            def predict_proba(self, table):
+                clock[0] += 3 * SECOND     # the model needs three seconds
+                return super().predict_proba(table)
+        self.monitor = Monitor(self.tracker, SlowModel(), 0.30, self.names, clock=lambda: clock[0])
+        self.run_to(0, 31)
+        self.scan(32)
+        self.run_to(32, 65)
+        clock[0] = 66 * SECOND
+        (second, alert), = self.run_to(66, 66)
+        self.assertEqual((second, alert["raised_us"]), (66, 69 * SECOND))
+        # The checks of the window and the capture still use the time at the start of the step.
+        self.assertEqual(self.monitor.last_step_us, 66 * SECOND)
+        self.assertTrue(self.monitor.last_window["reliable"])
+
     def test_two_attackers_are_two_alerts(self):
         self.run_to(0, 1)
         self.scan(2)

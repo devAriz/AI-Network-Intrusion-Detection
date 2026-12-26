@@ -46,5 +46,5 @@ picture 3 on slide 9 instead of playing Attack Radar.
 - Explain recall in plain words: "of all the attacks, how many did we catch?"
 - Say the false alarms every time you say the recall.
 - If the demo fails, stay on slide 9. Its three pictures show the same steps.
-- Attack Radar needs the full project on our laptop. It does not work from the ZIP.
+- Attack Radar needs the full project or a GitHub clone. It does not work from the ZIP.
 - Plan who speaks when with [group responsibilities](GROUP_RESPONSIBILITIES.md).

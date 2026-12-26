@@ -48,15 +48,19 @@ def load_model(folder=MODEL_FOLDER):
     return bundle["model"], bundle["threshold"]
 
 
+def clock_us():
+    return time.time_ns() // 1000
+
+
 class Monitor:
     """Sort finished connections into 30-second windows and score each window once."""
 
-    def __init__(self, tracker, model, threshold, names, recorder=None):
+    def __init__(self, tracker, model, threshold, names, recorder=None, clock=clock_us):
         self.tracker, self.model, self.threshold = tracker, model, threshold
-        self.names, self.recorder = names, recorder
+        self.names, self.recorder, self.clock = names, recorder, clock
         self.rows = {}         # window number -> finished connections
         self.reasons = {}      # window number -> why its result cannot be trusted
-        self.alerts = []       # newest last
+        self.alerts = []       # the one that alerted most recently is last
         self.last_window = None
         self.next_window = self.last_step_us = None
         self.dropped = 0
@@ -125,10 +129,12 @@ class Monitor:
         if rows:
             table = window_table(pd.DataFrame(rows))
             pairs, chances = len(table), self.model.predict_proba(table[FEATURES])[:, 1]
+            # An alert exists only now. now_us is from before the model did its work.
+            raised_us = max(now_us, self.clock())
             for (key, numbers), chance in zip(table.iterrows(), chances):
                 if chance >= self.threshold:
                     found.append(dict(src=key[0], dst=key[1], start_us=window * WINDOW_US,
-                                      raised_us=now_us, chance=round(float(chance), 3),
+                                      raised_us=raised_us, chance=round(float(chance), 3),
                                       reasons=reasons,  # empty if the window was reliable
                                       numbers=numbers.round(3).to_dict()))
         self.last_window = dict(start_us=window * WINDOW_US, connections=len(rows), pairs=pairs,
@@ -147,6 +153,8 @@ class Monitor:
                                reasons=sorted({*old["reasons"], *alert["reasons"]}))
                     if alert["chance"] > old["chance"]:
                         old.update(chance=alert["chance"], numbers=alert["numbers"])
+                    # Only the newest ones are shown, so an attack that goes on must not sink.
+                    self.alerts = [a for a in self.alerts if a is not old] + [old]
                     return False
                 break
         self.alerts = [*self.alerts[-49:], dict(alert, end_us=end_us, windows=1)]

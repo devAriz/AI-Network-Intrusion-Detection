@@ -214,6 +214,35 @@ class DecisionTests(unittest.TestCase):
                 self.assertFalse(self.decide(**names))
                 self.assertIn("named twice", self.text)
 
+    def test_two_names_for_one_folder_are_the_same_recording(self):
+        self.attacks()
+        self.normal(windows=180)
+        for other in ("NORMAL", "normal/", "./normal", "../recordings/normal"):
+            with self.subTest(other):
+                self.assertFalse(self.decide(normal=("normal", other)))
+                self.assertIn("named twice", self.text)
+
+    def test_a_run_that_began_before_the_normal_recording_is_a_problem(self):
+        begin = 2000 * 30      # the normal recording starts here
+        for kind in ("flood", "guess"):
+            with self.subTest(kind):
+                self.setUp()
+                self.attacks()
+                self.note(begin - 20, "START", kind)
+                if kind == "flood":
+                    self.note(begin + 20, "END", kind)
+                # Guessing has no END note, so its last login shows how long it went on.
+                self.normal(contacts=[(begin + 20, ATTACKER, LOGIN_PORT)] if kind == "guess" else ())
+                self.assertFalse(self.decide())
+                self.assertIn("normal-use recording", self.text)
+
+    def test_a_run_that_ended_before_the_normal_recording_is_fine(self):
+        self.attacks()
+        self.note(2000 * 30 - 50, "START", "flood")
+        self.note(2000 * 30 - 10, "END", "flood")
+        self.normal()
+        self.assertTrue(self.decide(), self.text)
+
     def test_a_run_outside_the_recordings_on_the_same_day_is_reported(self):
         self.attacks()
         self.normal()

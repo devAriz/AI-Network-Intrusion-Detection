@@ -17,3 +17,12 @@ frontend/src/data/ml_models.json text eol=lf
 data/example_ml_training.csv text eol=lf
 # The website build is checked by file hash, so keep its exact bytes.
 frontend/** -text
+# These files are checked by SHA-256 or copied as evidence, so keep their exact bytes too.
+data/raw/** -text
+data/prepared/** -text
+artifacts/live_v1/** -text
+artifacts/radar_v1/** -text
+artifacts/*/heldout_predictions.csv -text
+# Example files and Python code are hash-checked too. Every computer gets the same line endings.
+data/*.csv text eol=lf
+*.py text eol=lf

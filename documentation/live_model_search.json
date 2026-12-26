@@ -1,0 +1,1845 @@
+{
+ "search": {
+  "false_alarm_limit": {
+   "level": 0.3,
+   "false_alarms": 48,
+   "caught": {
+    "scans": 45,
+    "floods": 20,
+    "guessing": 117,
+    "slow DoS": 31,
+    "Heartbleed": 4,
+    "web attacks": 42,
+    "infiltration": 5
+   },
+   "left_out": {}
+  },
+  "windows": {
+   "hours": 15.97,
+   "normal": 155481,
+   "scans": 46,
+   "floods": 22,
+   "guessing": 119,
+   "slow DoS": 34,
+   "Heartbleed": 4,
+   "web attacks": 45,
+   "infiltration": 22
+  },
+  "ranking": [
+   {
+    "name": "extra 200 depth 20 leaf 3, 7 numbers",
+    "score": 0.7851,
+    "level": 0.15,
+    "false_alarms": 13,
+    "caught": {
+     "scans": 45,
+     "floods": 20,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 3
+    },
+    "left_out": {
+     "scans": 20,
+     "floods": 18
+    }
+   },
+   {
+    "name": "extra 200 depth 12 leaf 3, 7 numbers",
+    "score": 0.7851,
+    "level": 0.1,
+    "false_alarms": 27,
+    "caught": {
+     "scans": 44,
+     "floods": 20,
+     "guessing": 15,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 43,
+     "infiltration": 2
+    },
+    "left_out": {
+     "scans": 21,
+     "floods": 18
+    }
+   },
+   {
+    "name": "extra 60 depth 12 leaf 3, 7 numbers",
+    "score": 0.7737,
+    "level": 0.1,
+    "false_alarms": 27,
+    "caught": {
+     "scans": 44,
+     "floods": 20,
+     "guessing": 14,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 21,
+     "floods": 17
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 10, 7 numbers",
+    "score": 0.7258,
+    "level": 0.25,
+    "false_alarms": 30,
+    "caught": {
+     "scans": 45,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 32,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 7,
+     "floods": 17
+    }
+   },
+   {
+    "name": "logistic C=0.01, 7 numbers",
+    "score": 0.6285,
+    "level": 0.15,
+    "false_alarms": 48,
+    "caught": {
+     "scans": 32,
+     "floods": 20,
+     "guessing": 0,
+     "slow DoS": 32,
+     "Heartbleed": 0,
+     "web attacks": 8,
+     "infiltration": 3
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 20
+    }
+   },
+   {
+    "name": "logistic C=1, 7 numbers",
+    "score": 0.623,
+    "level": 0.25,
+    "false_alarms": 31,
+    "caught": {
+     "scans": 31,
+     "floods": 20,
+     "guessing": 0,
+     "slow DoS": 32,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 20
+    }
+   },
+   {
+    "name": "logistic C=100, 7 numbers",
+    "score": 0.623,
+    "level": 0.25,
+    "false_alarms": 32,
+    "caught": {
+     "scans": 31,
+     "floods": 20,
+     "guessing": 0,
+     "slow DoS": 32,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 20
+    }
+   },
+   {
+    "name": "extra 200 depth 20 leaf 1, 7 numbers",
+    "score": 0.5875,
+    "level": 0.25,
+    "false_alarms": 42,
+    "caught": {
+     "scans": 45,
+     "floods": 20,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 9
+    },
+    "left_out": {
+     "scans": 15,
+     "floods": 3
+    }
+   },
+   {
+    "name": "logistic C=0.01, 10 numbers",
+    "score": 0.584,
+    "level": 0.2,
+    "false_alarms": 38,
+    "caught": {
+     "scans": 28,
+     "floods": 19,
+     "guessing": 0,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 19
+    }
+   },
+   {
+    "name": "boosting 100 rate 0.1 leaves 31 balanced, 10 numbers",
+    "score": 0.5568,
+    "level": 0.55,
+    "false_alarms": 45,
+    "caught": {
+     "scans": 46,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 32,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 5
+    }
+   },
+   {
+    "name": "forest 200 depth 8 leaf 5, 7 numbers",
+    "score": 0.5277,
+    "level": 0.25,
+    "false_alarms": 25,
+    "caught": {
+     "scans": 42,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 30,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 7,
+     "floods": 1
+    }
+   },
+   {
+    "name": "forest 60 depth 12 leaf 3, 7 numbers",
+    "score": 0.5212,
+    "level": 0.3,
+    "false_alarms": 48,
+    "caught": {
+     "scans": 45,
+     "floods": 20,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 5
+    },
+    "left_out": {
+     "scans": 7,
+     "floods": 1
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 3 most features, 7 numbers",
+    "score": 0.5163,
+    "level": 0.35,
+    "false_alarms": 46,
+    "caught": {
+     "scans": 45,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 32,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 7
+    },
+    "left_out": {
+     "scans": 4,
+     "floods": 0
+    }
+   },
+   {
+    "name": "boosting 100 rate 0.1 leaves 31 balanced, 7 numbers",
+    "score": 0.5114,
+    "level": 0.8,
+    "false_alarms": 26,
+    "caught": {
+     "scans": 46,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 32,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "boosting 300 rate 0.05 leaves 15 careful, 7 numbers",
+    "score": 0.5059,
+    "level": 0.25,
+    "false_alarms": 43,
+    "caught": {
+     "scans": 45,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 32,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 9
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "extra 200 depth 12 leaf 3 all features, 7 numbers",
+    "score": 0.5044,
+    "level": 0.2,
+    "false_alarms": 31,
+    "caught": {
+     "scans": 42,
+     "floods": 20,
+     "guessing": 113,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 9,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 20 leaf 1, 10 numbers",
+    "score": 0.5,
+    "level": 0.3,
+    "false_alarms": 38,
+    "caught": {
+     "scans": 46,
+     "floods": 21,
+     "guessing": 116,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 7
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "extra 200 depth 20 leaf 1 all features, 7 numbers",
+    "score": 0.5,
+    "level": 0.4,
+    "false_alarms": 48,
+    "caught": {
+     "scans": 46,
+     "floods": 21,
+     "guessing": 117,
+     "slow DoS": 30,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 9
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "forest 60 depth 6 leaf 3, 7 numbers",
+    "score": 0.4995,
+    "level": 0.2,
+    "false_alarms": 44,
+    "caught": {
+     "scans": 41,
+     "floods": 20,
+     "guessing": 115,
+     "slow DoS": 30,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 7,
+     "floods": 1
+    }
+   },
+   {
+    "name": "boosting 300 rate 0.05 leaves 15 careful, 10 numbers",
+    "score": 0.4946,
+    "level": 0.4,
+    "false_alarms": 30,
+    "caught": {
+     "scans": 45,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 32,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 9
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 3, 7 numbers",
+    "score": 0.4946,
+    "level": 0.35,
+    "false_alarms": 40,
+    "caught": {
+     "scans": 45,
+     "floods": 21,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 5
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 3 balanced, 7 numbers",
+    "score": 0.4946,
+    "level": 0.55,
+    "false_alarms": 40,
+    "caught": {
+     "scans": 45,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 30,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 20 leaf 1, 7 numbers",
+    "score": 0.4946,
+    "level": 0.4,
+    "false_alarms": 43,
+    "caught": {
+     "scans": 45,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 7
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 10, 10 numbers",
+    "score": 0.4896,
+    "level": 0.25,
+    "false_alarms": 24,
+    "caught": {
+     "scans": 42,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "forest 200 depth 8 leaf 5, 10 numbers",
+    "score": 0.4896,
+    "level": 0.2,
+    "false_alarms": 31,
+    "caught": {
+     "scans": 42,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "boosting 300 rate 0.05 leaves 7 balanced, 7 numbers",
+    "score": 0.4891,
+    "level": 0.95,
+    "false_alarms": 35,
+    "caught": {
+     "scans": 44,
+     "floods": 22,
+     "guessing": 117,
+     "slow DoS": 32,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 60 depth 6 leaf 3, 10 numbers",
+    "score": 0.4842,
+    "level": 0.2,
+    "false_alarms": 35,
+    "caught": {
+     "scans": 41,
+     "floods": 21,
+     "guessing": 116,
+     "slow DoS": 29,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 2
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 3 balanced, 10 numbers",
+    "score": 0.4837,
+    "level": 0.7,
+    "false_alarms": 13,
+    "caught": {
+     "scans": 43,
+     "floods": 22,
+     "guessing": 114,
+     "slow DoS": 25,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 8 leaf 5 balanced, 7 numbers",
+    "score": 0.4837,
+    "level": 0.75,
+    "false_alarms": 32,
+    "caught": {
+     "scans": 43,
+     "floods": 22,
+     "guessing": 114,
+     "slow DoS": 28,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 8 leaf 5 balanced, 10 numbers",
+    "score": 0.4837,
+    "level": 0.75,
+    "false_alarms": 39,
+    "caught": {
+     "scans": 43,
+     "floods": 22,
+     "guessing": 114,
+     "slow DoS": 27,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 20 leaf 1 all features, 10 numbers",
+    "score": 0.4837,
+    "level": 0.45,
+    "false_alarms": 40,
+    "caught": {
+     "scans": 43,
+     "floods": 22,
+     "guessing": 115,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 7
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 20 leaf 1, 10 numbers",
+    "score": 0.4832,
+    "level": 0.35,
+    "false_alarms": 45,
+    "caught": {
+     "scans": 45,
+     "floods": 21,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 9
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 3, 10 numbers",
+    "score": 0.4832,
+    "level": 0.3,
+    "false_alarms": 46,
+    "caught": {
+     "scans": 45,
+     "floods": 21,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 5
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 60 depth 12 leaf 3, 10 numbers",
+    "score": 0.4723,
+    "level": 0.3,
+    "false_alarms": 39,
+    "caught": {
+     "scans": 43,
+     "floods": 21,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 1
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 12 leaf 3, 10 numbers",
+    "score": 0.4669,
+    "level": 0.2,
+    "false_alarms": 3,
+    "caught": {
+     "scans": 42,
+     "floods": 20,
+     "guessing": 57,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "extra 60 depth 12 leaf 3, 10 numbers",
+    "score": 0.4669,
+    "level": 0.2,
+    "false_alarms": 24,
+    "caught": {
+     "scans": 42,
+     "floods": 20,
+     "guessing": 57,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 43,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 3 most features, 10 numbers",
+    "score": 0.4669,
+    "level": 0.35,
+    "false_alarms": 46,
+    "caught": {
+     "scans": 42,
+     "floods": 21,
+     "guessing": 117,
+     "slow DoS": 31,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 7
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 12 leaf 3 all features, 10 numbers",
+    "score": 0.4615,
+    "level": 0.3,
+    "false_alarms": 23,
+    "caught": {
+     "scans": 41,
+     "floods": 21,
+     "guessing": 57,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 20 leaf 3, 10 numbers",
+    "score": 0.4555,
+    "level": 0.3,
+    "false_alarms": 3,
+    "caught": {
+     "scans": 42,
+     "floods": 20,
+     "guessing": 113,
+     "slow DoS": 30,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 10 balanced, 10 numbers",
+    "score": 0.4506,
+    "level": 0.85,
+    "false_alarms": 46,
+    "caught": {
+     "scans": 39,
+     "floods": 21,
+     "guessing": 111,
+     "slow DoS": 24,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 20 leaf 3 balanced, 10 numbers",
+    "score": 0.4496,
+    "level": 0.7,
+    "false_alarms": 44,
+    "caught": {
+     "scans": 43,
+     "floods": 19,
+     "guessing": 115,
+     "slow DoS": 27,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 12 leaf 3 balanced, 7 numbers",
+    "score": 0.4491,
+    "level": 0.75,
+    "false_alarms": 31,
+    "caught": {
+     "scans": 45,
+     "floods": 18,
+     "guessing": 40,
+     "slow DoS": 28,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 20 leaf 3 balanced, 7 numbers",
+    "score": 0.4491,
+    "level": 0.75,
+    "false_alarms": 38,
+    "caught": {
+     "scans": 45,
+     "floods": 18,
+     "guessing": 117,
+     "slow DoS": 27,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "forest 200 depth 12 leaf 10 balanced, 7 numbers",
+    "score": 0.4392,
+    "level": 0.85,
+    "false_alarms": 30,
+    "caught": {
+     "scans": 39,
+     "floods": 20,
+     "guessing": 112,
+     "slow DoS": 26,
+     "Heartbleed": 4,
+     "web attacks": 42,
+     "infiltration": 4
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "extra 200 depth 12 leaf 3 balanced, 10 numbers",
+    "score": 0.4219,
+    "level": 0.85,
+    "false_alarms": 33,
+    "caught": {
+     "scans": 40,
+     "floods": 18,
+     "guessing": 105,
+     "slow DoS": 24,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 0
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 0
+    }
+   },
+   {
+    "name": "logistic C=1, 10 numbers",
+    "score": 0.374,
+    "level": 0.35,
+    "false_alarms": 26,
+    "caught": {
+     "scans": 27,
+     "floods": 19,
+     "guessing": 3,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 6
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   },
+   {
+    "name": "logistic C=100, 10 numbers",
+    "score": 0.3681,
+    "level": 0.35,
+    "false_alarms": 33,
+    "caught": {
+     "scans": 28,
+     "floods": 18,
+     "guessing": 7,
+     "slow DoS": 31,
+     "Heartbleed": 0,
+     "web attacks": 42,
+     "infiltration": 7
+    },
+    "left_out": {
+     "scans": 0,
+     "floods": 1
+    }
+   }
+  ]
+ },
+ "decision": {
+  "windows": {
+   "hours": 15.97,
+   "normal": 137827,
+   "scans": 60,
+   "floods": 24,
+   "guessing": 121,
+   "slow DoS": 33,
+   "Heartbleed": 5,
+   "web attacks": 45,
+   "infiltration": 9
+  },
+  "runs": {
+   "current": [
+    {
+     "level": 0.3,
+     "false_alarms": 13,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 114,
+      "slow DoS": 26,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 0,
+      "floods": 1,
+      "guessing": 0,
+      "slow DoS": 23,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 11,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 115,
+      "slow DoS": 27,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 1,
+      "guessing": 0,
+      "slow DoS": 22,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 10,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 116,
+      "slow DoS": 26,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 3,
+      "guessing": 0,
+      "slow DoS": 13,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 13,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 115,
+      "slow DoS": 27,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 1
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 2,
+      "guessing": 0,
+      "slow DoS": 3,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 11,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 116,
+      "slow DoS": 27,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 17,
+      "guessing": 0,
+      "slow DoS": 2,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 11,
+     "caught": {
+      "scans": 52,
+      "floods": 23,
+      "guessing": 115,
+      "slow DoS": 27,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 1,
+      "guessing": 0,
+      "slow DoS": 23,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 10,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 114,
+      "slow DoS": 27,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 3,
+      "guessing": 0,
+      "slow DoS": 15,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 8,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 115,
+      "slow DoS": 26,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 3,
+      "guessing": 0,
+      "slow DoS": 2,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 13,
+     "caught": {
+      "scans": 52,
+      "floods": 23,
+      "guessing": 116,
+      "slow DoS": 26,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.3,
+     "false_alarms": 12,
+     "caught": {
+      "scans": 53,
+      "floods": 23,
+      "guessing": 114,
+      "slow DoS": 26,
+      "Heartbleed": 3,
+      "web attacks": 42,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 6,
+      "floods": 1,
+      "guessing": 0,
+      "slow DoS": 23,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    }
+   ],
+   "extra 200 depth 20 leaf 3, 7 numbers": [
+    {
+     "level": 0.15,
+     "false_alarms": 11,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 112,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 25,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 1,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 17,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 112,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 24,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 1,
+      "Heartbleed": 0,
+      "web attacks": 1,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 12,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 112,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 13,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 0,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 14,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 112,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 1,
+      "Heartbleed": 0,
+      "web attacks": 5,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 12,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 107,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 22,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 2,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 10,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 111,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 1,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 9,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 113,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 26,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 0,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 11,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 114,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 14,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 1,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 12,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 112,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 18,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 1,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.15,
+     "false_alarms": 12,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 108,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 23,
+      "floods": 17,
+      "guessing": 0,
+      "slow DoS": 2,
+      "Heartbleed": 0,
+      "web attacks": 1,
+      "infiltration": 0
+     }
+    }
+   ],
+   "extra 200 depth 12 leaf 3, 7 numbers": [
+    {
+     "level": 0.1,
+     "false_alarms": 21,
+     "caught": {
+      "scans": 54,
+      "floods": 22,
+      "guessing": 1,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 6,
+      "Heartbleed": 0,
+      "web attacks": 5,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 22,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 1,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 19,
+      "guessing": 0,
+      "slow DoS": 3,
+      "Heartbleed": 0,
+      "web attacks": 8,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 18,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 20,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 19,
+      "guessing": 0,
+      "slow DoS": 3,
+      "Heartbleed": 0,
+      "web attacks": 1,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 16,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 2,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 20,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 18,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 24,
+      "floods": 19,
+      "guessing": 0,
+      "slow DoS": 3,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 17,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 0,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 5,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 18,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 1,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 20,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 1,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 3,
+      "Heartbleed": 0,
+      "web attacks": 4,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 17,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 2,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 6,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 24,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 3,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 19,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 5,
+      "infiltration": 0
+     }
+    }
+   ],
+   "extra 60 depth 12 leaf 3, 7 numbers": [
+    {
+     "level": 0.1,
+     "false_alarms": 26,
+     "caught": {
+      "scans": 54,
+      "floods": 22,
+      "guessing": 40,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 6,
+      "Heartbleed": 0,
+      "web attacks": 4,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 22,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 16,
+      "slow DoS": 25,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 19,
+      "guessing": 0,
+      "slow DoS": 2,
+      "Heartbleed": 0,
+      "web attacks": 3,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 17,
+     "caught": {
+      "scans": 52,
+      "floods": 22,
+      "guessing": 25,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 3,
+      "Heartbleed": 0,
+      "web attacks": 14,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 24,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 9,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 5,
+      "Heartbleed": 0,
+      "web attacks": 1,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 14,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 0,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 21,
+      "floods": 19,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 16,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 12,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 22,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 9,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 3,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 21,
+     "caught": {
+      "scans": 51,
+      "floods": 22,
+      "guessing": 1,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 19,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 36,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 18,
+      "guessing": 0,
+      "slow DoS": 4,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    },
+    {
+     "level": 0.1,
+     "false_alarms": 21,
+     "caught": {
+      "scans": 53,
+      "floods": 22,
+      "guessing": 1,
+      "slow DoS": 26,
+      "Heartbleed": 0,
+      "web attacks": 43,
+      "infiltration": 0
+     },
+     "left_out": {
+      "scans": 29,
+      "floods": 19,
+      "guessing": 0,
+      "slow DoS": 1,
+      "Heartbleed": 0,
+      "web attacks": 0,
+      "infiltration": 0
+     }
+    }
+   ]
+  },
+  "why_not": {
+   "extra 200 depth 20 leaf 3, 7 numbers": [
+    "does not catch clearly more scans or floods",
+    "catches fewer scans (-0.6 windows)",
+    "catches fewer floods (-1.0 windows)",
+    "more false alarms (12.0 instead of 11.2)"
+   ],
+   "extra 200 depth 12 leaf 3, 7 numbers": [
+    "does not catch clearly more scans or floods",
+    "catches fewer floods (-1.0 windows)",
+    "more false alarms (19.3 instead of 11.2)"
+   ],
+   "extra 60 depth 12 leaf 3, 7 numbers": [
+    "does not catch clearly more scans or floods",
+    "catches fewer floods (-1.0 windows)",
+    "more false alarms (20.2 instead of 11.2)"
+   ]
+  }
+ }
+}

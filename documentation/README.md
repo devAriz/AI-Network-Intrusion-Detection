@@ -13,7 +13,7 @@ It does not prove an attack.
    670 of 1,532 attacks.
 5. **16-input forest.** On KDDTest+, our only clean test, it caught 80.54% of attacks with 84.66%
    accuracy. It flagged 962 of 9,711 normal records (9.91%).
-6. **Live demo.** Label a file, explain an alert and, on our own laptop, replay recorded port scans.
+6. **Live demo.** Label a file, explain an alert and replay recorded port scans.
 7. **Limits.** The data is old, attacks are missed, and no model reached both 90% recall and 90%
    accuracy.
 
@@ -28,10 +28,11 @@ It does not prove an attack.
 | Understand how the program works | [System architecture](SYSTEM_ARCHITECTURE.md) |
 | See what was tested | [Test summary](TEST_SUMMARY.md) |
 | Record who did what | [Group responsibilities](GROUP_RESPONSIBILITIES.md) |
+| Try the experimental Live Monitor | [Installation guide, step 7](INSTALLATION_GUIDE.md#7-optional-try-live-monitor) |
 | Learn about Attack Radar | [Radar demo guide](RADAR_DEMO.md) and [radar data notes](RADAR_DATA.md) |
 
-Attack Radar and the classroom game work only from the full project on our laptop. They are hidden in
-the submission ZIP. NSL-KDD and the paper by Tavallaee et al. must be cited wherever the data is used.
+Attack Radar and the classroom game work from the full project or a GitHub clone. They are hidden in
+the submission ZIP. Live Monitor is experimental and still being tested. NSL-KDD and the paper by Tavallaee et al. must be cited wherever the data is used.
 See the [references](PROJECT_REPORT.md#references).
 
 The [project README](../README.md) lists the source files.

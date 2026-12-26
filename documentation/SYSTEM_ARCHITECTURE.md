@@ -204,8 +204,8 @@ recordings. `radar_live.py` replays 2,283 recorded connections in time order and
 arrives. It detects **port scans only**. It never listens to a real network. `radar_game.py` uses the same
 model for the classroom game.
 
-The model and recordings are in `artifacts/radar_v1/` and `data/prepared/cicids2017/` in our full project.
-They are not in the ZIP or the public repository because we found no clear permission to share them. Without them the server reports
+The model and recordings are in `artifacts/radar_v1/` and `data/prepared/cicids2017/` in the full project
+and in the public repository. They are not in the ZIP. Without them the server reports
 that radar is unavailable and the page hides both tabs. See the [radar data notes](RADAR_DATA.md).
 
 ### Why a 3-D view?

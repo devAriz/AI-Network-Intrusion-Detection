@@ -1,0 +1,177 @@
+{
+ "archive_sha256": "7f7b6f8065a88527bcb6e1579f088e1d0480a49903c5fd7e4e907ab238344f6e",
+ "days": {
+  "Wednesday-14-02-2018.csv": {
+   "hours": 12.31,
+   "normal": 2235921,
+   "attacks": {
+    "SSH-BruteForce": 183
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 457,
+     "caught": {
+      "SSH-BruteForce": 0
+     }
+    }
+   }
+  },
+  "Friday-16-02-2018.csv": {
+   "hours": 9.73,
+   "normal": 2342475,
+   "attacks": {
+    "DoS Hulk": 27
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 450,
+     "caught": {
+      "DoS Hulk": 27
+     }
+    }
+   }
+  },
+  "Tuesday-20-02-2018.csv": {
+   "hours": 12.17,
+   "normal": 2488225,
+   "attacks": {
+    "DDoS-LOIC-HTTP": 891,
+    "DDoS-LOIC-UDP": 97
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 517,
+     "caught": {
+      "DDoS-LOIC-HTTP": 10,
+      "DDoS-LOIC-UDP": 84
+     }
+    }
+   }
+  },
+  "Wednesday-21-02-2018.csv": {
+   "hours": 12.15,
+   "normal": 2503768,
+   "attacks": {
+    "DDoS-HOIC": 1096,
+    "DDoS-LOIC-UDP": 233
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 478,
+     "caught": {
+      "DDoS-HOIC": 385,
+      "DDoS-LOIC-UDP": 233
+     }
+    }
+   }
+  },
+  "Thursday-22-02-2018.csv": {
+   "hours": 12.12,
+   "normal": 2331001,
+   "attacks": {
+    "Web Attack - Brute Force": 69,
+    "Web Attack - SQL": 11,
+    "Web Attack - XSS": 39
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 542,
+     "caught": {
+      "Web Attack - Brute Force": 0,
+      "Web Attack - SQL": 0,
+      "Web Attack - XSS": 0
+     }
+    }
+   }
+  },
+  "Friday-23-02-2018.csv": {
+   "hours": 24.0,
+   "normal": 2258612,
+   "attacks": {
+    "Web Attack - Brute Force": 62,
+    "Web Attack - SQL": 13,
+    "Web Attack - XSS": 72
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 578,
+     "caught": {
+      "Web Attack - Brute Force": 0,
+      "Web Attack - SQL": 0,
+      "Web Attack - XSS": 0
+     }
+    }
+   }
+  },
+  "Wednesday-28-02-2018.csv": {
+   "hours": 12.76,
+   "normal": 2604336,
+   "attacks": {
+    "Infiltration - Communication Victim Attacker": 43,
+    "Infiltration - Dropbox Download": 21,
+    "Infiltration - NMAP Portscan": 255
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 473,
+     "caught": {
+      "Infiltration - Communication Victim Attacker": 0,
+      "Infiltration - Dropbox Download": 0,
+      "Infiltration - NMAP Portscan": 179
+     }
+    }
+   }
+  },
+  "Thursday-01-03-2018.csv": {
+   "hours": 11.43,
+   "normal": 2808181,
+   "attacks": {
+    "Infiltration - Communication Victim Attacker": 161,
+    "Infiltration - Dropbox Download": 32,
+    "Infiltration - NMAP Portscan": 189
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 570,
+     "caught": {
+      "Infiltration - Communication Victim Attacker": 0,
+      "Infiltration - Dropbox Download": 0,
+      "Infiltration - NMAP Portscan": 136
+     }
+    }
+   }
+  },
+  "Thursday-15-02-2018.csv": {
+   "hours": 12.87,
+   "normal": 2080726,
+   "attacks": {
+    "DoS GoldenEye": 33,
+    "DoS Slowloris": 85
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 457,
+     "caught": {
+      "DoS GoldenEye": 27,
+      "DoS Slowloris": 84
+     }
+    }
+   }
+  },
+  "Friday-02-03-2018.csv": {
+   "hours": 11.9,
+   "normal": 2748150,
+   "attacks": {
+    "Botnet Ares": 5945
+   },
+   "models": {
+    "live_v1": {
+     "false_alarms": 525,
+     "caught": {
+      "Botnet Ares": 0
+     }
+    }
+   }
+  }
+ }
+}

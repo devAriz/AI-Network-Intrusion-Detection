@@ -7,9 +7,10 @@ Run each block in order. Stop if a command fails unexpectedly.
 
 **To run the dashboard, complete steps 1–3.** Both the ZIP and the Git clone include
 six saved models, five examples for **Analyze CSV** and the saved evaluation results.
-No training or dataset download is needed to use the dashboard. The ZIP also includes
+No training or dataset download is needed to use the dashboard. Both also include
 both raw NSL-KDD files, both prepared CSVs and the original held-out prediction files.
-A fresh Git clone needs [step 5](#5-reproduce-the-training) for the full Python checks.
+The Git clone also has the Attack Radar and Live Monitor models. Live Monitor needs
+[step 7](#7-optional-try-live-monitor).
 
 ## 1. Check the tools
 
@@ -18,9 +19,9 @@ and a current browser. Allow at least 1 GB of free space and internet access for
 the initial Python package installation. The ZIP and the Git clone both include the built
 dashboard. After installation it runs offline. Node.js is needed only if you change the website.
 
-The ZIP and the Git clone omit the optional Radar model and recordings because redistribution
-rights are unclear. Attack Radar and Sneak Past AI are hidden in these copies.
-Their direct links show a short message. Classroom mode needs the full project.
+The Git clone includes the optional Radar model and recordings, so Attack Radar and Sneak Past AI
+work there. The ZIP leaves them out. In the ZIP both pages are hidden, their direct links show a
+short message and classroom mode does not start.
 
 ```powershell
 Get-Item .\start_dashboard.cmd, .\requirements.txt
@@ -114,9 +115,9 @@ Expect exit code `1` and `False` for the output check. A zero exit code means su
 
 ## 5. Reproduce the training
 
-**ZIP users can go straight to [step 6](#6-run-the-tests).** In a Git clone, get both
-raw files below to check the saved scores. For the full test suite, continue through
-the scratch run to restore the missing CSVs. Use one PowerShell window for step 5.
+**You can go straight to [step 6](#6-run-the-tests).** The ZIP and the Git clone already have
+every file the tests need. This step is only for training the original models again
+yourself. Use one PowerShell window for step 5.
 
 The final evaluation ran once. Keep `artifacts\ml_v1` intact. Do not repeat model
 selection, change thresholds or run `ml_evaluate.py` again. The training commands
@@ -207,7 +208,7 @@ with these reference values for the supplied prediction files.
 | `artifacts\stage3` | `5E079F10F6401765A22FFA5BA9CC90DD4E24D1C6414BB769629076D657FF1C43` |
 | `artifacts\stage6` | `739E424A225DD91BF8DCC710A36EC69B1C925049E86518FDF1BF1EA216B4031B` |
 
-### Fill missing CSVs in a Git clone only
+### Restore CSVs only if they are missing
 
 After both verifiers pass and the hashes match, copy only missing CSVs into place.
 This step leaves existing CSVs, the trusted `.joblib` files and both `evaluation.json` files
@@ -230,11 +231,11 @@ order and labels, then recomputes metrics from `artifacts\ml_v1\scores.npz` with
 running predictions. The second checks the dashboard's model list against the saved
 models. Both leave the saved results unchanged.
 
-The remaining checks also need the prepared CSVs and original predictions from the
-ZIP or step 5. In the extracted ZIP, five tests that need the Radar files
+The remaining checks also need the prepared CSVs and original predictions, which are
+included. In the extracted ZIP, five tests that need the Radar files
 skip with a reason, as does the Git repository check. All other Python tests should pass.
 
-In a fresh GitHub clone, `verify_ml.py` and three tests need the NSL-KDD files from [step 5](#5-reproduce-the-training), and the packaging-list test always fails because it expects files we keep privately.
+In a fresh GitHub clone, one test always fails: the packaging-list test (`test_every_project_file_is_packaged_or_deliberately_left_out`), because it expects working notes that we keep privately.
 
 ```powershell
 .\.venv312\Scripts\python.exe verify_ml.py
@@ -261,6 +262,39 @@ npm.cmd --prefix frontend run test:browser
 node frontend\browser\motion-check.mjs
 ```
 
+## 7. Optional: try Live Monitor
+
+Live Monitor is experimental and still being tested. It watches one network adapter on Windows and
+looks for port scans and connection floods. An alert is an estimate, not proof. It needs the Git
+clone, because the ZIP does not include its model.
+
+**Rules for test traffic.** Send it only between your own devices on your own network. **Never use it
+on the university's network** or on anyone else's. Before you watch a network, tell everyone connected
+to it.
+
+1. Install [Npcap](https://npcap.com/#download), which lets Windows programs read network traffic.
+2. Install the extra Python package:
+
+   ```powershell
+   .\.venv312\Scripts\python.exe -m pip install -r requirements.txt -r requirements-live.txt
+   ```
+
+3. Start the test on one laptop. In this *loopback* mode the traffic never leaves your computer:
+
+   ```powershell
+   .\start_live_demo.cmd loopback
+   ```
+
+   It starts the dashboard, the detector and a practice server, then opens the Live Monitor page.
+4. Wait until the page says "Watching" or "No alert". Then run this in a new PowerShell window:
+
+   ```powershell
+   .\.venv312\Scripts\python.exe live_test_attacks.py scan --target 127.0.0.1
+   ```
+
+   An alert should appear in about a minute.
+5. To stop, open the three NIDS windows from the taskbar and press **Ctrl+C** in each.
+
 ## Troubleshooting
 
 | Symptom | What to do |
@@ -271,4 +305,4 @@ node frontend\browser\motion-check.mjs
 | Port 8765 already in use | If this is your dashboard, reuse its window or stop it with **Ctrl+C**. Otherwise identify the program before sending a file. |
 | Prediction server unreachable | Start `.\start_dashboard.cmd`, open the address printed by Python and press **Try again**. |
 | A file is refused | Read the indicated column or row. Compare the file with **Download a template** on Analyze CSV. Use UTF-8 and select a model whose required inputs are present. |
-| A verifier reports missing files | Check that the whole ZIP was extracted. In a Git clone, complete step 5 and confirm you are back in the project folder. |
+| A verifier reports missing files | Check that the whole ZIP was extracted or the clone finished, and that you are in the project folder. Step 5 can restore missing NSL-KDD files. |

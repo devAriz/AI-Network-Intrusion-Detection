@@ -61,7 +61,7 @@
     "src/overview.js": "27006b9f74d0c18b390e8e0b75f546d946ab130af50aa822d7de42e2c00818b3",
     "src/qrSvg.js": "2f06b9edba290dbc431c9d765c07215f45454deccd48a1840538e5b22aafcee1",
     "src/radar.css": "78fc9ac29320a47989d9302e56002c39358b10cca79de9c27c8e6edff9a7ddbf",
-    "src/radarApi.js": "b86be09be6874b0139c80ca7233034d77aae1b9f822f6e41b96b72284defa123",
+    "src/radarApi.js": "879c5e15cf6025db9c914ecb6dcbf6270fdc1d70b375a3559153f22668e1c327",
     "src/stats.css": "5446d5b1c4f2cf51525def1dc6d85ab9cf247ca07e54fb606cff479c0f580e61",
     "src/stats.js": "b9a77ce34ad88459e18c1545383b7e170b6f8da6facd3e2ac498aa4b84160cc8",
     "src/styles.css": "536690bd039cdfea7a1ecc14047137ab2a122ad54fb071bfd491818a2c8999fe",
@@ -70,7 +70,7 @@
     "src/useAttackState.js": "a92e7a1c8242c5c4e60b909dbae878e72a4a39814967bf00c0c089ed6304f480",
     "src/useFileComparison.js": "15fdcf378f0374ecc270b39528316a955333fce59ee2c592feb7745f9d522648",
     "src/useGameState.js": "765ec0f3f7783e8bbbaf5555c0e6def1ed5bed511c76e04cca941821b374fcf1",
-    "src/useLiveState.js": "63b633a3a2633ae87b8681b8f9e899ee30a08f021ebb17555d1c26a5f3eb42d2",
+    "src/useLiveState.js": "daec7b7ecf4ec9948238489a6e742cc9a33a0aef97eabe615408f33c768b853f",
     "src/useOverviewState.js": "3d0f2e798cfd3108e6ac3a1f06c4bb623665b28bccd9ea0045356431ca267010",
     "src/useRadarState.js": "5895733bc8ed77244288ebcfd2ff99a5f9dc517a7caab63846f5e941bb85078e",
     "src/useWidth.js": "738877de58a86e2817c7bd94d26b8ddab77fc375ced23e4b2dd0c129125510b5",
@@ -81,13 +81,13 @@
     "dist/assets/atkinson-hyperlegible-next-latin-ext-wght-normal-C6vrW8VD.woff2": "7dae0c6c66af1aec82e096186aeb1f0e6fa36ab8061ed65422f2b7daf4dd93f3",
     "dist/assets/atkinson-hyperlegible-next-latin-wght-normal-BcXVPD7q.woff2": "18b2a1a39a2fa298b0ba5390aca68462669826c90925656f1c1f6796e0e1bbaf",
     "dist/assets/index-BX4W7M0z.css": "508a157b803fd62b4151cc316bca36481f482893309c24b30d593f23bc48d38b",
-    "dist/assets/index-DwQ4VwKb.js": "24a81ddc4e79f5436101ec812451f84f2c4e799f2683e17114e112a31afc0979",
+    "dist/assets/index-DLOR6A-y.js": "7640cecaf63f4ccd06d2314e687f4c58a1cd6b7ba9be5aebf7f2f21b2be6385c",
     "dist/assets/stix-two-text-cyrillic-wght-normal-CcrOj1MU.woff2": "50e2436f9b6f6b8209ff76012c0a40e092a9904540c723c3821edcbfff7b6844",
     "dist/assets/stix-two-text-greek-wght-normal-DAdwyhkq.woff2": "ffbb9cc7cb5ac55ffbf4acf47544162baaa991ff87fa61d82fa829da52462c40",
     "dist/assets/stix-two-text-latin-ext-wght-normal-BUpo8gM0.woff2": "6e0e2770abbf3e444d122f23961324b3b739915beeb93e37c51c8b8d01409d5b",
     "dist/assets/stix-two-text-latin-wght-normal-BTZaHlTl.woff2": "204888e44da6eecf702a33dc8324b367fb7548f1f6750a64d5860ea859715f83",
     "dist/assets/stix-two-text-vietnamese-wght-normal-CfS0RdBA.woff2": "c1628c052e280cdf70e0610fd70aea05774f35ccc20a611f64dead996b05b3c3",
     "dist/favicon.svg": "ea3c1a15637e5b326c520744ffccafe9365f5b0efb6c4c968a09188cd543ee5f",
-    "dist/index.html": "f00856adc4dd6ac11f63f2e198418d1a6856a606f6f85063ac9d9689be38bff0"
+    "dist/index.html": "88a69838a371b3e746a15e37e05d07b4c9f39e008250ce2eb2d9d844aabf0477"
   }
 }

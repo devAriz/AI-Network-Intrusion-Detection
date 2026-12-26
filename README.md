@@ -7,7 +7,8 @@ dataset. This main project runs offline on your own computer. A Suspicious label
 person to review, not proof of an attack.
 
 The code also includes an experimental **Live Monitor** that watches live traffic. It is still
-being tested, and it needs a model file that is not in this repository.
+being tested. Its model is in `artifacts/live_v1/`, and it needs Windows, Npcap and one extra package. See the
+[installation guide](documentation/INSTALLATION_GUIDE.md#7-optional-try-live-monitor).
 
 ## Start here
 
@@ -23,16 +24,17 @@ Statistics**, **Model Performance** and **About the Model**. In Alerts, "Why was
 shows the real path that a row took through the default decision tree. The command line
 (`predict_csv.py`) gives the same labels as the dashboard.
 
-**Optional, on our own laptop only.** Attack Radar replays recorded traffic from CIC-IDS2017 and
-detects **port scans only**. Sneak Past AI is a classroom game built on the same model. We found no
-clear permission to share those recordings, so the submission ZIP and this
-repository leave them out and the dashboard hides both views. See the [radar data notes](documentation/RADAR_DATA.md) and the
+**Optional.** Attack Radar replays recorded traffic from CIC-IDS2017 and
+detects **port scans only**. Sneak Past AI is a classroom game built on the same model. This
+repository includes the model and the recorded traffic they need. The submission ZIP leaves them out, so
+the dashboard hides both views there. See the [radar data notes](documentation/RADAR_DATA.md) and the
 [radar demo guide](documentation/RADAR_DEMO.md).
 
 ## Results
 
 `KDDTest+` is our only clean test. We did not use it to train or choose any model. It has 22,544
-records: 12,833 attacks and 9,711 normal.
+records: 12,833 attacks and 9,711 normal. Of these, 580 are identical to a training record, and we did
+not measure the effect.
 
 | Model | Accuracy | Precision | Recall (attacks caught) | False alarms |
 |---|---:|---:|---:|---:|
@@ -108,7 +110,7 @@ nine columns, as in `data\example_extended.csv`.
 
 The data is simulated military network traffic recorded in 1998: good for learning, but
 modern traffic looks different. CIC's page has no working download link, so we used a public
-mirror (the licence allows mirrors). The submission ZIP already contains both raw files
+mirror (the licence allows mirrors). This repository and the submission ZIP already contain both raw files
 (`KDDTrain+.txt` and `KDDTest+.txt`). To download `KDDTrain+.txt` yourself (or follow
 [documentation/INSTALLATION_GUIDE.md](documentation/INSTALLATION_GUIDE.md#5-reproduce-the-training)
 for both files, including `KDDTest+.txt` SHA-256 `FA46B0935342616AA83B7C2578DB355B6A7AAABBC492248172C7A1E8B7AB8F84`):
@@ -134,6 +136,24 @@ is different, don't use the file.
 The 9-input models also use six more documented basic fields (`prepare_extended.py`):
 protocol, service, flag, land, wrong fragments and urgent packets.
 
+## The dataset for Attack Radar and Live Monitor (CIC-IDS2017)
+
+Both models learned from CIC-IDS2017, in the corrected version. This repository includes our prepared
+files and models made from it, not the original download. Please cite:
+
+- **CIC-IDS2017**, [Canadian Institute for Cybersecurity, University of New Brunswick](https://www.unb.ca/cic/datasets/ids-2017.html):
+  I. Sharafaldin, A. Habibi Lashkari and A. A. Ghorbani, "Toward Generating a New Intrusion Detection
+  Dataset and Intrusion Traffic Characterization," *ICISSP*, 2018.
+- **The [corrected version](https://intrusion-detection.distrinet-research.be/CNS2022/)** from the DistriNet
+  group at KU Leuven:
+  - G. Engelen, V. Rimmer and W. Joosen, "Troubleshooting an Intrusion Detection Dataset: the CICIDS2017
+    Case Study," *IEEE Security and Privacy Workshops*, 2021.
+  - L. Liu, G. Engelen, T. Lynar, D. Essam and W. Joosen, "Error Prevalence in NIDS Datasets: A Case Study
+    on CIC-IDS-2017 and CSE-CIC-IDS-2018," *IEEE CNS*, 2022.
+
+**We will remove these files if the authors ask.** The [radar data notes](documentation/RADAR_DATA.md) list
+them and explain the terms.
+
 ## How the models were trained and tested
 
 - **Split (seed 42).** Within KDDTrain+, records with identical duration and byte counts
@@ -144,8 +164,8 @@ protocol, service, flag, land, wrong fragments and urgent packets.
 - **Limits.** The data represents simulated 1998 traffic. The proportion of attacks varies
   a lot between the training, held-out and clean test records.
 
-Use the [installation guide](documentation/INSTALLATION_GUIDE.md#5-reproduce-the-training)
-for missing files in a Git clone. Do not change the saved models or scores.
+The [installation guide](documentation/INSTALLATION_GUIDE.md#5-reproduce-the-training)
+shows how to reproduce the original models in a separate folder. Do not change the saved models or scores.
 
 ## Checking that everything works
 
@@ -208,10 +228,14 @@ every page in Microsoft Edge. The latest results are in the
 | `verify_overview_data.py` | Checks `overview.json` against `predict_csv.py` and `artifacts/stage6/evaluation.json`. |
 | `radar_live.py`, `radar_game.py` | The Attack Radar replay and the "Sneak Past the AI" game. |
 | `radar_data.py`, `radar_features.py`, `radar_split.py`, `radar_train.py`, `radar_evaluate.py`, `radar_replay.py`, `radar_checks.py` | How the port-scan model was prepared, trained, tested once and checked. |
+| `artifacts/radar_v1/`, `data/prepared/cicids2017/` | The Attack Radar model, its results and the recorded traffic it uses. |
+| `live_detector.py`, `live_capture.py`, `live_features.py`, `live_records.py`, `start_live_demo.cmd` | The experimental Live Monitor. |
+| `live_test_attacks.py`, `live_decision.py` | Safe test traffic for your own devices, and the script that scores our recordings. |
+| `live_train.py`, `live_search.py`, `live_outside_test.py`, `artifacts/live_v1/` | How the live model was trained and checked on recorded data, and the saved model. |
+| `requirements-live.txt` | The extra Python package for Live Monitor. |
 | `frontend/` | The React/Vite dashboard; see [frontend/README.md](frontend/README.md). Its packages go in `frontend/node_modules/`, created by `npm ci`. |
 | `.venv312/` | The project's private Python environment. Created by you (see the installation guide), never edited by hand. |
 
-Planning notes, retired files, the live model and recorded traffic are kept separately, not in this
-repository. Live Monitor and Attack Radar (with its classroom game) therefore cannot run from a fresh
-clone. The other pages work. For how AI assistants were used, see
+Our working notes and retired files are kept separately, not in this repository. Every page of the
+dashboard works from a fresh clone, but Live Monitor needs its extra setup first. For how AI assistants were used, see
 [Use of AI tools](documentation/PROJECT_REPORT.md#use-of-ai-tools) in the report.
